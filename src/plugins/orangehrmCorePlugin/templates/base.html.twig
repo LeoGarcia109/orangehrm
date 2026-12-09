@@ -12,8 +12,8 @@
   <title>{% block title %}Seu Posto · RH{% endblock %}</title>
   {% block links %}{% endblock %}
   {% block stylesheets %}{% endblock %}
-  {# Seu Posto: tema do ERP por cima do Orange (web/br-tema). Tirar esta linha desfaz. #}
-  <link href="{{ publicPath }}/br-tema/tema.css?v={{ assetsVersion }}" rel="stylesheet"/>
+  {# Seu Posto: tema do ERP por cima do Orange (web/br-tema). Tirar esta linha desfaz; a cada mudanca trocar o -tN, o Cloudflare guarda o CSS por 4h. #}
+  <link href="{{ publicPath }}/br-tema/tema.css?v={{ assetsVersion }}-t2" rel="stylesheet"/>
 </head>
 <body>
   <style>

@@ -1,166 +1,374 @@
 /*
- * Seu Posto — o Orange com a cara do ERP (nivel 2, em teste desde 2026-12-09).
+ * Seu Posto — o Orange com a cara das janelas do RH do ERP (nivel 2, teste).
+ *
+ * A referencia e' o portal do RH no ERP (paleta "gerir", rh/paleta-gerir.css,
+ * e o kit vidro, ui/vidro.css + ui/janela-bancada.css): chao frio com a luz
+ * da marca baixa, cinzas de um cinza so' (60,60,67), menu como gaveta de
+ * vidro, conteudo como mesa quase opaca, campo como poco, selecao na pilula
+ * azul, acao primaria no laranja queimado com brilho.
  *
  * Carregado depois do CSS do Orange (base.html.twig), sem recompilar o
- * cliente: tirar o <link> do base.html.twig desfaz tudo. As cores vem do
- * tema do Corporate Branding (linha `custom` de ohrm_theme); aqui so entra o
- * que o Branding nao alcanca: fonte, fundo, cantos, topo e menu.
+ * cliente: tirar o <link> do base.html.twig desfaz tudo. As cores da marca
+ * vem do Corporate Branding (linha `custom` de ohrm_theme).
  *
- * Regra do ERP que vale aqui: laranja so na acao primaria e no selecionado.
+ * So' material (cor, fonte, raio, sombra). Posicao e largura das pecas do
+ * Orange ficam como estao, para nenhuma tela desmontar.
  */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
-@import url("https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap");
 
-:root {
-  --sp-fundo: #f2f0ec;
-  --sp-tinta: #141413;
-  --sp-texto: #3f3d47;
-  --sp-texto-suave: #6e6c76;
-  --sp-fio: rgba(20, 19, 26, 0.08);
-  --sp-marca: #c2410c;
-  --sp-marca-tinta: rgba(249, 115, 22, 0.12);
-  --sp-cartao: 12px;
-  --sp-sombra: 0 1px 2px rgba(20, 19, 26, 0.04), 0 8px 24px rgba(20, 19, 26, 0.06);
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+html:root {
+  --sp-chao: #f0f0f5;
+  --sp-texto: #1d1d1f;
+  --sp-texto-2: rgba(60, 60, 67, 0.78);
+  --sp-texto-3: rgba(60, 60, 67, 0.5);
+  --sp-fio: rgba(60, 60, 67, 0.1);
+  --sp-borda: rgba(0, 0, 0, 0.06);
+  --sp-hover: rgba(0, 0, 0, 0.04);
+  --sp-mesa: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.9));
+  --sp-gaveta: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(246, 246, 249, 0.72));
+  --sp-queda: 0 1px 2px rgba(0, 0, 0, 0.05), 0 18px 40px -22px rgba(20, 20, 40, 0.22);
+  --sp-lamina: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, 0.05), var(--sp-queda);
+  --sp-poco: rgba(118, 118, 128, 0.1);
+  --sp-poco-sombra: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  --sp-acc: #f97316;
+  --sp-acc-tx: #c2410c;
+  --sp-pilula: linear-gradient(180deg, #3d9dff, #0a6cff);
+  --sp-fonte: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --sp-titulo: Archivo, ui-sans-serif, system-ui, sans-serif;
+
+  /* Os cinzas azulados do Orange viram os do ERP. Estas variaveis pintam
+     texto, borda e fundo em centenas de lugares de uma vez. */
+  --oxd-interface-gray-darken-2-color: #1d1d1f;
+  --oxd-interface-gray-darken-1-color: #5c5c62;
+  --oxd-interface-gray-color: #8e8e93;
+  --oxd-interface-gray-lighten-1-color: #d1d1d6;
+  --oxd-interface-gray-lighten-2-color: #e5e5ea;
+  --oxd-background-light-gray-color: #f2f2f7;
+  --oxd-white-darken-1-color: #f5f5f7;
+  --oxd-background-pastel-white-color: #fafafc;
+  --oxd-black-alpha-50-color: rgba(20, 20, 19, 0.4);
+  --oxd-feedback-success-color: #248a3d;
+  --oxd-feedback-danger-color: #d70015;
+  --oxd-feedback-warn-color: #a35200;
+  --oxd-feedback-info-color: #0071e3;
 }
 
-/* Fonte: Inter no corpo, Cabinet Grotesk nos titulos (como no ERP). Os
-   icones desenham no ::before com fonte propria, entao nao sao atingidos. */
+/* ── Fonte: Instrument Sans no texto, Archivo nos titulos (as do portal) ── */
 body,
 body *:not(i) {
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+  font-family: var(--sp-fonte) !important;
 }
 .oxd-text--h5,
 .oxd-text--h6,
 .orangehrm-main-title,
+.orangehrm-login-title,
 .oxd-topbar-header-breadcrumb-module,
-.oxd-topbar-header-breadcrumb h6 {
-  font-family: "Cabinet Grotesk", Inter, ui-sans-serif, sans-serif !important;
+.oxd-topbar-header-breadcrumb h6,
+.oxd-text--card-title {
+  font-family: var(--sp-titulo) !important;
+  font-weight: 700 !important;
+  color: var(--sp-texto) !important;
   letter-spacing: -0.01em;
 }
+body {
+  color: var(--sp-texto);
+  -webkit-font-smoothing: antialiased;
+}
 
-/* O chao quente do ERP no lugar do lilas do Orange. */
+/* ── O chao: frio, com a luz da marca quase imperceptivel ───────────────── */
 body,
+.orangehrm-login-layout {
+  background-color: var(--sp-chao) !important;
+  background-image:
+    radial-gradient(1100px 700px at 100% 110%, rgba(249, 115, 22, 0.06), transparent 62%),
+    radial-gradient(900px 520px at -10% -20%, rgba(255, 126, 39, 0.04), transparent 60%),
+    linear-gradient(180deg, #f5f5f9 0%, #f0f0f5 55%) !important;
+  background-attachment: fixed !important;
+}
 .oxd-layout,
 .oxd-layout-container,
 .oxd-layout-context {
-  background-color: var(--sp-fundo) !important;
+  background: transparent !important;
 }
 
-/* Topo: cromo neutro, sem a faixa laranja. */
+/* ── Topo: cromo de vidro, sem a faixa laranja ──────────────────────────── */
 .oxd-topbar-header {
-  --oxd-primary-font-color: var(--sp-tinta);
-  background: rgba(255, 255, 255, 0.86) !important;
-  background-image: none !important;
-  border-bottom: 1px solid var(--sp-fio);
-  backdrop-filter: saturate(1.4) blur(14px);
+  --oxd-primary-font-color: var(--sp-texto);
+  background: var(--sp-gaveta) !important;
+  background-image: var(--sp-gaveta) !important;
+  backdrop-filter: blur(30px) saturate(1.7);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7);
+  border-bottom: 0.5px solid var(--sp-fio);
+  box-shadow: inset 0 1px 0 #fff;
 }
 .oxd-topbar-header-breadcrumb-module {
-  font-weight: 700 !important;
+  font-size: 17px !important;
+}
+.oxd-topbar-header-breadcrumb-level {
+  color: var(--sp-texto-2) !important;
 }
 .oxd-userdropdown-tab {
-  background-color: rgba(20, 19, 26, 0.05) !important;
+  background: linear-gradient(180deg, #fff, #f4f4f6) !important;
+  border: 0.5px solid var(--sp-borda);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.12);
 }
+.oxd-userdropdown-name,
+.oxd-userdropdown-icon {
+  color: var(--sp-texto) !important;
+}
+
+/* A faixa das abas: transparente sobre o chao; a aba vale como o segmento
+   escolhido do ERP (branco que sobe), nao como mancha laranja. */
 .oxd-topbar-body {
-  background-color: rgba(255, 255, 255, 0.7) !important;
-  border-bottom: 1px solid var(--sp-fio) !important;
+  background: transparent !important;
+  border-bottom: 0.5px solid var(--sp-fio) !important;
 }
 .oxd-topbar-body-nav-tab {
   background-color: transparent !important;
-  border-radius: 999px;
+  color: var(--sp-texto-2) !important;
+  border-radius: 999px !important;
+  border: 0.5px solid transparent;
+}
+.oxd-topbar-body-nav-tab:hover {
+  background-color: var(--sp-hover) !important;
+  color: var(--sp-texto) !important;
+}
+.oxd-topbar-body-nav-tab.--active,
+.oxd-topbar-body-nav-tab.--visited {
+  background-color: #fff !important;
+  color: var(--sp-texto) !important;
+  border-color: rgba(20, 20, 19, 0.1);
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.1), 0 3px 8px -2px rgba(20, 20, 19, 0.14), inset 0 1px 0 #fff;
+}
+.oxd-topbar-body-nav-tab.--active .oxd-icon,
+.oxd-topbar-body-nav-tab.--visited .oxd-icon,
+.oxd-topbar-body-nav-tab:hover .oxd-icon {
+  color: var(--sp-texto-2) !important;
 }
 
-/* Fora: o botao "Upgrade" e a ajuda apontam para o site da OrangeHRM. */
+/* Fora: "Upgrade" e a ajuda levam ao site da OrangeHRM. */
 .orangehrm-upgrade-container,
 .orangehrm-upgrade-link,
 .oxd-icon-button:has(.bi-question-lg) {
   display: none !important;
 }
 
-/* Menu lateral: cartao de 12px, selecionado em laranja translucido. */
+/* ── Menu lateral: a gaveta de vidro, selecao na pilula azul ────────────── */
 .oxd-sidepanel {
-  border-radius: 0 var(--sp-cartao) var(--sp-cartao) 0 !important;
-  box-shadow: 1px 0 0 var(--sp-fio), 0 12px 32px rgba(20, 19, 26, 0.06) !important;
+  background: var(--sp-gaveta) !important;
+  backdrop-filter: blur(30px) saturate(1.7);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7);
+  border-right: 0.5px solid var(--sp-borda);
+  border-radius: 0 18px 18px 0 !important;
+  box-shadow: inset -1px 0 0 #fff, var(--sp-queda) !important;
 }
 .oxd-main-menu-item {
   color: var(--sp-texto) !important;
-  margin: 1px 10px 1px 0;
-  border-radius: 0 999px 999px 0;
+  margin: 1px 10px 1px 8px;
+  padding-left: 14px !important;
+  border-radius: 10px !important;
+  font-weight: 500;
 }
 .oxd-main-menu-item:hover {
-  background-color: rgba(20, 19, 26, 0.05) !important;
+  background-color: var(--sp-hover) !important;
+  border-radius: 10px !important;
 }
-.oxd-main-menu-item.active {
-  color: var(--sp-marca) !important;
-  background: var(--sp-marca-tinta) !important;
-  background-image: none !important;
-  font-weight: 600;
+.oxd-main-menu-item .oxd-main-menu-item--icon,
+.oxd-main-menu-item .oxd-icon {
+  color: var(--sp-texto-2);
 }
-.oxd-main-menu-item.active .oxd-main-menu-item--name {
-  color: var(--sp-marca) !important;
+.oxd-main-menu-item.active,
+.oxd-main-menu-item.active:hover {
+  color: #fff !important;
+  background: var(--sp-pilula) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 6px 16px -6px rgba(10, 108, 255, 0.85);
+}
+.oxd-main-menu-item.active .oxd-main-menu-item--name,
+.oxd-main-menu-item.active .oxd-icon {
+  color: #fff !important;
+}
+.oxd-main-menu-search .oxd-input {
+  border-radius: 10px !important;
 }
 
-/* Cartoes e paineis com o raio do ERP. */
+/* ── A mesa: cartao quase opaco com brilho em cima e sombra embaixo ─────── */
 .oxd-sheet,
 .orangehrm-card-container,
 .orangehrm-paper-container,
 .oxd-table-filter,
-.orangehrm-dashboard-widget {
-  border-radius: var(--sp-cartao) !important;
-  box-shadow: var(--sp-sombra) !important;
+.orangehrm-dashboard-widget,
+.orangehrm-login-slot,
+.orangehrm-login-branding {
+  background: var(--sp-mesa) !important;
+  border: 0.5px solid var(--sp-borda) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--sp-lamina) !important;
 }
-.oxd-table-card {
-  border-radius: 10px !important;
+.oxd-divider {
+  border-top-color: var(--sp-fio) !important;
 }
 
-/* Campos: borda nitida e foco no laranja, como a classe .campo do ERP. */
+/* Linhas da tabela: sem cartao proprio, so' o fio e o hover. */
+.oxd-table-card {
+  border-radius: 12px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.oxd-table-card:hover {
+  background: var(--sp-hover) !important;
+}
+.oxd-table-header {
+  color: var(--sp-texto-2);
+}
+.oxd-table-header .oxd-table-header-cell {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-texto-2) !important;
+}
+
+/* ── Campo: o poco que afunda dentro da mesa ────────────────────────────── */
 .oxd-input,
+.oxd-textarea,
 .oxd-select-text,
-.oxd-autocomplete-text-input,
-.oxd-date-input .oxd-input {
+.oxd-autocomplete-text-input {
+  background-color: var(--sp-poco) !important;
+  border: 0.5px solid var(--sp-borda) !important;
   border-radius: 10px !important;
-  border-color: rgba(20, 19, 26, 0.14) !important;
+  box-shadow: var(--sp-poco-sombra) !important;
+  color: var(--sp-texto) !important;
+  font-size: 13px !important;
+}
+.oxd-input::placeholder,
+.oxd-textarea::placeholder {
+  color: var(--sp-texto-3) !important;
 }
 .oxd-input:focus,
 .oxd-input--focus,
+.oxd-textarea:focus,
 .oxd-select-text--focus,
-.oxd-autocomplete-text-input--focus {
-  border-color: var(--sp-marca) !important;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18) !important;
+.oxd-select-text--active,
+.oxd-autocomplete-text-input--focus,
+.oxd-autocomplete-text-input--active {
+  outline: none !important;
+  box-shadow: var(--sp-poco-sombra), 0 0 0 3.5px rgba(249, 115, 22, 0.38) !important;
+}
+.oxd-input-field-error-message,
+.oxd-input--error {
+  color: #d70015;
+}
+.oxd-label {
+  color: var(--sp-texto-2) !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
 }
 
-/* Botao primario com gradiente e fio de luz, nunca chapa lisa. */
+/* Listas que se abrem (selecao, busca, menu do usuario, calendario): balao
+   de vidro quase opaco. */
+.oxd-select-dropdown,
+.oxd-autocomplete-dropdown,
+.oxd-dropdown-menu,
+.oxd-calendar-wrapper {
+  background: rgba(252, 252, 250, 0.97) !important;
+  backdrop-filter: blur(36px) saturate(1.9);
+  -webkit-backdrop-filter: blur(36px) saturate(1.9);
+  border: 0.5px solid rgba(20, 16, 12, 0.11) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 6px rgba(28, 20, 12, 0.06), 0 24px 60px rgba(28, 20, 12, 0.18), inset 0 1px 0 #fff !important;
+}
+
+/* ── Botoes ─────────────────────────────────────────────────────────────── */
+/* A acao principal: gradiente queimado com fio de luz, como o botao-marca. */
 .oxd-button--secondary,
 .oxd-button--main {
-  background-image: linear-gradient(180deg, #ea6a1f, #c2410c) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px rgba(194, 65, 12, 0.22);
+  color: #fff !important;
+  border: 0 !important;
+  background-color: #c2410c !important;
+  background-image: linear-gradient(180deg, #d4551f, #9a340a) !important;
+  box-shadow: 0 1px 2px rgba(120, 45, 5, 0.3), 0 6px 16px -6px rgba(194, 65, 12, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(120, 45, 5, 0.25) !important;
+  transition: filter 140ms ease, transform 140ms ease;
 }
 .oxd-button--secondary:hover,
 .oxd-button--main:hover {
-  filter: brightness(1.05);
+  filter: brightness(1.06);
+}
+.oxd-button--secondary:active,
+.oxd-button--main:active {
+  transform: scale(0.97);
 }
 
-/* Login: fundo do ERP no lugar das manchas do Orange. */
-.orangehrm-login-layout {
-  background-color: var(--sp-fundo) !important;
+/* A acao secundaria: o botao branco do kit vidro. */
+.oxd-button--ghost,
+.oxd-button--text,
+.oxd-button--label-danger,
+.oxd-button--label-warn {
+  background: linear-gradient(180deg, #fff, #f4f4f6) !important;
+  border: 0.5px solid var(--sp-borda) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.12) !important;
+  transition: filter 140ms ease, transform 140ms ease;
 }
+.oxd-button--ghost,
+.oxd-button--text {
+  color: var(--sp-texto) !important;
+}
+.oxd-button--label-danger {
+  color: #d70015 !important;
+}
+.oxd-button--ghost:hover,
+.oxd-button--text:hover,
+.oxd-button--label-danger:hover,
+.oxd-button--label-warn:hover {
+  filter: brightness(1.04);
+}
+.oxd-button--ghost:active,
+.oxd-button--text:active {
+  transform: scale(0.97);
+}
+
+/* Botao de icone (lapis, lixeira da tabela): sem disco cinza. */
+.oxd-icon-button {
+  color: var(--sp-texto-2) !important;
+}
+.oxd-icon-button:hover {
+  background-color: var(--sp-hover) !important;
+}
+
+/* ── Janela de dialogo: folha densa sobre a cortina que desfoca ─────────── */
+.oxd-overlay {
+  backdrop-filter: blur(8px) saturate(1.1);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+}
+.oxd-dialog-sheet {
+  background: rgba(252, 252, 250, 0.97) !important;
+  border: 0.5px solid rgba(20, 16, 12, 0.11) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2px 6px rgba(28, 20, 12, 0.06), 0 24px 60px rgba(28, 20, 12, 0.18), inset 0 1px 0 #fff !important;
+}
+
+/* Aviso que sobe (salvo, erro): balao escuro do ERP. */
+.oxd-toast {
+  border-radius: 14px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 18px 40px -16px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Interruptor ligado: o laranja da marca, nao o verde do Orange. */
+.oxd-switch-input--active {
+  background-color: var(--sp-acc) !important;
+}
+
+/* ── Login ──────────────────────────────────────────────────────────────── */
 .orangehrm-login-layout-blob {
-  background-image:
-    radial-gradient(520px 520px at 0% 0%, rgba(234, 88, 12, 0.16), transparent 70%),
-    radial-gradient(560px 560px at 100% 100%, rgba(245, 158, 11, 0.12), transparent 70%) !important;
-  background-size: 100% 100% !important;
+  background-image: none !important;
 }
 .orangehrm-login-layout-blob::before {
   display: none !important;
-}
-.orangehrm-login-slot,
-.orangehrm-login-slot-wrapper {
-  border-radius: 16px;
 }
 .orangehrm-login-logo,
 .orangehrm-login-logo-mobile {
   display: none !important;
 }
-.orangehrm-login-branding {
-  box-shadow: var(--sp-sombra) !important;
-  border-radius: var(--sp-cartao) !important;
+.orangehrm-login-title {
+  font-size: 22px !important;
 }
