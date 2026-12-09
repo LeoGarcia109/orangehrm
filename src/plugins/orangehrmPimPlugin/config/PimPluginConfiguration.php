@@ -17,6 +17,7 @@
  * If not, see <https://www.gnu.org/licenses/>.
  */
 
+use OrangeHRM\Core\Traits\EventDispatcherTrait;
 use OrangeHRM\Core\Traits\ServiceContainerTrait;
 use OrangeHRM\Framework\Console\Console;
 use OrangeHRM\Framework\Console\ConsoleConfigurationInterface;
@@ -26,10 +27,12 @@ use OrangeHRM\Framework\Services;
 use OrangeHRM\Pim\Command\ErpCargaCommand;
 use OrangeHRM\Pim\Service\EmployeeSalaryService;
 use OrangeHRM\Pim\Service\EmployeeService;
+use OrangeHRM\Pim\Subscriber\ErpAvisoSubscriber;
 
 class PimPluginConfiguration implements PluginConfigurationInterface, ConsoleConfigurationInterface
 {
     use ServiceContainerTrait;
+    use EventDispatcherTrait;
 
     /**
      * @inheritDoc
@@ -44,6 +47,8 @@ class PimPluginConfiguration implements PluginConfigurationInterface, ConsoleCon
             Services::EMPLOYEE_SALARY_SERVICE,
             EmployeeSalaryService::class
         );
+        // BR: avisa o ERP quando uma ficha ou unidade muda (ErpAvisoSubscriber).
+        $this->getEventDispatcher()->addSubscriber(new ErpAvisoSubscriber());
     }
 
     /**
