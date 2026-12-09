@@ -1,6 +1,6 @@
 {
-  "name": "Seu Posto · RH",
-  "short_name": "Seu Posto RH",
+  "name": "Grupo HRR · RH",
+  "short_name": "Grupo HRR RH",
   "description": "Gestao de pessoas, ponto eletronico e jornada de trabalho",
   "id": "com.orangehrm.pwa",
   "start_url": "./index.php/dashboard/index",
