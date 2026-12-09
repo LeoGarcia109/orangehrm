@@ -228,40 +228,193 @@ body,
   color: var(--sp-texto-2) !important;
 }
 
-/* ── Campo: o poco que afunda dentro da mesa ────────────────────────────── */
+/* ── Campos: os da ficha do funcionario no RH do ERP ──────────────────────
+   (rh/ficha.css .fx-campo + ui/bancada.css .bc-campo): branco com o degrade
+   leve, borda fina, 36px, raio 10, texto 13px; rotulo 11px em cima. No
+   Orange o "--active" e' o estado NORMAL do campo (habilitado), nao o foco:
+   o anel so' entra no "--focus". */
 .oxd-input,
-.oxd-textarea,
 .oxd-select-text,
-.oxd-autocomplete-text-input {
-  background-color: var(--sp-poco) !important;
-  border: 0.5px solid var(--sp-borda) !important;
+.oxd-autocomplete-text-input,
+.oxd-file-div {
+  min-height: 36px !important;
+  height: 36px;
+  background: linear-gradient(180deg, #fff, #f9f9fb) !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
   border-radius: 10px !important;
-  box-shadow: var(--sp-poco-sombra) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
   color: var(--sp-texto) !important;
   font-size: 13px !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.oxd-input {
+  padding: 0 11px !important;
+  line-height: 34px !important;
+}
+.oxd-textarea {
+  background: linear-gradient(180deg, #fff, #f9f9fb) !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+  color: var(--sp-texto) !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  padding: 8px 11px !important;
+}
+.oxd-input:hover,
+.oxd-textarea:hover,
+.oxd-select-text:hover,
+.oxd-autocomplete-text-input:hover {
+  border-color: rgba(0, 0, 0, 0.18) !important;
 }
 .oxd-input::placeholder,
-.oxd-textarea::placeholder {
+.oxd-textarea::placeholder,
+.oxd-autocomplete-text-input input::placeholder {
   color: var(--sp-texto-3) !important;
 }
+
+/* O texto de dentro do seletor e da busca: sem caixa propria, na mesma
+   medida do campo. */
+.oxd-select-text-input,
+.oxd-autocomplete-text-input input {
+  font-size: 13px !important;
+  color: var(--sp-texto) !important;
+  padding: 0 4px 0 11px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  line-height: 34px !important;
+}
+.oxd-select-text--after,
+.oxd-autocomplete-text-input--after {
+  color: var(--sp-texto-3) !important;
+  padding-right: 10px !important;
+}
+.oxd-select-text--after .oxd-icon,
+.oxd-autocomplete-text-input--after .oxd-icon {
+  font-size: 12px;
+}
+
+/* Data e hora: o icone sem a pastilha cinza, dentro do campo, e o texto
+   nao corre por baixo dele. */
+.oxd-date-input .oxd-input,
+.oxd-time-input .oxd-input {
+  padding-right: 40px !important;
+}
+.oxd-date-input-icon,
+.oxd-time-input--clock {
+  width: 28px !important;
+  height: 28px !important;
+  right: 4px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--sp-texto-2) !important;
+}
+.oxd-date-input-icon:hover,
+.oxd-time-input--clock:hover {
+  background: var(--sp-hover) !important;
+}
+
+/* Foco: 1px de marca e o halo de 3px, como no ERP. */
 .oxd-input:focus,
 .oxd-input--focus,
 .oxd-textarea:focus,
 .oxd-select-text--focus,
-.oxd-select-text--active,
-.oxd-autocomplete-text-input--focus,
-.oxd-autocomplete-text-input--active {
+.oxd-autocomplete-text-input--focus {
   outline: none !important;
-  box-shadow: var(--sp-poco-sombra), 0 0 0 3.5px rgba(249, 115, 22, 0.38) !important;
+  border-color: var(--sp-acc) !important;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22) !important;
 }
-.oxd-input-field-error-message,
-.oxd-input--error {
-  color: #d70015;
+
+/* So' leitura e desabilitado: o cinza claro do ERP, sem o lilas. */
+.oxd-input:read-only,
+.oxd-input:disabled,
+.oxd-textarea:disabled,
+.oxd-select-text--disabled,
+.oxd-select-text--readonly {
+  background: #f2f2f7 !important;
+  box-shadow: none !important;
+  color: var(--sp-texto-2) !important;
+}
+
+/* Erro: a borda e o halo vermelhos, a mensagem embaixo. */
+.oxd-input--error,
+.oxd-select-text--error,
+.oxd-autocomplete-text-input--error {
+  border-color: #d70015 !important;
+  box-shadow: 0 0 0 3px rgba(215, 0, 21, 0.12) !important;
+}
+.oxd-input-field-error-message {
+  color: #d70015 !important;
+  font-size: 11.5px !important;
+}
+
+/* Rotulo: 11px, seminegrito, cinza do texto, colado no campo. */
+.oxd-input-group__label-wrapper {
+  margin-bottom: 5px !important;
 }
 .oxd-label {
   color: var(--sp-texto-2) !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+}
+.oxd-input-group__label-wrapper .oxd-label.oxd-input-field-required::after,
+.oxd-input-field-required::after {
+  color: var(--sp-acc-tx) !important;
+}
+
+/* Opcoes da lista: 13px, linha de 32px, hover leve, sem o fio entre elas. */
+.oxd-select-dropdown,
+.oxd-autocomplete-dropdown {
+  padding: 4px !important;
+}
+.oxd-select-option,
+.oxd-autocomplete-option {
+  font-size: 13px !important;
+  color: var(--sp-texto) !important;
+  min-height: 32px !important;
+  padding: 6px 10px !important;
+  border-bottom: 0 !important;
+  border-radius: 8px !important;
+}
+.oxd-select-option:hover,
+.oxd-select-option.--focused,
+.oxd-autocomplete-option:hover,
+.oxd-autocomplete-option.--focused {
+  background-color: var(--sp-hover) !important;
+}
+.oxd-select-option.--selected,
+.oxd-autocomplete-option.--selected {
+  color: var(--sp-acc-tx) !important;
+  font-weight: 600;
+  background-color: rgba(249, 115, 22, 0.08) !important;
+}
+
+/* Escolhidos da selecao multipla: pastilha cinza do ERP. */
+.oxd-multiselect-chips-selected {
+  background-color: #f2f2f7 !important;
+  color: var(--sp-texto) !important;
+  border: 0.5px solid var(--sp-borda);
   font-size: 12px !important;
+}
+
+/* Caixa de marcar e radio: marcado na marca, com raio do ERP. */
+.oxd-checkbox-input {
+  border-radius: 5px !important;
+  border: 1px solid rgba(0, 0, 0, 0.18) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.oxd-checkbox-wrapper label input[type="checkbox"]:checked + .oxd-checkbox-input {
+  background-color: var(--sp-acc) !important;
+  border-color: var(--sp-acc) !important;
+}
+.oxd-checkbox-input--focus {
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22) !important;
+}
+.oxd-checkbox-wrapper label,
+.oxd-radio-wrapper label {
+  color: var(--sp-texto) !important;
+  font-size: 13px !important;
 }
 
 /* Listas que se abrem (selecao, busca, menu do usuario, calendario): balao
@@ -353,9 +506,13 @@ body,
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 18px 40px -16px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* Interruptor ligado: o laranja da marca, nao o verde do Orange. */
+/* Interruptor: o do ERP (bc-sw), cinza desligado e verde ligado. */
+.oxd-switch-input {
+  background-color: rgba(60, 60, 67, 0.22) !important;
+}
+.oxd-switch-wrapper input:checked + .oxd-switch-input,
 .oxd-switch-input--active {
-  background-color: var(--sp-acc) !important;
+  background-color: #248a3d !important;
 }
 
 /* ── Login ──────────────────────────────────────────────────────────────── */
