@@ -1,7 +1,17 @@
 #Options +FollowSymLinks +ExecCGI
 
+# Seu Posto: o Orange roda atras do tunel da Cloudflare, que fala http com o
+# Apache. Sem isto o PHP acha que a pagina e' http e redireciona (login,
+# logout) para http://, que o navegador bloqueia dentro do ERP (https).
+SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # BR PWA: serve dist/build como arquivo estatico (timestamp do build usado
+  # pelo service worker para invalidar o cache). Sem isso a regra abaixo
+  # reescreve para dist/build.html (nao existe) e cai no index.php -> 404.
+  RewriteRule ^dist/build$ - [L]
 
   # uncomment the following line, if you are having trouble
   # getting no_script_name to work
