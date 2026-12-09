@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>RH · Entrando</title>
+<!--
+  Seu Posto: a porta do Orange vinda do ERP (rh/PontoEPessoas.tsx).
+
+  O ERP abre ?u=<e-mail de quem esta' no ERP>. O Orange guarda a sessao no
+  navegador, separada do ERP: sem esta porta, quem abria o Ponto e Pessoas num
+  navegador onde outra pessoa ja' tinha entrado no Orange caia na sessao dela.
+  Aqui se confere o e-mail de trabalho da ficha de quem esta' logado no
+  Orange; se nao for o do ERP, a sessao sai e o Orange pede o login.
+
+  E' conveniencia, nao seguranca: o parametro so' consegue derrubar sessao.
+  O login unico do ERP substitui isto.
+-->
+<style>
+  html, body { height: 100%; margin: 0; background: #f0f0f5; }
+  body { display: grid; place-items: center; font: 500 13px/1.4 "Instrument Sans", ui-sans-serif, system-ui, sans-serif; color: rgba(60, 60, 67, 0.78); }
+</style>
+</head>
+<body>
+<p>Abrindo o RH…</p>
+<script>
+(function () {
+  var base = "/web/index.php";
+  var painel = base + "/dashboard/index";
+  var sair = base + "/auth/logout";
+  var esperado = (new URLSearchParams(location.search).get("u") || "").trim().toLowerCase();
+  function ir(destino) { location.replace(destino); }
+  function json(url) {
+    return fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" } }).then(function (r) {
+      if (r.status === 401) throw "sem-sessao";
+      if (!r.ok) throw "erro";
+      return r.json();
+    });
+  }
+  if (!esperado) return ir(painel);
+  json(base + "/api/v2/pim/myself")
+    .then(function (eu) {
+      return json(base + "/api/v2/pim/employee/" + eu.data.empNumber + "/contact-details");
+    })
+    .then(function (contato) {
+      var email = ((contato.data && contato.data.workEmail) || "").trim().toLowerCase();
+      ir(email === esperado ? painel : sair);
+    })
+    .catch(function (motivo) {
+      // Sem sessao: o painel manda para o login. Qualquer outro erro: na
+      // duvida, sai, para nunca mostrar a sessao de outra pessoa.
+      ir(motivo === "sem-sessao" ? painel : sair);
+    });
+})();
+</script>
+</body>
+</html>
