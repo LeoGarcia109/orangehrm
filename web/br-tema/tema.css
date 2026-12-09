@@ -529,3 +529,100 @@ body,
 .orangehrm-login-title {
   font-size: 22px !important;
 }
+
+/* ══ Dentro do ERP (html.sp-no-erp) ═══════════════════════════════════════
+   So' quando o Orange abre numa janela do ERP (Ponto e Pessoas). A marca e'
+   posta por uma linha no <head> (base.html.twig) quando window.self !==
+   window.top; aberto direto em rh.seuposto.app nada daqui vale.
+   A janela do ERP ja' tem titulo, joia e semaforos, e cuida da sessao. */
+
+/* 1. Uma barra so': sem a barra do Orange (marca, menu, usuario); a faixa
+   das abas sobe para o topo e vira o seletor do ERP. O nome da pagina vai
+   para o titulo da janela do ERP (br-tema/no-erp.js). */
+html.sp-no-erp .oxd-topbar-header { display: none !important; }
+html.sp-no-erp .oxd-topbar-body {
+  min-height: 46px !important;
+  padding: 7px 18px !important;
+  background: var(--sp-gaveta) !important;
+  backdrop-filter: blur(30px) saturate(1.7);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7);
+}
+html.sp-no-erp .oxd-topbar-body-nav > ul { gap: 2px; padding: 2px; border-radius: 10px; background: rgba(118, 118, 128, 0.1); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06); }
+html.sp-no-erp .oxd-topbar-body-nav-tab { height: 30px; display: flex; align-items: center; padding: 0 12px !important; border-radius: 8px !important; font-size: 12.5px; }
+html.sp-no-erp .oxd-layout-container { margin-top: 46px !important; }
+
+/* 2. O menu vira o trilho do ERP: sem a logo repetida e sem a busca, mais estreito. */
+html.sp-no-erp .oxd-brand,
+html.sp-no-erp .oxd-brand-banner,
+html.sp-no-erp .oxd-main-menu-search,
+html.sp-no-erp .oxd-main-menu-divider { display: none !important; }
+html.sp-no-erp .oxd-sidepanel-body { padding-top: 10px; }
+@media (min-width: 800px) {
+  html.sp-no-erp .oxd-sidepanel { width: 13rem !important; }
+  html.sp-no-erp .oxd-layout-container:not(.--collapse) { width: calc(100% - 13rem) !important; margin-left: 13rem !important; }
+  html.sp-no-erp .oxd-topbar-body { width: calc(100% - 13rem) !important; margin-left: 13rem !important; }
+}
+html.sp-no-erp .oxd-main-menu-item { min-height: 34px; padding-top: 6px !important; padding-bottom: 6px !important; font-size: 13px; }
+
+/* 3. Sem sair do ERP: o rodape do Orange some (o menu do usuario ja' saiu com a barra). */
+html.sp-no-erp .orangehrm-copyright-wrapper { display: none !important; }
+html.sp-no-erp .oxd-layout-context { padding-top: 18px !important; padding-left: 22px !important; padding-right: 22px !important; }
+
+/* 4. Listas mais leves: filtro compacto, linhas com o fio e o realce do ERP,
+   lapis e lixeira so' no hover, a contagem como frase. */
+html.sp-no-erp .oxd-table-filter { padding: 14px 18px !important; }
+html.sp-no-erp .oxd-table-filter-header { min-height: 28px; }
+html.sp-no-erp .oxd-table-filter-title { font-size: 13px !important; color: var(--sp-texto-2) !important; font-family: var(--sp-fonte) !important; font-weight: 600 !important; }
+html.sp-no-erp .oxd-table-filter .oxd-divider { display: none !important; }
+html.sp-no-erp .oxd-table-filter .oxd-form-row { margin-bottom: 0 !important; }
+html.sp-no-erp .oxd-table-filter .oxd-grid-item { padding-top: 4px !important; padding-bottom: 4px !important; }
+html.sp-no-erp .oxd-table-filter .oxd-input-field-bottom-space { margin-bottom: 0 !important; }
+html.sp-no-erp .oxd-table-filter .oxd-form-actions { margin-top: 8px; padding: 0 !important; }
+html.sp-no-erp .orangehrm-paper-container { margin-top: 12px !important; }
+html.sp-no-erp .orangehrm-paper-container .orangehrm-horizontal-padding .oxd-text--span {
+  font-size: 12.5px !important; color: var(--sp-texto-2) !important; font-weight: 500;
+}
+html.sp-no-erp .oxd-table-body { grid-gap: 0 !important; }
+html.sp-no-erp .oxd-table-card {
+  border-radius: 0 !important;
+  border-top: 0.5px solid var(--sp-fio) !important;
+  min-height: 44px;
+  transition: background-color 140ms ease;
+}
+html.sp-no-erp .oxd-table-card:hover { background: var(--sp-hover) !important; }
+html.sp-no-erp .oxd-table-cell-actions { opacity: 0; transition: opacity 120ms ease; }
+html.sp-no-erp .oxd-table-card:hover .oxd-table-cell-actions,
+html.sp-no-erp .oxd-table-card:focus-within .oxd-table-cell-actions { opacity: 1; }
+html.sp-no-erp .oxd-table-header { border-bottom: 0.5px solid var(--sp-fio); }
+
+/* 5. Fichas no ritmo do ERP: as abas da ficha num trilho leve (selecao na
+   pilula azul), formularios mais densos e o Salvar fixo no pe'. */
+html.sp-no-erp .orangehrm-edit-employee-navigation { padding: 10px 8px !important; }
+html.sp-no-erp .orangehrm-tabs-item {
+  height: 32px !important; line-height: 32px !important; font-size: 13px !important;
+  border-radius: 10px !important; background: transparent !important; color: var(--sp-texto) !important; font-weight: 500;
+}
+html.sp-no-erp .orangehrm-tabs-item:hover:not(.--active) { background: var(--sp-hover) !important; }
+html.sp-no-erp .orangehrm-tabs-item.--active {
+  background: var(--sp-pilula) !important; color: #fff !important; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 6px 16px -6px rgba(10, 108, 255, 0.85);
+}
+html.sp-no-erp .orangehrm-edit-employee-content .oxd-form-row { margin-bottom: 4px !important; }
+html.sp-no-erp .orangehrm-edit-employee-content .oxd-input-field-bottom-space { margin-bottom: 0.6rem !important; }
+html.sp-no-erp .orangehrm-edit-employee-content .oxd-divider { margin: 10px 0 !important; }
+html.sp-no-erp .orangehrm-edit-employee-content .oxd-form-actions {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  justify-content: flex-end;
+  width: max-content;
+  margin: 8px 0 4px auto;
+  padding: 6px 6px 6px 14px !important;
+  border-radius: 999px;
+  background: var(--sp-gaveta);
+  backdrop-filter: blur(30px) saturate(1.7);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7);
+  border: 0.5px solid var(--sp-borda);
+  box-shadow: var(--sp-lamina);
+}
+html.sp-no-erp .orangehrm-edit-employee-content .oxd-form-actions .oxd-text--p { margin-right: 8px; font-size: 12px; color: var(--sp-texto-2); }
