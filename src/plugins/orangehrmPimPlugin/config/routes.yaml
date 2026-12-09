@@ -1,3 +1,9 @@
+# BR (Seu Posto): leitura das pessoas para a sincronizacao Orange -> ERP
+br_erp_pessoas:
+  path: /br/erp/pessoas
+  controller: OrangeHRM\Pim\Controller\ErpPessoasController::handle
+  methods: [ GET ]
+
 apiv2_pim_employee:
   path: /api/v2/pim/employees/{empNumber}
   controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
