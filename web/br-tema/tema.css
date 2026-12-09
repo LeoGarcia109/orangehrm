@@ -739,3 +739,7 @@ html.sp-no-erp .oxd-table[data-sp-lista="pessoas"] [data-sp="titulo"]::before {
   font-size: 11px; font-weight: 650; color: var(--sp-texto-2);
   background: rgba(118, 118, 128, 0.1); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
 }
+/* O titulo mostra o nome inteiro (primeiro + sobrenome, juntos pelo no-erp.js); a coluna do sobrenome some. */
+html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="sobrenome"] { display: none !important; }
+html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="titulo"][data-sp-nome] > * { display: none !important; }
+html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="titulo"][data-sp-nome]::after { content: attr(data-sp-nome); }

@@ -37,6 +37,7 @@
       var texto = celula.textContent.replace(/\s+/g, " ").trim();
       if (celula.querySelector(".oxd-checkbox-wrapper")) papeis[i] = "ck";
       else if (/^(a[cç][oõ]es|actions)$/i.test(texto)) papeis[i] = "acoes";
+      else if (/^(sobrenome|last name)/i.test(texto)) papeis[i] = "sobrenome";
       else {
         papeis[i] = "sub";
         if (titulo < 0 && TITULO.test(texto)) { titulo = i; pessoa = PESSOA.test(texto); }
@@ -58,15 +59,22 @@
       var mapa = papelDas(tabela);
       if (!mapa.papeis.length) return;
       tabela.setAttribute("data-sp-lista", mapa.pessoa ? "pessoas" : "itens");
+      var iSobrenome = mapa.papeis.indexOf("sobrenome");
       tabela.querySelectorAll(".oxd-table-card .oxd-table-row").forEach(function (linha) {
+        var sobrenome = iSobrenome >= 0 && linha.children[iSobrenome] ? linha.children[iSobrenome].textContent.trim() : "";
         Array.prototype.forEach.call(linha.children, function (celula, i) {
           var papel = mapa.papeis[i] || "sub";
           if (celula.getAttribute("data-sp") !== papel) celula.setAttribute("data-sp", papel);
           var vazia = !celula.textContent.trim() && papel === "sub";
           if (vazia) celula.setAttribute("data-sp-vazia", ""); else celula.removeAttribute("data-sp-vazia");
-          if (papel === "titulo" && mapa.pessoa) {
-            var ini = iniciais(celula.textContent);
-            if (celula.getAttribute("data-sp-ini") !== ini) celula.setAttribute("data-sp-ini", ini);
+          if (papel === "titulo") {
+            // Primeiro nome e sobrenome sao colunas separadas no Orange: o titulo junta os dois.
+            var nome = (celula.textContent.trim() + (sobrenome ? " " + sobrenome : "")).trim();
+            if (celula.getAttribute("data-sp-nome") !== nome) celula.setAttribute("data-sp-nome", nome);
+            if (mapa.pessoa) {
+              var ini = iniciais(nome);
+              if (celula.getAttribute("data-sp-ini") !== ini) celula.setAttribute("data-sp-ini", ini);
+            }
           }
         });
       });
