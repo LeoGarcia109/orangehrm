@@ -626,3 +626,72 @@ html.sp-no-erp .orangehrm-edit-employee-content .oxd-form-actions {
   box-shadow: var(--sp-lamina);
 }
 html.sp-no-erp .orangehrm-edit-employee-content .oxd-form-actions .oxd-text--p { margin-right: 8px; font-size: 12px; color: var(--sp-texto-2); }
+
+/* 6. O fundo (2026-12-09): dentro do ERP o chao do Orange e' a mesa branca da
+   janela. O filtro vira um poco (afundado, como os filtros do ERP); os
+   outros cartoes perdem sombra e borda pesada e se separam so' por fio. */
+html.sp-no-erp body,
+html.sp-no-erp .oxd-layout,
+html.sp-no-erp .oxd-layout-container,
+html.sp-no-erp .oxd-layout-context {
+  background: #fbfbfd !important;
+  background-image: none !important;
+}
+html.sp-no-erp .oxd-sheet,
+html.sp-no-erp .orangehrm-card-container,
+html.sp-no-erp .orangehrm-paper-container {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+html.sp-no-erp .orangehrm-paper-container,
+html.sp-no-erp .orangehrm-card-container + .orangehrm-card-container {
+  border-top: 0.5px solid var(--sp-fio) !important;
+  padding-top: 8px;
+}
+html.sp-no-erp .oxd-table-filter {
+  background: rgba(118, 118, 128, 0.08) !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.05) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+  border-radius: 14px !important;
+}
+html.sp-no-erp .orangehrm-dashboard-widget {
+  background: #fff !important;
+  border: 0.5px solid var(--sp-fio) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+html.sp-no-erp .oxd-topbar-body { border-bottom: 0.5px solid var(--sp-fio) !important; }
+
+/* 7. As tabelas: cabecalho discreto (rotulos pequenos, sem faixa), a caixa de
+   marcar como o circulo do "Como recebem", paginacao compacta. */
+html.sp-no-erp .oxd-table { font-size: 13px !important; color: var(--sp-texto) !important; }
+html.sp-no-erp .oxd-table-header { background: transparent !important; border-bottom: 0.5px solid var(--sp-fio) !important; }
+html.sp-no-erp .oxd-table-header .oxd-table-row { min-height: 34px; }
+html.sp-no-erp .oxd-table-header .oxd-table-header-cell {
+  font-size: 11px !important; font-weight: 600 !important; letter-spacing: 0.03em; text-transform: uppercase;
+  color: var(--sp-texto-3) !important;
+}
+html.sp-no-erp .oxd-table-header-sort-icon { color: var(--sp-texto-3) !important; }
+html.sp-no-erp .oxd-table-row--with-border { border-top: 0 !important; }
+html.sp-no-erp .oxd-table-cell { color: var(--sp-texto) !important; font-variant-numeric: tabular-nums; }
+html.sp-no-erp .oxd-table-card .oxd-table-row { min-height: 44px; }
+html.sp-no-erp .oxd-table .oxd-checkbox-input {
+  width: 18px !important; height: 18px !important; border-radius: 50% !important;
+  border: 1.5px solid color-mix(in srgb, var(--sp-texto) 35%, transparent) !important;
+  box-shadow: none !important; opacity: 0.55; transition: opacity 120ms ease;
+}
+html.sp-no-erp .oxd-table-card:hover .oxd-checkbox-input,
+html.sp-no-erp .oxd-table-header .oxd-checkbox-input { opacity: 1; }
+html.sp-no-erp .oxd-table input[type="checkbox"]:checked + .oxd-checkbox-input {
+  opacity: 1; background: #0a6cff !important; border-color: #0a6cff !important;
+}
+html.sp-no-erp .oxd-table .oxd-checkbox-input-icon { font-size: 0.8rem !important; }
+html.sp-no-erp .oxd-pagination-page-item {
+  min-width: 28px; height: 28px !important; border-radius: 999px !important; font-size: 12px !important;
+  background: transparent !important; color: var(--sp-texto-2) !important; border: 0 !important;
+}
+html.sp-no-erp .oxd-pagination-page-item:hover { background: var(--sp-hover) !important; }
+html.sp-no-erp .oxd-pagination-page-item--current {
+  background: color-mix(in srgb, #0a6cff 12%, transparent) !important; color: #0a6cff !important; font-weight: 650 !important;
+}
