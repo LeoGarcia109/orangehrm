@@ -105,7 +105,11 @@ class BasicUserRoleManager extends AbstractUserRoleManager
             ],
             'Reviewer' => [
                 'class' => 'ReviewerUserRole',
-            ]
+            ],
+            // BR: perfil RH = Admin sem as telas de sistema (RhUserRole)
+            'RH' => [
+                'class' => 'RhUserRole',
+            ],
         ];
 
         foreach ($configurations as $roleName => $roleObj) {

@@ -449,6 +449,24 @@ existente.
 - **Hashes anteriores à 007 não valem nada** — foram gerados com a chave de
   hostname e outro algoritmo. Precisam ser descartados e reassinados.
 
+## Perfil RH (2026-12-09)
+
+O Starter so' atribui Admin ou ESS. O perfil **RH** e' o Admin sem as telas de
+sistema: usuarios e perfis, e-mail, idioma, modulos, LDAP/OAuth/OpenID, tema,
+manutencao e marketplace. Enxerga todo mundo (`RhUserRole`, que herda do
+`AdminUserRole` e so' tira usuarios e perfis), aprova o que o Admin aprova
+(copia das linhas `ADMIN` de `ohrm_workflow_state_machine`) e, como todo
+usuario, tambem e' ESS: bate o proprio ponto.
+
+- Migracao: [`attendance-br/migrations/019_perfil_rh.sql`](attendance-br/migrations/019_perfil_rh.sql)
+  (desfazer: `019_perfil_rh_desfaz.sql`)
+- Codigo: `RhUserRole.php` + o registro em `BasicUserRoleManager`; os testes
+  de nome `'Admin'` no comprovante do ponto e na avaliacao passaram a aceitar `'RH'`.
+- **Migracao BR nova** que der tela ou grupo ao Admin (`user_role_id = 1`) e
+  for do dia a dia do RH tem de dar ao RH tambem.
+- O usuario do RH usa o e-mail do ERP como nome de usuario: e' por ele que o
+  login unico do ERP vai casar.
+
 ## Próximas customizações planejadas
 
 - [ ] Integração com e-Social

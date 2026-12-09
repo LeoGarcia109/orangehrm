@@ -226,7 +226,7 @@ class EmployeeEvaluationAPI extends SupervisorEvaluationAPI
         if ($this->getAuthUser()->getEmpNumber() != $review->getEmployee()->getEmpNumber()) {
             $excludeRoles = ['ESS'];
         } else {
-            $excludeRoles = ['Admin', 'Supervisor'];
+            $excludeRoles = ['Admin', 'RH', 'Supervisor'];
         }
 
         return $this->getUserRoleManager()->getAllowedActions(

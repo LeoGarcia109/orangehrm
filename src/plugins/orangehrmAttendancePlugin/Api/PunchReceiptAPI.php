@@ -161,8 +161,8 @@ class PunchReceiptAPI extends Endpoint implements CrudEndpoint
             return;
         }
 
-        // Allow if user is admin (userId check)
-        if ($this->getAuthUser()->getUserRoleName() === 'Admin') {
+        // Allow if user is admin or RH (userId check)
+        if (in_array($this->getAuthUser()->getUserRoleName(), ['Admin', 'RH'], true)) {
             return;
         }
 

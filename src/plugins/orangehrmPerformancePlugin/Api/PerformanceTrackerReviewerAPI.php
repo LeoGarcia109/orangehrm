@@ -114,7 +114,7 @@ class PerformanceTrackerReviewerAPI extends Endpoint implements CollectionEndpoi
                 null,
                 null,
                 ['Supervisor'],
-                ['Admin', 'Reviewer'],
+                ['Admin', 'RH', 'Reviewer'],
                 [BasicUserRoleManager::PERMISSION_TYPE_USER_ROLE_SPECIFIC => [ReviewerUserRole::REVIEWER_INCLUDE_EMPLOYEE => true]]
             );
 

@@ -99,7 +99,7 @@ class AdminEvaluationController extends AbstractVueController implements Capable
             PerformanceReview::class,
             $performanceReviewId,
             null,
-            ['Admin', 'ESS'],
+            ['Admin', 'RH', 'ESS'],
             ['Supervisor']
         );
     }
