@@ -28,6 +28,12 @@ auth_validate:
   controller: OrangeHRM\Authentication\Controller\ValidateController::handle
   methods: [ POST ]
 
+# BR (Seu Posto): login unico vindo do ERP (ErpEntradaController)
+auth_erp:
+  path: /auth/erp
+  controller: OrangeHRM\Authentication\Controller\ErpEntradaController::handle
+  methods: [ POST ]
+
 auth_logout:
   path: /auth/logout
   controller: OrangeHRM\Authentication\Controller\LogoutController::handle

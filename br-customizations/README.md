@@ -467,6 +467,25 @@ usuario, tambem e' ESS: bate o proprio ponto.
 - O usuario do RH usa o e-mail do ERP como nome de usuario: e' por ele que o
   login unico do ERP vai casar.
 
+## Login unico vindo do ERP (2026-12-09)
+
+O app Ponto e Pessoas do ERP abre o Orange numa janela. A API do ERP assina um
+passe `base64url(JSON {v, email, iat, exp, jti}).base64url(HMAC-SHA256)` e o
+navegador o traz por POST (campo `passe`) a `/auth/erp`
+(`ErpEntradaController`, publico). Aqui: assinatura com o segredo de
+`hs_hr_config` `br.erp_entrada.segredo` (o mesmo do `ORANGE_ENTRADA_SEGREDO`
+do ERP), validade de ate' 60 s (folga de 30 s no relogio), uso unico pelo
+`jti` (cache), e o usuario cujo **nome e' o e-mail do ERP**. A sessao que ja'
+houvesse no navegador e' encerrada antes de entrar. Sem usuario: pagina "Voce
+ainda nao tem acesso ao RH". GET e' recusado (405), para o passe nunca ir
+para a URL e o log.
+
+Tambem por isso o `.htaccess` marca `HTTPS=on` quando a Cloudflare manda
+`X-Forwarded-Proto: https`: sem isso os redirecionamentos saiam `http://` e o
+navegador os bloqueava dentro do ERP.
+
+Auditoria do lado do ERP: `docs/auditoria/entrada-no-orange.md`.
+
 ## Próximas customizações planejadas
 
 - [ ] Integração com e-Social
