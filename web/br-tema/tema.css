@@ -637,9 +637,9 @@ html.sp-no-erp .oxd-layout-context {
   background: #fbfbfd !important;
   background-image: none !important;
 }
-html.sp-no-erp .oxd-sheet,
-html.sp-no-erp .orangehrm-card-container,
-html.sp-no-erp .orangehrm-paper-container {
+html.sp-no-erp .oxd-layout-context .oxd-sheet:not(.oxd-dialog-sheet),
+html.sp-no-erp .oxd-layout-context .orangehrm-card-container,
+html.sp-no-erp .oxd-layout-context .orangehrm-paper-container {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
