@@ -21,6 +21,9 @@ namespace OrangeHRM\Attendance\Service;
 
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use OrangeHRM\Attendance\Service\Escala\ApuracaoDia;
+use OrangeHRM\Attendance\Service\Escala\ApuracaoService;
+use OrangeHRM\Attendance\Service\Escala\EscalaRepositorio;
 use OrangeHRM\Entity\AttendanceRecord;
 
 /**
@@ -42,18 +45,29 @@ class TimeBankService
     /**
      * Calculate and persist the time bank balance for an employee in a period.
      *
+     * BR (migracao 021): quem tem escala cadastrada e' apurado pela escala e
+     * pela regra de ponto (previsto de cada dia, tolerancia, noturna ficta,
+     * faltas no banco) - o mesmo calculo da Solides. Quem ainda nao tem escala
+     * cai no calculo antigo (dias uteis x 8h).
+     *
      * @param int $employeeNumber
      * @param DateTime $periodStart
      * @param DateTime $periodEnd
-     * @param int $businessDays Number of expected work days in the period
+     * @param int|null $businessDays Number of expected work days in the period (so' no calculo antigo)
      * @return array The computed time bank entry
      */
     public function calculatePeriod(
         int $employeeNumber,
         DateTime $periodStart,
         DateTime $periodEnd,
-        int $businessDays
+        ?int $businessDays = null
     ): array {
+        $apuracao = new ApuracaoService(new EscalaRepositorio($this->em->getConnection()));
+        if ($apuracao->temEscala($employeeNumber)) {
+            return $this->calculatePeriodBySchedule($apuracao, $employeeNumber, $periodStart, $periodEnd);
+        }
+        $businessDays ??= self::weekdaysBetween($periodStart, $periodEnd);
+
         $records = $this->fetchRecordsForPeriod($employeeNumber, $periodStart, $periodEnd);
         $dayResults = $this->groupAndCalculateByDay($records);
 
@@ -98,6 +112,104 @@ class TimeBankService
             'nightBonusFormatted' => BrazilianWorkTimeCalculator::formatDuration($totalNight),
             'dailyBreakdown' => $dayResults,
         ];
+    }
+
+    /**
+     * Apuracao pela escala: devolve os campos de sempre (o relatorio de
+     * jornada le esses) e mais o dia a dia da escala e o banco por competencia.
+     */
+    private function calculatePeriodBySchedule(
+        ApuracaoService $apuracao,
+        int $employeeNumber,
+        DateTime $periodStart,
+        DateTime $periodEnd
+    ): array {
+        $r = $apuracao->apurarPessoa($employeeNumber, $periodStart, $periodEnd);
+        $t = $r['totais'];
+        $f = fn (int $min) => BrazilianWorkTimeCalculator::formatDuration($min * 60);
+
+        $daily = [];
+        foreach ($r['dias'] as $d) {
+            $extra = $d['extraMin'] * 60;
+            $daily[] = $d + [
+                'date' => $d['data'],
+                'totalWorkedSeconds' => $d['trabalhadasMin'] * 60,
+                'totalWorkedFormatted' => $f($d['trabalhadasMin']),
+                'previstaFormatted' => $f($d['previstaMin']),
+                'saldoFormatted' => $f($d['saldoMin']),
+                'fictaFormatted' => $f($d['fictaMin']),
+                'nightSeconds' => $d['noturnasMin'] * 60,
+                'nightHoursReduced' => round($d['noturnasMin'] * 8 / 7 / 60, 4),
+                'nightBonusPercent' => BrazilianWorkTimeCalculator::NIGHT_BONUS_URBAN_PERCENT,
+                // Na regra do HRR nao ha hora extra paga (vai tudo para o banco);
+                // o "extra" do dia aparece aqui para conferencia.
+                'overtimeFirst2hSeconds' => min($extra, 7200),
+                'overtimeFirst2hFormatted' => BrazilianWorkTimeCalculator::formatDuration(min($extra, 7200)),
+                'overtimeFirst2hPercent' => (float)$apuracao->regra()->get('heFase1Pct'),
+                'overtimeBeyond2hSeconds' => max(0, $extra - 7200),
+                'overtimeBeyond2hFormatted' => BrazilianWorkTimeCalculator::formatDuration(max(0, $extra - 7200)),
+                'overtimeBeyond2hPercent' => (float)$apuracao->regra()->get('heExcedentePct'),
+                'intrajourneyCompliant' => !$d['semIntervalo'],
+                'intrajourneyIntervalSeconds' => $d['intervaloMin'] * 60,
+                'intrajourneyDeficitSeconds' => max(0, $d['intervaloExigidoMin'] - $d['intervaloMin']) * 60,
+                'isSundayOrHoliday' => $d['diaSemana'] === 7 || $d['feriado'] !== null,
+            ];
+        }
+
+        $this->persistTimeBankEntry(
+            $employeeNumber,
+            $periodStart,
+            $periodEnd,
+            $t['previstaMin'] * 60,
+            ($t['trabalhadasMin'] + $t['abonoMin']) * 60,
+            $t['saldoMin'] * 60,
+            $t['extraMin'] * 60,
+            $t['fictaMin'] * 60
+        );
+
+        return [
+            'employeeNumber' => $employeeNumber,
+            'periodStart' => $periodStart->format('Y-m-d'),
+            'periodEnd' => $periodEnd->format('Y-m-d'),
+            'bySchedule' => true,
+            'businessDays' => count(array_filter($r['dias'], fn ($d) => $d['previstaMin'] > 0)),
+            'expectedSeconds' => $t['previstaMin'] * 60,
+            'expectedFormatted' => $f($t['previstaMin']),
+            'workedSeconds' => $t['trabalhadasMin'] * 60,
+            'workedFormatted' => $f($t['trabalhadasMin']),
+            'abonoFormatted' => $f($t['abonoMin']),
+            'balanceSeconds' => $t['saldoMin'] * 60,
+            'balanceFormatted' => $f($t['saldoMin']),
+            'overtimeSeconds' => $t['extraMin'] * 60,
+            'overtimeFormatted' => $f($t['extraMin']),
+            'nightBonusSeconds' => $t['fictaMin'] * 60,
+            'nightBonusFormatted' => $f($t['fictaMin']),
+            'absences' => $t['faltas'],
+            'dailyBreakdown' => $daily,
+            'competencias' => array_map(fn ($c) => $c + ['saldoFormatted' => $f($c['saldoMin'])], $r['competencias']),
+            'inconsistencias' => $r['inconsistencias'],
+            'situacoes' => [
+                ApuracaoDia::TRABALHO => 'Trabalho',
+                ApuracaoDia::FOLGA => 'Folga',
+                ApuracaoDia::FALTA => 'Falta',
+                ApuracaoDia::ABONADO => 'Abonado',
+                ApuracaoDia::FOLGA_TRABALHADA => 'Trabalhou na folga',
+                ApuracaoDia::NAO_REGISTRA => 'Nao registra ponto',
+                ApuracaoDia::SEM_ESCALA => 'Sem escala',
+            ],
+        ];
+    }
+
+    public static function weekdaysBetween(DateTime $from, DateTime $to): int
+    {
+        $count = 0;
+        for ($d = clone $from; $d <= $to; $d->modify('+1 day')) {
+            $dow = (int)$d->format('w');
+            if ($dow >= 1 && $dow <= 5) {
+                $count++;
+            }
+        }
+        return max(1, $count);
     }
 
     /**

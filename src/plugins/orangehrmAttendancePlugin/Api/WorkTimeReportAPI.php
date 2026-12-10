@@ -20,6 +20,7 @@
 namespace OrangeHRM\Attendance\Api;
 
 use DateTime;
+use OrangeHRM\Attendance\Service\Escala\EscalaRepositorio;
 use OrangeHRM\Attendance\Service\TimeBankService;
 use OrangeHRM\Core\Api\CommonParams;
 use OrangeHRM\Core\Api\V2\CollectionEndpoint;
@@ -33,17 +34,29 @@ use OrangeHRM\Core\Api\V2\Validator\ParamRule;
 use OrangeHRM\Core\Api\V2\Validator\ParamRuleCollection;
 use OrangeHRM\Core\Api\V2\Validator\Rule;
 use OrangeHRM\Core\Api\V2\Validator\Rules;
+use OrangeHRM\Core\Traits\Auth\AuthUserTrait;
 use OrangeHRM\Core\Traits\ORM\EntityManagerHelperTrait;
+use OrangeHRM\Core\Traits\UserRoleManagerTrait;
+use OrangeHRM\Entity\Employee;
 
 /**
  * GET /api/v2/attendance/br/work-time-report?empNumber=1&fromDate=2024-01-01&toDate=2024-01-31
  *
  * Brazilian work time report: overtime, night bonus, intrajourney intervals,
  * and time bank balance per employee per period.
+ *
+ * BR (021): sem fromDate/toDate, o periodo e' o mes do ponto que contem
+ * `dia` (ou hoje) - de 20 a 19 na regra do HRR. Quem tem escala e' apurado
+ * pela escala (TimeBankService). So' se ve quem se pode ver: o proprio
+ * funcionario, ou quem o perfil alcanca (Admin/RH todos, Supervisor a equipe).
  */
 class WorkTimeReportAPI extends Endpoint implements CollectionEndpoint
 {
     use EntityManagerHelperTrait;
+    use AuthUserTrait;
+    use UserRoleManagerTrait;
+
+    public const PARAMETER_DAY = 'dia';
 
     public const PARAMETER_EMP_NUMBER = 'empNumber';
     public const PARAMETER_FROM_DATE = 'fromDate';
@@ -59,21 +72,32 @@ class WorkTimeReportAPI extends Endpoint implements CollectionEndpoint
             RequestParams::PARAM_TYPE_QUERY,
             self::PARAMETER_EMP_NUMBER
         );
-        $fromDate = $this->getRequestParams()->getDateTime(
+        if ($empNumber !== $this->getAuthUser()->getEmpNumber()
+            && !in_array($empNumber, array_map('intval', $this->getUserRoleManager()->getAccessibleEntityIds(Employee::class)), true)
+        ) {
+            throw $this->getRecordNotFoundException();
+        }
+        $fromDate = $this->getRequestParams()->getDateTimeOrNull(
             RequestParams::PARAM_TYPE_QUERY,
             self::PARAMETER_FROM_DATE
         );
-        $toDate = $this->getRequestParams()->getDateTime(
+        $toDate = $this->getRequestParams()->getDateTimeOrNull(
             RequestParams::PARAM_TYPE_QUERY,
             self::PARAMETER_TO_DATE
         );
-        $businessDays = $this->getRequestParams()->getInt(
+        $em = $this->getEntityManager();
+        if ($fromDate === null || $toDate === null) {
+            $dia = $this->getRequestParams()->getDateTimeOrNull(RequestParams::PARAM_TYPE_QUERY, self::PARAMETER_DAY)
+                ?? new DateTime('today');
+            [$ini, $fim] = (new EscalaRepositorio($em->getConnection()))->regraVigente()->periodoDe($dia);
+            $fromDate = new DateTime($ini->format('Y-m-d'));
+            $toDate = new DateTime($fim->format('Y-m-d'));
+        }
+        $businessDays = $this->getRequestParams()->getIntOrNull(
             RequestParams::PARAM_TYPE_QUERY,
-            self::PARAMETER_BUSINESS_DAYS,
-            $this->estimateBusinessDays($fromDate, $toDate)
+            self::PARAMETER_BUSINESS_DAYS
         );
 
-        $em = $this->getEntityManager();
         $timeBankService = new TimeBankService($em);
         $result = $timeBankService->calculatePeriod($empNumber, $fromDate, $toDate, $businessDays);
 
@@ -101,13 +125,14 @@ class WorkTimeReportAPI extends Endpoint implements CollectionEndpoint
                 self::PARAMETER_EMP_NUMBER,
                 new Rule(Rules::POSITIVE)
             ),
-            new ParamRule(
-                self::PARAMETER_FROM_DATE,
-                new Rule(Rules::API_DATE)
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule(self::PARAMETER_FROM_DATE, new Rule(Rules::API_DATE))
             ),
-            new ParamRule(
-                self::PARAMETER_TO_DATE,
-                new Rule(Rules::API_DATE)
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule(self::PARAMETER_TO_DATE, new Rule(Rules::API_DATE))
+            ),
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule(self::PARAMETER_DAY, new Rule(Rules::API_DATE))
             ),
             $this->getValidationDecorator()->notRequiredParamRule(
                 new ParamRule(
@@ -116,23 +141,6 @@ class WorkTimeReportAPI extends Endpoint implements CollectionEndpoint
                 )
             ),
         );
-    }
-
-    /**
-     * Estimate business days (Mon-Fri) between two dates.
-     */
-    private function estimateBusinessDays(DateTime $from, DateTime $to): int
-    {
-        $count = 0;
-        $current = clone $from;
-        while ($current <= $to) {
-            $dow = (int)$current->format('w');
-            if ($dow >= 1 && $dow <= 5) {
-                $count++;
-            }
-            $current->modify('+1 day');
-        }
-        return max(1, $count);
     }
 
     /**

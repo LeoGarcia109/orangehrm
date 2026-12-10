@@ -565,3 +565,57 @@ attendance_br_punch_photo:
   requirements:
     id: '\d+'
     punch: 'IN|OUT'
+
+# BR (021): escalas de trabalho, regra de ponto e inconsistencias
+apiv2_attendance_br_escalas:
+  path: /api/v2/attendance/br/escalas
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, POST ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\EscalaAPI
+
+apiv2_attendance_br_escala:
+  path: /api/v2/attendance/br/escalas/{id}
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, PUT ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\EscalaAPI
+  requirements:
+    id: '\d+'
+
+apiv2_attendance_br_escalas_pessoas:
+  path: /api/v2/attendance/br/escalas-pessoas
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, POST, DELETE ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\EscalaPessoaAPI
+
+apiv2_attendance_br_regra_ponto:
+  path: /api/v2/attendance/br/regra-ponto
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, PUT ]
+  defaults:
+    id: 0
+    _api: OrangeHRM\Attendance\Api\RegraPontoAPI
+
+apiv2_attendance_br_inconsistencias:
+  path: /api/v2/attendance/br/inconsistencias
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\InconsistenciaAPI
+
+attendance_br_escalas_page:
+  path: /attendance/brEscalas
+  controller: OrangeHRM\Attendance\Controller\BrEscalasController::handle
+  methods: [ GET ]
+
+attendance_br_regra_ponto_page:
+  path: /attendance/brRegraPonto
+  controller: OrangeHRM\Attendance\Controller\BrRegraPontoController::handle
+  methods: [ GET ]
+
+attendance_br_inconsistencias_page:
+  path: /attendance/brInconsistencias
+  controller: OrangeHRM\Attendance\Controller\BrInconsistenciasController::handle
+  methods: [ GET ]
