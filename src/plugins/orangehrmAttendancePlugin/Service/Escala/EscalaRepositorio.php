@@ -23,6 +23,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Connection;
 use InvalidArgumentException;
+use OrangeHRM\Attendance\Service\PunchPendencyRules;
 
 /**
  * Leitura e gravacao das tabelas da migracao 021 (ohrm_br_escala*,
@@ -495,7 +496,9 @@ class EscalaRepositorio
 
     /**
      * Batidas na hora local da pessoa, de um dia antes a um dia depois do periodo
-     * (o plantao noturno atravessa a borda).
+     * (o plantao noturno atravessa a borda). So' as que contam para o calculo:
+     * batida pendente (fora da cerca, sem foto...) ou recusada pelo gestor fica
+     * de fora ate' ser aprovada (migracao 022).
      *
      * @param int[] $empNumbers
      * @return array<int, array<int, array{in:DateTimeImmutable, out:?DateTimeImmutable}>> por emp_number
@@ -508,10 +511,11 @@ class EscalaRepositorio
         $de = (new DateTimeImmutable($inicio->format('Y-m-d')))->modify('-1 day')->format('Y-m-d 00:00:00');
         $ate = (new DateTimeImmutable($fim->format('Y-m-d')))->modify('+1 day')->format('Y-m-d 12:00:00');
         $linhas = $this->db->fetchAllAssociative(
-            'SELECT employee_id, punch_in_user_time, punch_out_user_time FROM ohrm_attendance_record
-              WHERE employee_id IN (' . implode(',', array_map('intval', $empNumbers)) . ')
-                AND punch_in_user_time >= ? AND punch_in_user_time <= ?
-              ORDER BY punch_in_user_time',
+            'SELECT ar.employee_id, ar.punch_in_user_time, ar.punch_out_user_time FROM ohrm_attendance_record ar
+              WHERE ar.employee_id IN (' . implode(',', array_map('intval', $empNumbers)) . ')
+                AND ar.punch_in_user_time >= ? AND ar.punch_in_user_time <= ?
+                AND ' . PunchPendencyRules::SQL_COUNTS_FOR_CALCULATION . '
+              ORDER BY ar.punch_in_user_time',
             [$de, $ate]
         );
         $out = [];

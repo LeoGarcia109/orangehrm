@@ -264,6 +264,8 @@ class TimeBankService
             ->andWhere('ar.punchInUserTime >= :start')
             ->andWhere('ar.punchInUserTime <= :end')
             ->andWhere('ar.punchOutUserTime IS NOT NULL')
+            // BR (022): batida pendente ou recusada nao entra no banco de horas
+            ->andWhere(PunchPendencyRules::DQL_COUNTS_FOR_CALCULATION)
             ->setParameter('empNumber', $employeeNumber)
             ->setParameter('start', $start)
             ->setParameter('end', (clone $end)->setTime(23, 59, 59))

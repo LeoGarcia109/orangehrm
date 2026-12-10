@@ -24,7 +24,6 @@ use OrangeHRM\Attendance\Service\Escala\ApuracaoDia;
 use OrangeHRM\Attendance\Service\Escala\ApuracaoPeriodo;
 use OrangeHRM\Attendance\Service\Escala\Escala;
 use OrangeHRM\Attendance\Service\Escala\Inconsistencias;
-use OrangeHRM\Attendance\Service\Escala\Jornada;
 use OrangeHRM\Attendance\Service\Escala\RegraPonto;
 use PHPUnit\Framework\TestCase;
 
