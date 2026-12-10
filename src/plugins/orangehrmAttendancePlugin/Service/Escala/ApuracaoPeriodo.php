@@ -106,7 +106,15 @@ final class ApuracaoPeriodo
         for ($d = $ini; $d <= $fimD; $d = $d->modify('+1 day')) {
             $k = $d->format('Y-m-d');
             $p = $previsto[$k];
-            if ($p['escala'] !== null && !$p['escala']->registraPonto()) {
+            $semBatida = !isset($pares[$k]) && !isset($semPar[$k]);
+            if ($k > $hoje->format('Y-m-d') || ($k === $hoje->format('Y-m-d') && $semBatida)) {
+                // Dia que ainda nao aconteceu (ou hoje, antes da primeira batida):
+                // mostra o previsto, mas nao cobra falta nem mexe no saldo.
+                $r = $this->dia->apurar(null, [], false, false);
+                $r['situacao'] = ApuracaoDia::A_APURAR;
+                $r['previstaMin'] = $p['jornada'] ? $p['jornada']->previstaMinutos() : 0;
+                $r['horarioPrevisto'] = $p['jornada'] ? $p['jornada']->resumo() : null;
+            } elseif ($p['escala'] !== null && !$p['escala']->registraPonto()) {
                 $r = $this->dia->apurar(null, [], false, false);
                 $r['situacao'] = ApuracaoDia::NAO_REGISTRA;
             } else {
@@ -123,6 +131,9 @@ final class ApuracaoPeriodo
             $dias[] = $r;
 
             foreach (['previstaMin', 'trabalhadasMin', 'abonoMin', 'noturnasMin', 'fictaMin', 'saldoMin', 'extraMin'] as $c) {
+                if ($c === 'previstaMin' && $r['situacao'] === ApuracaoDia::A_APURAR) {
+                    continue; // o previsto do periodo e' o dos dias ja' apurados, para fechar com o saldo
+                }
                 $totais[$c] += $r[$c];
             }
             if ($r['situacao'] === ApuracaoDia::FALTA) {

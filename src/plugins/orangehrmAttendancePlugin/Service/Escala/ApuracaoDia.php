@@ -43,6 +43,7 @@ final class ApuracaoDia
     public const FOLGA_TRABALHADA = 'FOLGA_TRABALHADA';
     public const NAO_REGISTRA = 'NAO_REGISTRA';
     public const SEM_ESCALA = 'SEM_ESCALA';
+    public const A_APURAR = 'A_APURAR';
 
     private RegraPonto $regra;
 

@@ -196,6 +196,7 @@ class TimeBankService
                 ApuracaoDia::FOLGA_TRABALHADA => 'Trabalhou na folga',
                 ApuracaoDia::NAO_REGISTRA => 'Nao registra ponto',
                 ApuracaoDia::SEM_ESCALA => 'Sem escala',
+                ApuracaoDia::A_APURAR => 'A apurar',
             ],
         ];
     }

@@ -118,7 +118,9 @@ class ApuracaoPeriodoTest extends TestCase
             new DateTimeImmutable('2026-12-25'),
             $vig,
             [],
-            ['2026-12-25' => 'Natal']
+            ['2026-12-25' => 'Natal'],
+            [],
+            new DateTimeImmutable('2027-01-31')
         );
         $this->assertSame(ApuracaoDia::FOLGA, $r['dias'][0]['situacao']);
         $this->assertSame('Natal', $r['dias'][0]['feriado']);
@@ -200,7 +202,10 @@ class ApuracaoPeriodoTest extends TestCase
             new DateTimeImmutable('2026-12-07'),
             new DateTimeImmutable('2026-12-13'),
             $vig,
-            $batidas
+            $batidas,
+            [],
+            [],
+            new DateTimeImmutable('2027-01-31')
         );
         $achados = (new Inconsistencias($regra))->verificar($r['dias']);
         $tipos = array_map(fn ($a) => $a['data'] . ' ' . $a['tipo'], $achados);
@@ -214,5 +219,27 @@ class ApuracaoPeriodoTest extends TestCase
         $this->assertContains('2026-12-13 ' . Inconsistencias::HE_SEMANA, $tipos);
         $this->assertNotContains('2026-12-10 ' . Inconsistencias::SALDO_NEGATIVO, $tipos); // falta nao repete
         $this->assertNotContains('2026-12-12 ' . Inconsistencias::FALTA, $tipos);
+    }
+
+    public function testDiaQueAindaNaoChegouNaoEFalta(): void
+    {
+        $vig = [['inicio' => '2026-01-01', 'escala' => EscalaTest::comercial(), 'referencia' => null]];
+        $r = (new ApuracaoPeriodo(new RegraPonto()))->apurar(
+            new DateTimeImmutable('2026-12-09'), // quarta
+            new DateTimeImmutable('2026-12-11'), // sexta
+            $vig,
+            [$this->b('2026-12-09 08:00', '2026-12-09 12:00'), $this->b('2026-12-09 14:00', '2026-12-09 18:00')],
+            [],
+            [],
+            new DateTimeImmutable('2026-12-10')
+        );
+        $d = $this->porData($r['dias']);
+        $this->assertSame(ApuracaoDia::TRABALHO, $d['2026-12-09']['situacao']);
+        $this->assertSame(ApuracaoDia::A_APURAR, $d['2026-12-10']['situacao']); // hoje, sem batida ainda
+        $this->assertSame(ApuracaoDia::A_APURAR, $d['2026-12-11']['situacao']);
+        $this->assertSame(480, $d['2026-12-11']['previstaMin']);
+        $this->assertSame(0, $r['totais']['faltas']);
+        $this->assertSame(0, $r['totais']['saldoMin']);
+        $this->assertSame(480, $r['totais']['previstaMin']);
     }
 }
