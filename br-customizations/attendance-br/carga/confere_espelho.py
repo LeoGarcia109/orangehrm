@@ -144,7 +144,7 @@ def main():
                 batidas += para_datetimes(d['data'], d['batidas'])
                 if 'FERIADO' in d['texto']:
                     feriados[d['data']] = 'feriado'
-                if re.search(r'ATESTADO|ABONO|FOLGA|FERIADO \d|^FERIADO$', d['texto']) and 'FALTA' not in d['texto']:
+                if re.search(r'ATESTADO|ABONO|FOLGA|FÉRIAS|FERIADO \d|^FERIADO$', d['texto']) and 'FALTA' not in d['texto']:
                     abonos.append(d['data'])
                 solides[d['data']] = {'saldo': d.get('saldo') or 0, 'prev': d.get('prev') or 0, 'texto': d['texto']}
             casos.append({

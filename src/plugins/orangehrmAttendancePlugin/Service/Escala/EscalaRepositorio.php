@@ -473,7 +473,8 @@ class EscalaRepositorio
     }
 
     /**
-     * Dias com atestado (ou declaracao) aprovado pelo RH.
+     * Dias que nao se cobram: atestado (ou declaracao) aprovado pelo RH, e
+     * ferias/folga lancadas no modulo de Folgas do Orange (agendadas ou gozadas).
      *
      * @return array<string, true>
      */
@@ -490,6 +491,13 @@ class EscalaRepositorio
             for ($d = new DateTimeImmutable($l['from_date']); $d->format('Y-m-d') <= $l['to_date']; $d = $d->modify('+1 day')) {
                 $out[$d->format('Y-m-d')] = true;
             }
+        }
+        // ohrm_leave.status: 2 = agendada (SCHEDULED), 3 = gozada (TAKEN)
+        foreach ($this->db->fetchFirstColumn(
+            'SELECT date FROM ohrm_leave WHERE emp_number = ? AND status IN (2, 3) AND date BETWEEN ? AND ?',
+            [$empNumber, $inicio->format('Y-m-d'), $fim->format('Y-m-d')]
+        ) as $d) {
+            $out[$d] = true;
         }
         return $out;
     }
