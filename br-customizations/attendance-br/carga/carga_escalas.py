@@ -40,6 +40,7 @@ import pdfplumber
 HM = re.compile(r'^\d{2}:\d{2}$')
 CODIGOS = {'P', 'F', 'Fe', 'Fr', 'Ai', 'Lm'}
 CONTAINER = os.environ.get('ORANGE_DB_CONTAINER', 'orangehrm-db')
+BANCO = os.environ.get('ORANGE_DB_NAME', 'orangehrm')  # para ensaiar numa copia
 ORIGEM_OBS = 'carga da Solides (exportacao de 09/12/2026)'
 
 
@@ -48,7 +49,7 @@ ORIGEM_OBS = 'carga da Solides (exportacao de 09/12/2026)'
 def mysql(sql, consulta=True):
     cmd = ['docker', 'exec', '-i', CONTAINER, 'sh', '-c',
            'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot --default-character-set=utf8mb4 '
-           + ('--batch --raw --skip-column-names ' if consulta else '') + 'orangehrm']
+           + ('--batch --raw --skip-column-names ' if consulta else '') + BANCO]
     r = subprocess.run(cmd, input=sql.encode('utf-8'), capture_output=True)
     if r.returncode != 0:
         sys.exit('erro no MySQL: ' + r.stderr.decode('utf-8', 'replace'))
@@ -173,14 +174,24 @@ def ler_espelho_previstos(caminho):
 
 
 def fase_por_dias(dias_trabalho):
-    """Todos os dias de trabalho tem de ter a mesma paridade (dia sim, dia nao). Devolve o primeiro, ou None."""
+    """
+    Dia sim, dia nao: todos os dias de trabalho deveriam ter a mesma paridade.
+    Com troca de plantao no meio, vale a paridade da maioria (empate: a dos
+    dias mais recentes). Devolve (um dia de plantao, aviso ou None).
+    """
     if not dias_trabalho:
         return None, 'sem dia de plantao'
-    ref = dias_trabalho[0]
-    impares = [d for d in dias_trabalho if (d - ref).days % 2]
-    if impares:
-        return ref, '%d dia(s) fora do dia-sim-dia-nao (troca de plantao?)' % len(impares)
-    return ref, None
+    base = dias_trabalho[0]
+    pares = [d for d in dias_trabalho if (d - base).days % 2 == 0]
+    impares = [d for d in dias_trabalho if (d - base).days % 2]
+    if not impares:
+        return pares[-1], None
+    if len(pares) > len(impares) or (len(pares) == len(impares) and pares[-1] > impares[-1]):
+        maioria, minoria = pares, impares
+    else:
+        maioria, minoria = impares, pares
+    return maioria[-1], '%d de %d plantoes fora do dia-sim-dia-nao (troca de plantao?)' % (
+        len(minoria), len(dias_trabalho))
 
 
 # ----------------------------------------------------------------------------- carga
@@ -265,7 +276,7 @@ def main():
                 rel['12x36 sem fase (fica sem escala ate o RH informar um dia de plantao)'].append('%s: %s' % (quem, p['escala']))
                 continue
             if aviso:
-                rel['12x36 com plantao fora do dia-sim-dia-nao em %s (fase pelo 1o plantao)' % origem_fase].append(
+                rel['12x36 com plantao fora do dia-sim-dia-nao em %s (fase pela maioria)' % origem_fase].append(
                     '%s: %s, %s' % (quem, p['escala'], aviso))
         if emp in ja_tem:
             rel['Ja tinha escala no Orange (nao mexido)'].append(quem)
