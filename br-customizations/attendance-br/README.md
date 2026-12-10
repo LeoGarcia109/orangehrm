@@ -39,6 +39,15 @@ legislacao brasileira de ponto eletronico (Portaria SEPRT 673/2021).
 | Gerador de eventos e-Social (S-1200, S-1210) | Feito |
 | Captura GPS no frontend (composable Vue) | Feito |
 
+## Foto, cerca por pessoa e pendencia (2026-12-10, migracao 022)
+
+Foto na batida, cercas extras por pessoa e batida fora da cerca indo para o
+gestor aprovar em vez de ser recusada. Tudo liga e desliga em Ponto > Cercas
+por pessoa > Regras da batida. Ver [FOTO-E-CERCA.md](FOTO-E-CERCA.md).
+
+O calculo de jornada so' conta registro com `br_pendency_status` NULL ou
+APPROVED (`PunchPendencyRules::DQL_COUNTS_FOR_CALCULATION`).
+
 ## Migracoes SQL
 
 ```bash

@@ -71,7 +71,8 @@ foram corrigidos junto:
       `OfflinePunchWindow` (7 testes PHP) e `useOfflinePunchQueue`
       (12 testes Jest).
 
-4. [ ] Camera/selfie no punch (prova adicional, opcional)
+4. [x] Camera/selfie no punch -- feito em 2026-12-10 (migracao 022), junto com
+      cerca por pessoa e pendencia para aprovar. Ver FOTO-E-CERCA.md.
 5. [ ] Testar instalacao PWA em iOS real (Safari → Adicionar à Tela de Início)
 6. [ ] Menu lateral: link para a pagina mobile (opcional; funcionarios
       acessam direto pelo link compartilhado)
@@ -248,7 +249,7 @@ border-box`), e o texto a 13,6px faria o iPhone dar zoom ao tocar -- agora 16px.
       nao filtra por unidade)
 3. [ ] AFD multi-empresa: exportar um arquivo por CNPJ em lote (hoje o
       cabecalho por unidade vale apenas para exportacao por funcionario)
-4. [ ] Selfie/camera no punch (pendente da fase 4)
+4. [x] Selfie/camera no punch (2026-12-10, migracao 022, FOTO-E-CERCA.md)
 5. [ ] Fila offline de punch (pendente da fase 4)
 
 # Roadmap de conformidade (2026-08-17)
