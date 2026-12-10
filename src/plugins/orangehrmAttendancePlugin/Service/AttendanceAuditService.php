@@ -104,6 +104,35 @@ class AttendanceAuditService
      * @param mixed $newValue
      * @param string|null $note Justification for the change
      */
+    /**
+     * BR (022): linha livre da trilha para pendencia e foto da batida. A nota
+     * tem 255 caracteres; o detalhe vai em new_value.
+     *
+     * @param AttendanceRecord $record
+     * @param string $action AttendanceAuditLog::ACTION_PENDENCY*, ACTION_PHOTO
+     * @param string|null $fieldName ex.: br_pendency_status, IN, OUT
+     * @param string|null $oldValue
+     * @param string|null $newValue
+     * @param string|null $note
+     */
+    public function logBr(
+        AttendanceRecord $record,
+        string $action,
+        ?string $fieldName,
+        ?string $oldValue,
+        ?string $newValue,
+        ?string $note
+    ): void {
+        $this->persistLog(
+            $record,
+            $action,
+            $fieldName,
+            $oldValue,
+            $newValue,
+            $note === null ? null : mb_substr($note, 0, 255)
+        );
+    }
+
     public function logUpdate(
         AttendanceRecord $record,
         string $fieldName,

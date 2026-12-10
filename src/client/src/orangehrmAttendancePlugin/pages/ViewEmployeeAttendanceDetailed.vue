@@ -125,6 +125,7 @@ import {APIService} from '@/core/util/services/api.service';
 import usePaginate from '@ohrm/core/util/composable/usePaginate';
 import useDateFormat from '@/core/util/composable/useDateFormat';
 import RecordCell from '@/orangehrmAttendancePlugin/components/RecordCell.vue';
+import PunchEvidenceCell from '@/orangehrmAttendancePlugin/components/PunchEvidenceCell.vue';
 import EmployeeAutocomplete from '@/core/components/inputs/EmployeeAutocomplete';
 import DeleteConfirmationDialog from '@ohrm/components/dialogs/DeleteConfirmationDialog';
 
@@ -218,6 +219,12 @@ export default {
           duration: item.duration,
           punchInNote: punchIn.note,
           punchOutNote: punchOut.note,
+          // BR (022): fotos e pendencia da batida
+          brEvidence: {
+            recordId: item.id,
+            photos: item.brPhotos ?? [],
+            status: item.brPendencyStatus ?? null,
+          },
         };
       });
     };
@@ -297,6 +304,13 @@ export default {
           style: {flex: 1},
         },
         {
+          name: 'brEvidence',
+          slot: 'title',
+          title: this.$t('attendance.fotocerca_evidence'),
+          style: {flex: 1},
+          cellRenderer: this.evidenceRenderer,
+        },
+        {
           ...(this.isEditable && {
             name: 'actions',
             title: this.$t('general.actions'),
@@ -326,6 +340,13 @@ export default {
   },
 
   methods: {
+    evidenceRenderer(...args) {
+      const cellData = args[1];
+      return {
+        component: PunchEvidenceCell,
+        props: cellData,
+      };
+    },
     cellRenderer(...args) {
       const cellData = args[1];
       return {

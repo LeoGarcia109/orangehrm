@@ -603,6 +603,8 @@ class AttendanceDao extends BaseDao
             'attendanceRecord.punchOutTimeOffset AS punchOutTimeOffset',
             'IDENTITY(employee.employeeTerminationRecord) AS terminationId',
             'employee.empNumber as empNumber',
+            // BR (022): pendente / aprovada / recusada, para a lista mostrar
+            'attendanceRecord.brPendencyStatus AS brPendencyStatus',
             "SUM(TIME_DIFF(COALESCE(attendanceRecord.punchOutUtcTime, 0), COALESCE(attendanceRecord.punchInUtcTime, 0),'second')) AS total"
         );
         $q->groupBy('attendanceRecord.id');

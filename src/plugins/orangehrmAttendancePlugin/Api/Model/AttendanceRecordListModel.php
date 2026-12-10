@@ -93,7 +93,10 @@ class AttendanceRecordListModel implements CollectionNormalizable, ModelConstruc
                     'note' => $employeeAttendanceRecord['punchOutNote'],
                 ],
                 'duration' => $this->getNumberHelper()
-                    ->numberFormat((float)$employeeAttendanceRecord['total'] / 3600, 2)
+                    ->numberFormat((float)$employeeAttendanceRecord['total'] / 3600, 2),
+                // BR (022): pendencia e fotos da batida
+                'brPendencyStatus' => $employeeAttendanceRecord['brPendencyStatus'] ?? null,
+                'brPhotos' => $employeeAttendanceRecord['brPhotos'] ?? [],
             ];
         }
         return $result;

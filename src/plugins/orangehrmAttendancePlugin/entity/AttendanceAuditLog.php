@@ -39,6 +39,13 @@ class AttendanceAuditLog
     public const ACTION_PROXY_PUNCH = 'PROXY_PUNCH';
     // BR: punch taken without signal, carrying a time the server never saw
     public const ACTION_OFFLINE_SYNC = 'OFFLINE_SYNC';
+    // BR (022): batida que foi para aprovacao, e o que o gestor/RH decidiu
+    public const ACTION_PENDENCY = 'PENDENCY';
+    public const ACTION_PENDENCY_JUSTIFY = 'PENDENCY_JUSTIFY';
+    public const ACTION_PENDENCY_APPROVE = 'PENDENCY_APPROVE';
+    public const ACTION_PENDENCY_REJECT = 'PENDENCY_REJECT';
+    // BR (022): foto guardada junto com a batida
+    public const ACTION_PHOTO = 'PHOTO';
 
     /**
      * @var int

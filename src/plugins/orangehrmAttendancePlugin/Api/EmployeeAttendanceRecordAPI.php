@@ -28,7 +28,14 @@ use OrangeHRM\Attendance\Api\ValidationRules\EmployeeDataGroupReadPermissionRule
 use OrangeHRM\Attendance\Dto\AttendanceRecordSearchFilterParams;
 use OrangeHRM\Attendance\Exception\AttendanceServiceException;
 use OrangeHRM\Attendance\Service\AttendanceAuditService;
+use OrangeHRM\Attendance\Exception\PunchRuleException;
 use OrangeHRM\Attendance\Service\GeofenceService;
+use OrangeHRM\Attendance\Service\GpsSuspicionRules;
+use OrangeHRM\Attendance\Service\PunchPendencyRules;
+use OrangeHRM\Attendance\Service\PunchPendencyService;
+use OrangeHRM\Attendance\Service\PunchPhotoRules;
+use OrangeHRM\Attendance\Service\PunchPhotoService;
+use OrangeHRM\Attendance\Service\PunchRuleSettings;
 use OrangeHRM\Attendance\Service\ProxyPunchGuard;
 use OrangeHRM\Attendance\Traits\Service\AttendanceServiceTrait;
 use OrangeHRM\Core\Api\CommonParams;
@@ -77,6 +84,9 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
     // BR: GPS coordinates captured at punch time (Portaria 673/2021)
     public const PARAMETER_LATITUDE = 'latitude';
     public const PARAMETER_LONGITUDE = 'longitude';
+    // BR (022): precisao do GPS em metros e foto da batida (data URI)
+    public const PARAMETER_ACCURACY = 'accuracy';
+    public const PARAMETER_PHOTO = 'photo';
 
     public const PARAMETER_RULE_NOTE_MAX_LENGTH = 250;
 
@@ -192,6 +202,9 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
         $attendanceRecords = $this->getAttendanceService()
             ->getAttendanceDao()
             ->getAttendanceRecordList($attendanceRecordSearchFilterParams);
+
+        // BR (022): which punches of these records carry a photo
+        $attendanceRecords = $this->withBrPhotos($attendanceRecords);
 
         $attendanceRecordCount = $this->getAttendanceService()
             ->getAttendanceDao()
@@ -324,11 +337,8 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
                 [Employee::class => $empNumber]
             );
             $this->userAllowedPunchInActions(array_keys($allowedWorkflowItems));
-            // BR: geofence enforcement (Portaria 673/2021) — self punches only;
-            // a punch recorded for someone else has to say why instead.
-            if ($this->isGeofenceApplicable()) {
-                $this->validateGeofence($latitude, $longitude);
-            } else {
+            // BR: a punch recorded for someone else has to say why.
+            if (!$this->isGeofenceApplicable()) {
                 $this->validateProxyPunch($note);
             }
             $attendanceRecord = new AttendanceRecord();
@@ -337,6 +347,12 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
             $punchInUTCDateTime = (clone $punchInDateTime)->setTimezone(
                 new DateTimeZone(DateTimeHelperService::TIMEZONE_UTC)
             );
+            // BR: self punches go through the fence (station + personal fences),
+            // the photo and the fake-GPS signals; outside, it becomes a pendency
+            // or is refused, as attendance.br.geofence.outside_mode says.
+            $selfPunchPlan = $this->isGeofenceApplicable()
+                ? $this->planSelfPunch($latitude, $longitude, $punchInUTCDateTime)
+                : null;
             $overlappingPunchInRecords = $this->getAttendanceService()
                 ->getAttendanceDao()
                 ->checkForPunchInOverLappingRecordsForUpdate($punchInUTCDateTime, $empNumber);
@@ -358,8 +374,13 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
             $attendanceRecord = $this->getAttendanceService()->getAttendanceDao()->savePunchRecord($attendanceRecord);
             $this->logProxyPunchIfApplicable($attendanceRecord, $note);
             $this->logOfflineSyncIfApplicable($attendanceRecord);
+            $pendency = $this->applySelfPunchPlan($selfPunchPlan, $attendanceRecord, PunchPendencyService::PUNCH_IN);
             $this->commitTransaction();
-            return new EndpointResourceResult(AttendanceRecordModel::class, $attendanceRecord);
+            return new EndpointResourceResult(
+                AttendanceRecordModel::class,
+                $attendanceRecord,
+                new ParameterBag(['pendency' => $pendency])
+            );
         } catch (AttendanceServiceException $e) {
             $this->rollBackTransaction();
             throw $this->getBadRequestException($e->getMessage());
@@ -525,6 +546,21 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
                     self::PARAMETER_LONGITUDE,
                     new Rule(Rules::FLOAT_VAL),
                     new Rule(Rules::BETWEEN, [-180, 180])
+                )
+            ),
+            // BR (022): GPS accuracy in meters, as the browser reported it
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule(
+                    self::PARAMETER_ACCURACY,
+                    new Rule(Rules::FLOAT_VAL),
+                    new Rule(Rules::BETWEEN, [0, 1000000])
+                )
+            ),
+            // BR (022): photo taken at punch time, as a data URI
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule(
+                    self::PARAMETER_PHOTO,
+                    new Rule(Rules::STRING_TYPE)
                 )
             ),
             // BR: punch replayed from the offline queue.
@@ -712,11 +748,8 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
                 [Employee::class => $empNumber]
             );
             $this->userAllowedPunchOutActions(array_keys($allowedWorkflowItems));
-            // BR: geofence enforcement (Portaria 673/2021) — self punches only;
-            // a punch recorded for someone else has to say why instead.
-            if ($this->isGeofenceApplicable()) {
-                $this->validateGeofence($latitude, $longitude);
-            } else {
+            // BR: a punch recorded for someone else has to say why.
+            if (!$this->isGeofenceApplicable()) {
                 $this->validateProxyPunch($note);
             }
             $lastPunchInRecord = $this->getAttendanceService()
@@ -735,6 +768,10 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
             if (!$overlappingPunchOutRecords) {
                 throw AttendanceServiceException::punchOutOverlapFound();
             }
+            // BR: same rules as the punch in (fence, photo, fake GPS, pendency).
+            $selfPunchPlan = $this->isGeofenceApplicable()
+                ? $this->planSelfPunch($latitude, $longitude, $punchOutUTCDateTime)
+                : null;
             $this->setPunchOutAttendanceRecord(
                 $lastPunchInRecord,
                 AttendanceRecord::STATE_PUNCHED_OUT,
@@ -750,7 +787,12 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
             $attendanceRecord = $this->getAttendanceService()->getAttendanceDao()->savePunchRecord($lastPunchInRecord);
             $this->logProxyPunchIfApplicable($attendanceRecord, $note);
             $this->logOfflineSyncIfApplicable($attendanceRecord);
-            return new EndpointResourceResult(AttendanceRecordModel::class, $attendanceRecord);
+            $pendency = $this->applySelfPunchPlan($selfPunchPlan, $attendanceRecord, PunchPendencyService::PUNCH_OUT);
+            return new EndpointResourceResult(
+                AttendanceRecordModel::class,
+                $attendanceRecord,
+                new ParameterBag(['pendency' => $pendency])
+            );
         } catch (AttendanceServiceException $e) {
             throw $this->getBadRequestException($e->getMessage());
         }
@@ -818,15 +860,6 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
         return $this->getAuthUser()->getEmpNumber() === $this->getEmpNumber();
     }
 
-    /**
-     * BR: Validate punch coordinates against the configured geofence for
-     * the punching employee's company unit (multi-company). Throws
-     * BadRequestException when the punch must be refused.
-     *
-     * @param float|null $latitude
-     * @param float|null $longitude
-     * @throws BadRequestException
-     */
     /**
      * BR: whether this request is replaying a punch taken without signal.
      *
@@ -899,23 +932,157 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
             ->logProxyPunch($record, (string)$note);
     }
 
-    protected function validateGeofence(?float $latitude, ?float $longitude): void
+    /**
+     * BR (022): marks, on each listed record, the punches that have a photo
+     * (['IN', 'OUT']), so the record screens can show it.
+     *
+     * @param array $records rows from getAttendanceRecordList()
+     * @return array
+     */
+    protected function withBrPhotos(array $records): array
     {
+        $ids = array_values(array_filter(array_map(static fn ($r) => $r['id'] ?? null, $records)));
+        if (empty($ids)) {
+            return $records;
+        }
+        $photos = (new PunchPhotoService())->forRecords(array_map('intval', $ids));
+        foreach ($records as &$record) {
+            $record['brPhotos'] = array_keys($photos[(int)($record['id'] ?? 0)] ?? []);
+        }
+        unset($record);
+        return $records;
+    }
+
+    /**
+     * BR (022): everything a self punch must pass before it is saved.
+     *
+     * Order: photo (refused when required and missing), then the fence
+     * (station fences + the person's own), fake-GPS signals and lateness.
+     * The outcome is accept, pending or refuse (PunchPendencyRules::outcome);
+     * refusals throw here, before anything is written.
+     *
+     * @param float|null $latitude
+     * @param float|null $longitude
+     * @param DateTime $punchUtc
+     * @return array the plan applySelfPunchPlan() carries out after the save
+     * @throws AttendanceServiceException
+     */
+    protected function planSelfPunch(?float $latitude, ?float $longitude, DateTime $punchUtc): array
+    {
+        $settings = new PunchRuleSettings();
+        $photoData = $this->getRequestParams()->getStringOrNull(
+            RequestParams::PARAM_TYPE_BODY,
+            self::PARAMETER_PHOTO
+        );
+        $hasPhoto = $photoData !== null && trim($photoData) !== '';
+        PunchPhotoRules::assertPresence($settings->photoMode(), true, $hasPhoto);
+        $photo = PunchPhotoRules::shouldStore($settings->photoMode(), true, $hasPhoto)
+            ? PunchPhotoRules::decode($photoData, $settings->photoMaxBytes())
+            : null;
+
+        $accuracy = $this->getRequestParams()->getFloatOrNull(
+            RequestParams::PARAM_TYPE_BODY,
+            self::PARAMETER_ACCURACY
+        );
+
         $employee = $this->getEntityManager()->find(Employee::class, $this->getAuthUser()->getEmpNumber());
-        if (!$employee instanceof Employee) {
-            return;
+        $geofence = $employee instanceof Employee
+            ? (new GeofenceService())->validateForEmployee($employee, $latitude, $longitude)
+            : ['valid' => true, 'reason' => null, 'nearestDistance' => null, 'nearestName' => null, 'required' => false];
+
+        $signals = [];
+        if ($settings->fakeGpsCheck() && ($geofence['required'] ?? false)
+            && $latitude !== null && $longitude !== null
+        ) {
+            $signals = GpsSuspicionRules::evaluate(
+                $latitude,
+                $longitude,
+                $accuracy,
+                (new PunchPendencyService())->previousFix($this->getAuthUser()->getEmpNumber()),
+                $punchUtc
+            );
         }
-        $result = (new GeofenceService())->validateForEmployee($employee, $latitude, $longitude);
-        if ($result['valid']) {
-            return;
+
+        $nowUtc = new DateTime('now', new DateTimeZone(DateTimeHelperService::TIMEZONE_UTC));
+        $delayMinutes = (int)floor(($nowUtc->getTimestamp() - $punchUtc->getTimestamp()) / 60);
+        $late = PunchPendencyRules::isLate($this->isOfflineSync(), $delayMinutes, $settings->lateMinutes());
+
+        $outcome = PunchPendencyRules::outcome($settings->outsideMode(), $geofence, $signals, $late);
+        if ($outcome['action'] === PunchPendencyRules::ACTION_REFUSE) {
+            $this->throwPunchRefusal($outcome['refuse']);
         }
-        switch ($result['reason']) {
+
+        return [
+            'photo' => $photo,
+            'outcome' => $outcome,
+            'detail' => array_filter([
+                'distanciaMetros' => $geofence['nearestDistance'] !== null ? (int)round($geofence['nearestDistance']) : null,
+                'cercaMaisProxima' => $geofence['nearestName'] ?? null,
+                'sinaisGps' => $signals ?: null,
+                'atrasoMinutos' => $late ? $delayMinutes : null,
+                'offline' => $this->isOfflineSync() ?: null,
+            ], static fn ($v) => $v !== null),
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'accuracy' => $accuracy,
+        ];
+    }
+
+    /**
+     * BR (022): after the record is saved -- keep the photo and, when the
+     * punch went to approval, open the pendency (which holds the record out
+     * of the hour calculation until approved).
+     *
+     * @param array|null $plan from planSelfPunch(); null for proxy punches
+     * @param AttendanceRecord $record
+     * @param string $punch IN | OUT
+     * @return array|null what the punch screen tells the employee
+     */
+    protected function applySelfPunchPlan(?array $plan, AttendanceRecord $record, string $punch): ?array
+    {
+        if ($plan === null) {
+            return null;
+        }
+        if ($plan['photo'] !== null) {
+            (new PunchPhotoService())->store($record, $punch, $plan['photo']);
+        }
+        if ($plan['outcome']['action'] !== PunchPendencyRules::ACTION_PENDING) {
+            return null;
+        }
+        $id = (new PunchPendencyService())->open(
+            $record,
+            $punch,
+            $plan['outcome']['reasons'],
+            $plan['detail'],
+            $plan['latitude'],
+            $plan['longitude'],
+            $plan['accuracy']
+        );
+        return [
+            'id' => $id,
+            'reasons' => $plan['outcome']['reasons'],
+            'justifications' => array_values(array_filter(
+                PunchPendencyRules::justifications(),
+                static fn (string $code) => !PunchPendencyRules::justificationManagerOnly($code)
+            )),
+        ];
+    }
+
+    /**
+     * @param string|null $reason GeofenceService reason or 'gps_suspicious'
+     * @throws AttendanceServiceException
+     */
+    protected function throwPunchRefusal(?string $reason): void
+    {
+        switch ($reason) {
             case 'missing_subunit':
                 throw AttendanceServiceException::geofenceMissingSubunit();
             case 'geofence_not_configured':
                 throw AttendanceServiceException::geofenceNotConfigured();
             case 'missing_coordinates':
                 throw AttendanceServiceException::geofenceCoordinatesMissing();
+            case 'gps_suspicious':
+                throw PunchRuleException::gpsSuspicious();
             default:
                 throw AttendanceServiceException::geofenceOutsideAllowedArea();
         }

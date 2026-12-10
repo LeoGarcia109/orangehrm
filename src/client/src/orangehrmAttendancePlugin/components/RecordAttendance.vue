@@ -108,6 +108,19 @@
         "
       />
     </oxd-form-actions>
+    <!-- BR (022): foto na batida propria (nao na batida por procuracao) -->
+    <punch-camera
+      v-if="showCamera"
+      :optional="photoMode === 'opcional'"
+      :action-label="
+        attendanceRecordId
+          ? $t('attendance.fotocerca_shoot_out')
+          : $t('attendance.fotocerca_shoot_in')
+      "
+      @captured="onPhotoCaptured"
+      @skip="onPhotoSkipped"
+      @cancel="showCamera = false"
+    />
   </oxd-form>
 </template>
 
@@ -133,6 +146,8 @@ import useDateFormat from '@/core/util/composable/useDateFormat';
 import {reloadPage, navigate} from '@/core/util/helper/navigation';
 import TimezoneDropdown from '@/orangehrmAttendancePlugin/components/TimezoneDropdown.vue';
 import useGeolocation from '@/orangehrmAttendancePlugin/composables/useGeolocation';
+import PunchCamera from '@/orangehrmAttendancePlugin/components/PunchCamera.vue';
+import {reasonLabelKey} from '@/orangehrmAttendancePlugin/utils/punchPendency';
 
 const attendanceRecordModal = {
   date: null,
@@ -146,6 +161,7 @@ export default {
   name: 'RecordAttendance',
   components: {
     'timezone-dropdown': TimezoneDropdown,
+    'punch-camera': PunchCamera,
   },
   props: {
     isEditable: {
@@ -200,6 +216,9 @@ export default {
         note: [shouldNotExceedCharLength(250)],
       },
       previousRecordTimezone: null,
+      // BR (022): so' a batida propria tem foto
+      photoMode: 'desligada',
+      showCamera: false,
     };
   },
   computed: {
@@ -235,6 +254,17 @@ export default {
       };
     }
 
+    if (!this.employeeId) {
+      this.http
+        .request({method: 'GET', url: '/api/v2/attendance/br/punch-rules'})
+        .then((response) => {
+          this.photoMode = response.data.data.photoMode;
+        })
+        .catch(() => {
+          this.photoMode = 'opcional';
+        });
+    }
+
     // fetch and set attendance record on initial load
     this.setCurrentDateTime()
       .then(() => {
@@ -267,7 +297,22 @@ export default {
       });
   },
   methods: {
-    async onSave() {
+    onSave() {
+      if (!this.employeeId && this.photoMode !== 'desligada') {
+        this.showCamera = true;
+        return;
+      }
+      this.doSave(null);
+    },
+    onPhotoCaptured(photo) {
+      this.showCamera = false;
+      this.doSave(photo);
+    },
+    onPhotoSkipped() {
+      this.showCamera = false;
+      this.doSave(null);
+    },
+    async doSave(photo) {
       this.isLoading = true;
 
       const timezone = guessTimezone();
@@ -288,9 +333,22 @@ export default {
             timezoneName: this.attendanceRecord.timezone?.id ?? timezone.name,
             latitude: coords?.latitude ?? null,
             longitude: coords?.longitude ?? null,
+            accuracy: coords?.accuracy ?? null,
+            photo,
           },
         })
-        .then(() => {
+        .then((response) => {
+          const pendency = response?.data?.meta?.pendency;
+          if (pendency) {
+            return this.$toast.warn({
+              title: this.$t('attendance.fotocerca_pending_title'),
+              message: this.$t('attendance.fotocerca_punch_pending', {
+                reasons: pendency.reasons
+                  .map((r) => this.$t(reasonLabelKey(r)))
+                  .join(', '),
+              }),
+            });
+          }
           return this.$toast.saveSuccess();
         })
         .then(() => {
@@ -300,6 +358,10 @@ export default {
                 date: this.date,
               })
             : reloadPage();
+        })
+        .catch(() => {
+          // A recusa ja' aparece no aviso do APIService
+          this.isLoading = false;
         });
     },
     setCurrentDateTime() {

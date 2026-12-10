@@ -18,6 +18,11 @@
       <file>/app/src/plugins/orangehrmAttendancePlugin/test/Service/ClientIpTest.php</file>
       <file>/app/src/plugins/orangehrmAttendancePlugin/test/Service/GeofenceDecisionTest.php</file>
       <file>/app/src/plugins/orangehrmAttendancePlugin/test/Controller/File/BrExportControllerTest.php</file>
+      <file>/app/src/plugins/orangehrmAttendancePlugin/test/Service/PunchPendencyRulesTest.php</file>
+      <file>/app/src/plugins/orangehrmAttendancePlugin/test/Service/GpsSuspicionRulesTest.php</file>
+      <file>/app/src/plugins/orangehrmAttendancePlugin/test/Service/PunchPhotoRulesTest.php</file>
+      <file>/app/src/plugins/orangehrmAttendancePlugin/test/Service/EmployeeGeofenceDecisionTest.php</file>
+      <file>/app/src/plugins/orangehrmAttendancePlugin/test/Api/PunchValidationTest.php</file>
       <directory>/app/src/plugins/orangehrmAttendancePlugin/test/Service/Form</directory>
       <directory>/app/src/plugins/orangehrmAttendancePlugin/test/Api/Form</directory>
       <directory>/app/src/plugins/orangehrmAttendancePlugin/test/Config</directory>

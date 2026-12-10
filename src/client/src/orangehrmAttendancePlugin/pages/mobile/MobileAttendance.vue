@@ -98,6 +98,13 @@
         {{ punchError }}
       </section>
 
+      <section v-if="pendencyNotice" class="ohrm-mobile__offline-notice">
+        {{ pendencyNotice }}
+      </section>
+
+      <!-- BR (022): batidas que foram para o gestor aprovar -->
+      <mobile-punch-pendencies ref="pendencies" />
+
       <section class="ohrm-mobile__note">
         <oxd-input-field
           v-model="punchNote"
@@ -191,6 +198,12 @@
             </span>
           </div>
           <div
+            v-if="record.brPendencyStatus"
+            class="ohrm-mobile__history-card-note"
+          >
+            {{ $t(statusLabelKey(record.brPendencyStatus)) }}
+          </div>
+          <div
             v-if="
               record.punchIn.note || (record.punchOut && record.punchOut.note)
             "
@@ -204,6 +217,20 @@
         </div>
       </section>
     </template>
+
+    <!-- BR (022): a foto e' tirada na hora de bater, dentro da pagina -->
+    <punch-camera
+      v-if="showCamera"
+      :optional="photoMode === 'opcional'"
+      :action-label="
+        isPunchedIn
+          ? $t('attendance.fotocerca_shoot_out')
+          : $t('attendance.fotocerca_shoot_in')
+      "
+      @captured="onPhotoCaptured"
+      @skip="onPhotoSkipped"
+      @cancel="showCamera = false"
+    />
 
     <!-- Bottom dock: where the thumb reaches, the tab-bar convention on both
          iOS and Android for three to five destinations. Last in the DOM so it
@@ -280,6 +307,12 @@ import MobileAnnouncements from './MobileAnnouncements.vue';
 import MobileAbsences from './MobileAbsences.vue';
 import MobileTimesheet from './MobileTimesheet.vue';
 import MobileForms from './MobileForms.vue';
+import MobilePunchPendencies from './MobilePunchPendencies.vue';
+import PunchCamera from '@/orangehrmAttendancePlugin/components/PunchCamera.vue';
+import {
+  reasonLabelKey,
+  statusLabelKey,
+} from '@/orangehrmAttendancePlugin/utils/punchPendency';
 import useOfflinePunchQueue, {
   isUndelivered,
 } from '@/orangehrmAttendancePlugin/composables/useOfflinePunchQueue';
@@ -293,6 +326,8 @@ export default {
     'mobile-absences': MobileAbsences,
     'mobile-timesheet': MobileTimesheet,
     'mobile-forms': MobileForms,
+    'mobile-punch-pendencies': MobilePunchPendencies,
+    'punch-camera': PunchCamera,
   },
   props: {
     // Injected by mobile.html.twig — same shape oxd-layout normally provides
@@ -347,6 +382,10 @@ export default {
       currentTime: '',
       clockTimer: null,
       punchError: null,
+      // BR (022): foto na batida e pendencia
+      photoMode: 'obrigatoria',
+      showCamera: false,
+      pendencyNotice: null,
       pendingCount: 0,
       pendingAckCount: 0,
       pendingFormsCount: 0,
@@ -433,6 +472,7 @@ export default {
     window.addEventListener('online', this.flushQueue);
     this.loadPendingAck();
     this.loadPendingForms();
+    this.loadPunchRules();
     Promise.all([this.loadStatus(), this.loadGeofence(), this.loadToday()])
       .catch(() => null)
       .finally(() => {
@@ -499,6 +539,19 @@ export default {
         })
         .catch(() => {
           this.pendingAckCount = 0;
+        });
+    },
+    statusLabelKey,
+    loadPunchRules() {
+      return this.recordsHttp
+        .request({method: 'GET', url: '/api/v2/attendance/br/punch-rules'})
+        .then((response) => {
+          this.photoMode = response.data.data.photoMode;
+        })
+        .catch(() => {
+          // Sem a regra, oferece a camera mas deixa seguir: o servidor
+          // e' quem recusa se a foto for obrigatoria.
+          this.photoMode = 'opcional';
         });
     },
     loadGeofence() {
@@ -582,7 +635,7 @@ export default {
         this.locationStatus = 'denied';
       }
     },
-    buildPunchPayload(now) {
+    buildPunchPayload(now, photo = null) {
       const timezone = guessTimezone();
       return {
         date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
@@ -597,13 +650,34 @@ export default {
         timezoneName: timezone.name,
         latitude: this.lastCoordinates?.latitude ?? null,
         longitude: this.lastCoordinates?.longitude ?? null,
+        accuracy: this.lastCoordinates?.accuracy ?? null,
+        photo,
       };
     },
-    async onPunch() {
+    onPunch() {
       if (this.isLoading) return;
-      this.isLoading = true;
       this.punchError = null;
       this.offlineNotice = null;
+      this.pendencyNotice = null;
+      // BR (022): com foto ligada, a camera abre primeiro; a batida sai com
+      // a hora em que a foto foi tirada.
+      if (this.photoMode !== 'desligada') {
+        this.showCamera = true;
+        return;
+      }
+      this.doPunch(null);
+    },
+    onPhotoCaptured(photo) {
+      this.showCamera = false;
+      this.doPunch(photo);
+    },
+    onPhotoSkipped() {
+      this.showCamera = false;
+      this.doPunch(null);
+    },
+    async doPunch(photo) {
+      if (this.isLoading) return;
+      this.isLoading = true;
 
       const now = new Date();
 
@@ -621,12 +695,26 @@ export default {
       }
 
       const method = this.isPunchedIn ? 'PUT' : 'POST';
-      const payload = this.buildPunchPayload(now);
+      const payload = this.buildPunchPayload(now, photo);
 
       this.recordsHttp
         .request({method, data: payload})
-        .then(() => {
+        .then((response) => {
           this.punchNote = '';
+          const pendency = response?.data?.meta?.pendency;
+          if (pendency) {
+            // Gravada, mas espera o gestor: nao e' o "salvo" de sempre.
+            this.pendencyNotice = this.$t(
+              'attendance.fotocerca_punch_pending',
+              {
+                reasons: pendency.reasons
+                  .map((r) => this.$t(reasonLabelKey(r)))
+                  .join(', '),
+              },
+            );
+            this.$refs.pendencies?.load();
+            return null;
+          }
           return this.$toast.saveSuccess();
         })
         .then(() => {

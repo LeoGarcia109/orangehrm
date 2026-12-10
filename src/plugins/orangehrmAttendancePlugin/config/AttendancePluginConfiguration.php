@@ -17,13 +17,16 @@
  * If not, see <https://www.gnu.org/licenses/>.
  */
 
+use OrangeHRM\Attendance\Command\CercasCargaCommand;
 use OrangeHRM\Attendance\Service\AttendanceService;
 use OrangeHRM\Core\Traits\ServiceContainerTrait;
+use OrangeHRM\Framework\Console\Console;
+use OrangeHRM\Framework\Console\ConsoleConfigurationInterface;
 use OrangeHRM\Framework\Http\Request;
 use OrangeHRM\Framework\PluginConfigurationInterface;
 use OrangeHRM\Framework\Services;
 
-class AttendancePluginConfiguration implements PluginConfigurationInterface
+class AttendancePluginConfiguration implements PluginConfigurationInterface, ConsoleConfigurationInterface
 {
     use ServiceContainerTrait;
 
@@ -33,5 +36,13 @@ class AttendancePluginConfiguration implements PluginConfigurationInterface
     public function initialize(Request $request): void
     {
         $this->getContainer()->register(Services::ATTENDANCE_SERVICE, AttendanceService::class);
+    }
+
+    /**
+     * BR (022): carga das cercas por pessoa da Solides (CercasCargaCommand).
+     */
+    public function registerCommands(Console $console): void
+    {
+        $console->add(new CercasCargaCommand());
     }
 }

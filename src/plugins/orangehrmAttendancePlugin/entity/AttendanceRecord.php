@@ -179,6 +179,17 @@ class AttendanceRecord
     private ?string $punchOutLongitude = null;
 
     /**
+     * BR (migracao 022): NULL = batida normal; PENDING / APPROVED / REJECTED
+     * quando alguma batida do registro foi para aprovacao. O calculo de
+     * jornada so' conta NULL ou APPROVED (countsForCalculation()).
+     *
+     * @var string|null
+     *
+     * @ORM\Column(name="br_pendency_status", type="string", length=10, nullable=true)
+     */
+    private ?string $brPendencyStatus = null;
+
+    /**
      * @return int
      */
     public function getId(): int
@@ -480,5 +491,32 @@ class AttendanceRecord
     public function setPunchOutLongitude(?string $punchOutLongitude): void
     {
         $this->punchOutLongitude = $punchOutLongitude;
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getBrPendencyStatus(): ?string
+    {
+        return $this->brPendencyStatus;
+    }
+
+    /**
+     * @param string|null $brPendencyStatus
+     */
+    public function setBrPendencyStatus(?string $brPendencyStatus): void
+    {
+        $this->brPendencyStatus = $brPendencyStatus;
+    }
+
+    /**
+     * BR: se o registro entra no calculo de jornada / banco de horas.
+     * Pendente ou recusado fica de fora ate' o gestor ou o RH aprovar.
+     *
+     * @return bool
+     */
+    public function countsForCalculation(): bool
+    {
+        return $this->brPendencyStatus === null || $this->brPendencyStatus === 'APPROVED';
     }
 }

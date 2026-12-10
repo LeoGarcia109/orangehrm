@@ -524,3 +524,44 @@ recruitment_br_profile_compare_page:
   path: /recruitment/brProfileCompare
   controller: OrangeHRM\Attendance\Controller\BrProfileCompareController::handle
   methods: [ GET ]
+
+# BR (022): foto na batida, cerca por pessoa e pendencia para aprovar
+apiv2_attendance_br_punch_pendencies:
+  path: /api/v2/attendance/br/punch-pendencies
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, PUT ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\PunchPendencyAPI
+
+apiv2_attendance_br_employee_geofences:
+  path: /api/v2/attendance/br/employee-geofences
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, POST, DELETE ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\EmployeeGeofenceAPI
+
+apiv2_attendance_br_punch_rules:
+  path: /api/v2/attendance/br/punch-rules
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, PUT ]
+  defaults:
+    id: 0
+    _api: OrangeHRM\Attendance\Api\PunchRulesAPI
+
+attendance_br_punch_pendencies_page:
+  path: /attendance/brPunchPendencies
+  controller: OrangeHRM\Attendance\Controller\BrPunchPendenciesController::handle
+  methods: [ GET ]
+
+attendance_br_employee_geofence_page:
+  path: /attendance/brEmployeeGeofence
+  controller: OrangeHRM\Attendance\Controller\BrEmployeeGeofenceController::handle
+  methods: [ GET ]
+
+attendance_br_punch_photo:
+  path: /attendance/brPunchPhoto/{id}/{punch}
+  controller: OrangeHRM\Attendance\Controller\File\PunchPhotoView::handle
+  methods: [ GET ]
+  requirements:
+    id: '\d+'
+    punch: 'IN|OUT'

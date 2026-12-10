@@ -208,25 +208,97 @@ class GeofenceService
     }
 
     /**
+     * BR (2026-12-10): cercas extras da pessoa (ohrm_br_geofence_employee),
+     * para quem cobre outro posto. Valem alem das do posto, nunca no lugar.
+     *
+     * @param Employee $employee
+     * @return GeofenceLocation[]
+     */
+    public function getPersonalLocationsForEmployee(Employee $employee): array
+    {
+        $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            'SELECT location_id FROM ohrm_br_geofence_employee WHERE emp_number = ?',
+            [$employee->getEmpNumber()]
+        );
+        if (empty($ids)) {
+            return [];
+        }
+        return $this->getEntityManager()->createQueryBuilder()
+            ->select('gl')
+            ->from(GeofenceLocation::class, 'gl')
+            ->where('gl.id IN (:ids)')
+            ->setParameter('ids', array_map('intval', $ids))
+            ->orderBy('gl.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Onde a pessoa pode bater: as cercas do posto (a unidade mais proxima com
+     * cerca) mais as cercas extras dela, sem repetir.
+     *
+     * @param Employee $employee
+     * @return GeofenceLocation[]
+     */
+    public function getAllowedLocationsForEmployee(Employee $employee): array
+    {
+        return self::mergeLocations(
+            $this->getEffectiveLocationsForEmployee($employee),
+            $this->getPersonalLocationsForEmployee($employee)
+        );
+    }
+
+    /**
+     * @param GeofenceLocation[] $unitLocations
+     * @param GeofenceLocation[] $personalLocations
+     * @return GeofenceLocation[]
+     */
+    public static function mergeLocations(array $unitLocations, array $personalLocations): array
+    {
+        $merged = [];
+        $seen = [];
+        foreach (array_merge($unitLocations, $personalLocations) as $location) {
+            $key = spl_object_id($location);
+            try {
+                $key = 'id' . $location->getId();
+            } catch (\Error $e) {
+                // location not persisted (tests): object identity is enough
+            }
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $merged[] = $location;
+        }
+        return $merged;
+    }
+
+    /**
      * Validate coordinates against the configured geofence for an employee.
+     *
+     * BR (2026-12-10): the employee's own extra fences count too, and the
+     * result says whether the fence applies at all ('required') -- the punch
+     * rules only look for fake GPS where the fence matters.
      *
      * @param Employee $employee
      * @param float|null $latitude
      * @param float|null $longitude
-     * @return array ['valid' => bool, 'reason' => string|null, 'nearestDistance' => float|null]
+     * @return array ['valid' => bool, 'reason' => string|null, 'nearestDistance' => float|null,
+     *     'nearestName' => string|null, 'required' => bool]
      */
     public function validateForEmployee(Employee $employee, ?float $latitude, ?float $longitude): array
     {
         $enabled = $this->isEnabled();
         if (!$enabled) {
-            return $this->decide(false, false, false, [], $latitude, $longitude);
+            return $this->decide(false, false, false, [], $latitude, $longitude) + ['required' => false];
         }
 
         $hasSubunit = $employee->getSubDivision() instanceof Subunit;
         $required = $hasSubunit && $this->isRequiredForEmployee($employee);
-        $locations = $required ? $this->getEffectiveLocationsForEmployee($employee) : [];
+        $locations = $required ? $this->getAllowedLocationsForEmployee($employee) : [];
 
-        return $this->decide(true, $hasSubunit, $required, $locations, $latitude, $longitude);
+        return $this->decide(true, $hasSubunit, $required, $locations, $latitude, $longitude)
+            + ['required' => $required || !$hasSubunit];
     }
 
     /**
@@ -270,6 +342,7 @@ class GeofenceService
         }
 
         $nearestDistance = null;
+        $nearestName = null;
         foreach ($locations as $location) {
             $distance = $this->haversineDistance(
                 $latitude,
@@ -279,13 +352,24 @@ class GeofenceService
             );
             if ($nearestDistance === null || $distance < $nearestDistance) {
                 $nearestDistance = $distance;
+                $nearestName = $location->getName();
             }
             if ($distance <= (float)$location->getRadius()) {
-                return ['valid' => true, 'reason' => null, 'nearestDistance' => $distance];
+                return [
+                    'valid' => true,
+                    'reason' => null,
+                    'nearestDistance' => $distance,
+                    'nearestName' => $location->getName(),
+                ];
             }
         }
 
-        return ['valid' => false, 'reason' => 'outside_allowed_area', 'nearestDistance' => $nearestDistance];
+        return [
+            'valid' => false,
+            'reason' => 'outside_allowed_area',
+            'nearestDistance' => $nearestDistance,
+            'nearestName' => $nearestName,
+        ];
     }
 
     /**
@@ -293,7 +377,7 @@ class GeofenceService
      */
     private function allow(): array
     {
-        return ['valid' => true, 'reason' => null, 'nearestDistance' => null];
+        return ['valid' => true, 'reason' => null, 'nearestDistance' => null, 'nearestName' => null];
     }
 
     /**
@@ -302,7 +386,7 @@ class GeofenceService
      */
     private function refuse(string $reason): array
     {
-        return ['valid' => false, 'reason' => $reason, 'nearestDistance' => null];
+        return ['valid' => false, 'reason' => $reason, 'nearestDistance' => null, 'nearestName' => null];
     }
 
     /**
