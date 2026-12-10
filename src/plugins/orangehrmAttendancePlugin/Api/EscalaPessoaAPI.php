@@ -80,11 +80,12 @@ class EscalaPessoaAPI extends Endpoint implements CollectionEndpoint
             $p->getStringOrNull(RequestParams::PARAM_TYPE_QUERY, 'nome'),
             $p->getBooleanOrNull(RequestParams::PARAM_TYPE_QUERY, 'semEscala') === true
         );
-        $meta = [CommonParams::PARAMETER_TOTAL => count($itens)];
+        $meta = [];
         if ($empNumber !== null) {
             $itens = array_values(array_filter($itens, fn ($i) => $i['empNumber'] === $empNumber));
             $meta['historico'] = $itens === [] ? [] : $this->repo()->historico($empNumber);
         }
+        $meta[CommonParams::PARAMETER_TOTAL] = count($itens);
         return new EndpointCollectionResult(ArrayModel::class, $itens, new ParameterBag($meta));
     }
 
@@ -180,5 +181,4 @@ class EscalaPessoaAPI extends Endpoint implements CollectionEndpoint
             new ParamRule(CommonParams::PARAMETER_IDS, new Rule(Rules::INT_ARRAY))
         );
     }
-
 }
