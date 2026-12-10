@@ -486,6 +486,21 @@ navegador os bloqueava dentro do ERP.
 
 Auditoria do lado do ERP: `docs/auditoria/entrada-no-orange.md`.
 
+## Escalas e regra de ponto (2026-12-10)
+
+Cada pessoa tem a sua escala (12x36 com fase, por dia da semana, não registra
+ponto), com histórico, e o ponto é apurado como na Sólides: mês do ponto de 20
+a 19, tolerância de 5 minutos, hora noturna ficta no saldo, faltas no banco de
+horas, competência no mês civil com validade de 6 meses. Telas em Ponto ›
+Frequência: Escalas, Inconsistências e Regra de ponto (Admin e RH).
+
+- Explicação completa, como conferir e pendências:
+  [`attendance-br/ESCALAS.md`](attendance-br/ESCALAS.md)
+- Migração: [`attendance-br/migrations/021_escalas_regra_ponto.sql`](attendance-br/migrations/021_escalas_regra_ponto.sql)
+  (desfazer: `021_escalas_regra_ponto_desfaz.sql`)
+- Carga e conferência: `attendance-br/carga/carga_escalas.py`,
+  `attendance-br/carga/confere_espelho.py` (leem `~/solides-exportacao`, fora do git)
+
 ## Próximas customizações planejadas
 
 - [ ] Integração com e-Social

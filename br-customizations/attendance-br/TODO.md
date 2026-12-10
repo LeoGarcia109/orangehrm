@@ -515,3 +515,21 @@ o contrato de todas as rotas do plugin.
 - [ ] Perfis de cargo prontos por ramo (posto, clinica).
 - [ ] Media da equipe de uma empresa como serie no radar.
 - [ ] Cadastrar os cargos reais em Admin -> Cargos (hoje nao ha nenhum).
+
+## Escalas e regra de ponto (migracao 021, 2026-12-10)
+
+- [x] Escala por pessoa com historico: 12x36 com fase, por dia da semana, noturna, nao registra.
+- [x] As 50 escalas da Solides e a escala de 258 dos 271 ativos (carga por CPF; fase do PDF de dezembro).
+- [x] Regra de ponto configuravel: 20 a 19, tolerancia 5 min, noturna ficta, jornada maxima, BH 6 meses, HE desligada.
+- [x] Apuracao pela escala no banco de horas e no relatorio de jornada (conferida contra o espelho da Solides).
+- [x] Inconsistencias: as 6 da Solides + jornada maxima, entrada sem saida, 12x36 sem fase.
+- [x] Telas Escalas, Regra de ponto e Inconsistencias (Admin e RH).
+
+### Pendente
+
+- [ ] Alerta diario de inconsistencias por e-mail a gestores e RH.
+- [ ] Importar o saldo do banco de horas por competencia na vespera da troca.
+- [ ] Motivos de ajuste (abono, folga, compensacao, falta justificada abonada/nao abonada...).
+- [ ] Regra do saldo vencido (pagar, zerar, compensar) - pergunta ao RH.
+- [ ] Fechamento/trava do periodo.
+- [ ] Feriados municipais e estaduais por posto.
