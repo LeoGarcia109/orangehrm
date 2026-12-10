@@ -1,0 +1,148 @@
+/*
+ * BR (021): telas de escala, regra de ponto e inconsistencias.
+ */
+@import '../inbox/br-inbox.scss';
+
+.br-escala {
+  &__abas {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  &__filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-end;
+    margin-bottom: 1rem;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #5c5c5c;
+    }
+
+    .br-escala__check {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.4rem;
+    }
+  }
+
+  &__campo {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #e8eaef;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-size: 0.85rem;
+    min-width: 8rem;
+    background: #fff;
+  }
+
+  &__hora {
+    width: 4.6rem;
+    min-width: 0;
+    text-align: center;
+  }
+
+  &__ajuda {
+    font-size: 0.78rem;
+    color: #64728c;
+    margin: 0.2rem 0 0.6rem;
+    line-height: 1.35;
+  }
+
+  &__muted {
+    color: #8b8b8b;
+    font-size: 0.78rem;
+  }
+
+  &__linha-click {
+    cursor: pointer;
+
+    &:hover td {
+      background: #fafafa;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.5rem 0 1rem;
+  }
+
+  &__chip {
+    border: 1px solid #e8eaef;
+    background: #fff;
+    border-radius: 1rem;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+
+    &.is-ativo {
+      border-color: #ff7b1d;
+      color: #ff7b1d;
+      font-weight: 700;
+    }
+
+    b {
+      margin-left: 0.3rem;
+    }
+  }
+
+  &__grade {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+
+    td,
+    th {
+      padding: 0.25rem 0.3rem;
+      text-align: left;
+    }
+  }
+
+  &__form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #5c5c5c;
+    }
+  }
+
+  &__secao {
+    margin: 1.25rem 0 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #303030;
+  }
+
+  &__dialogo {
+    min-width: min(46rem, 92vw);
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+
+  &__positivo {
+    color: #2e7d32;
+    font-weight: 600;
+  }
+
+  &__negativo {
+    color: #c62828;
+    font-weight: 600;
+  }
+}

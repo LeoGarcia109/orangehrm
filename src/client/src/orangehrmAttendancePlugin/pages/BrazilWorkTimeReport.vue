@@ -24,6 +24,19 @@
     </oxd-text>
     <oxd-divider />
 
+    <div v-if="periodos.length" class="br-report-periodos">
+      <label>
+        Mês do ponto
+        <select v-model="periodoEscolhido" @change="usarPeriodo">
+          <option value="">Outro intervalo</option>
+          <option v-for="p in periodos" :key="p.inicio" :value="p.inicio">
+            {{ formatDateBr(p.inicio) }} a {{ formatDateBr(p.fim) }}
+            {{ p.atual ? '(atual)' : '' }}
+          </option>
+        </select>
+      </label>
+    </div>
+
     <oxd-form :loading="isLoading" @submit-valid="onSearch">
       <oxd-form-row>
         <oxd-grid :cols="4" class="orangehrm-full-width-grid">
@@ -126,11 +139,119 @@
 
       <oxd-divider />
 
+      <template v-if="report.bySchedule">
+        <p class="br-report-nota">
+          Calculado pela escala de cada dia e pela regra de ponto: tolerância,
+          hora noturna ficta ({{ report.nightBonusFormatted }} no período) e
+          faltas ({{ report.absences }}) entram no saldo. "Horas Extras" é o que
+          passou do previsto; com a hora extra desligada na regra, vai tudo para
+          o banco de horas.
+        </p>
+        <oxd-text tag="h6" class="orangehrm-sub-title">Dia a dia</oxd-text>
+        <table class="br-report-tabela">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Previsto</th>
+              <th>Batidas</th>
+              <th>Trabalhado</th>
+              <th>Ficta</th>
+              <th>Saldo</th>
+              <th>Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="d in report.dailyBreakdown"
+              :key="d.date"
+              :class="{
+                '--folga': d.previstaMin === 0 && d.trabalhadasMin === 0,
+              }"
+            >
+              <td>
+                {{ formatDateBr(d.date) }}
+                <span class="br-report-muted">{{
+                  diaSemana(d.diaSemana)
+                }}</span>
+              </td>
+              <td>
+                {{ d.previstaMin ? d.previstaFormatted.substring(0, 5) : '—' }}
+                <div v-if="d.horarioPrevisto" class="br-report-muted">
+                  {{ d.horarioPrevisto }}
+                </div>
+              </td>
+              <td class="br-report-muted">
+                {{
+                  d.entradaMin !== null
+                    ? horaDoDia(d.entradaMin) + ' – ' + horaDoDia(d.saidaMin)
+                    : ''
+                }}
+              </td>
+              <td>
+                {{
+                  d.trabalhadasMin ? d.totalWorkedFormatted.substring(0, 5) : ''
+                }}
+              </td>
+              <td>{{ d.fictaMin ? d.fictaFormatted.substring(0, 5) : '' }}</td>
+              <td
+                :class="
+                  d.saldoMin < 0
+                    ? '--negative'
+                    : d.saldoMin > 0
+                    ? '--positive'
+                    : ''
+                "
+              >
+                {{ d.saldoMin ? d.saldoFormatted.replace(/:\d\d$/, '') : '' }}
+              </td>
+              <td>
+                {{ report.situacoes[d.situacao] }}
+                <span v-if="d.feriado" class="br-report-muted"
+                  >· {{ d.feriado }}</span
+                >
+                <span v-if="d.semIntervalo" class="--warn">
+                  · sem intervalo</span
+                >
+                <span v-if="d.faseDesconhecida" class="--warn">
+                  · 12x36 sem fase</span
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <oxd-text tag="h6" class="orangehrm-sub-title">
+          Banco de horas por competência
+        </oxd-text>
+        <table class="br-report-tabela">
+          <thead>
+            <tr>
+              <th>Competência (mês civil)</th>
+              <th>Saldo no período</th>
+              <th>Vale até</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="c in report.competencias" :key="c.competencia">
+              <td>{{ mesBr(c.competencia) }}</td>
+              <td :class="c.saldoMin < 0 ? '--negative' : '--positive'">
+                {{ c.saldoFormatted.replace(/:\d\d$/, '') }}
+              </td>
+              <td>
+                {{ mesBr(c.validade) }}
+                <span v-if="c.vencida" class="--warn"> · vencida</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
+
       <!-- Daily breakdown table -->
-      <oxd-text tag="h6" class="orangehrm-sub-title"
+      <oxd-text v-if="!report.bySchedule" tag="h6" class="orangehrm-sub-title"
         >Detalhamento Diário</oxd-text
       >
       <oxd-table
+        v-if="!report.bySchedule"
         :headers="headers"
         :items="report.dailyBreakdown"
         :loading="isLoading"
@@ -185,12 +306,18 @@ export default {
       '/api/v2/attendance/br/work-time-report',
     );
     const {userDateFormat} = useDateFormat();
-    return {http, userDateFormat};
+    const httpRegra = new APIService(
+      window.appGlobal.baseUrl,
+      '/api/v2/attendance/br/regra-ponto',
+    );
+    return {http, httpRegra, userDateFormat};
   },
   data() {
     return {
       isLoading: false,
       report: null,
+      periodos: [],
+      periodoEscolhido: '',
       filters: {
         employee: null,
         fromDate: null,
@@ -217,7 +344,41 @@ export default {
       return this.report.balanceSeconds >= 0 ? '--positive' : '--negative';
     },
   },
+  beforeMount() {
+    this.httpRegra
+      .request({method: 'GET'})
+      .then((r) => {
+        this.periodos = r.data.meta.periodos ?? [];
+        if (this.periodos.length) {
+          this.periodoEscolhido = this.periodos[0].inicio;
+          this.usarPeriodo();
+        }
+      })
+      .catch(() => {
+        this.periodos = [];
+      });
+  },
   methods: {
+    usarPeriodo() {
+      const p = this.periodos.find((x) => x.inicio === this.periodoEscolhido);
+      if (p) {
+        this.filters.fromDate = p.inicio;
+        this.filters.toDate = p.fim;
+      }
+    },
+    diaSemana(n) {
+      return ['', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'][n] ?? '';
+    },
+    horaDoDia(min) {
+      const m = ((min % 1440) + 1440) % 1440;
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(
+        m % 60,
+      ).padStart(2, '0')}`;
+    },
+    mesBr(ym) {
+      const [y, m] = ym.split('-');
+      return `${m}/${y}`;
+    },
     onSearch() {
       this.isLoading = true;
       this.report = null;
@@ -270,6 +431,54 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.br-report-periodos {
+  margin-bottom: 0.75rem;
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #5c5c5c;
+    max-width: 20rem;
+  }
+  select {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #e8eaef;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-size: 0.85rem;
+  }
+}
+.br-report-nota {
+  font-size: 0.8rem;
+  color: #64728c;
+  margin: 0 0 1rem;
+}
+.br-report-muted {
+  color: #8b8b8b;
+  font-size: 0.75rem;
+}
+.br-report-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin-bottom: 1.5rem;
+  th,
+  td {
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid #f0f0f0;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    font-weight: 600;
+    color: #5c5c5c;
+  }
+  tr.--folga td {
+    color: #a0a0a0;
+  }
+}
 .br-report-card {
   padding: 1rem;
   text-align: center;

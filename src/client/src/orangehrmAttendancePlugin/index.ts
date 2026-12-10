@@ -41,6 +41,9 @@ import BrAssessmentProfile from './pages/assessment/BrAssessmentProfile.vue';
 import BrJobProfiles from './pages/jobfit/BrJobProfiles.vue';
 import BrJobProfile from './pages/jobfit/BrJobProfile.vue';
 import BrProfileCompare from './pages/jobfit/BrProfileCompare.vue';
+import BrEscalas from './pages/escala/BrEscalas.vue';
+import BrRegraPonto from './pages/escala/BrRegraPonto.vue';
+import BrInconsistencias from './pages/escala/BrInconsistencias.vue';
 
 export default {
   'attendance-punch-in': PunchIn,
@@ -58,6 +61,9 @@ export default {
   'br-employee-geofence': BrEmployeeGeofence,
   'br-announcements': BrAnnouncements,
   'br-absences': BrAbsences,
+  'br-escalas': BrEscalas,
+  'br-regra-ponto': BrRegraPonto,
+  'br-inconsistencias': BrInconsistencias,
   'br-timesheets': BrTimesheets,
   'br-my-forms': BrMyForms,
   'br-forms': BrForms,
