@@ -19,7 +19,7 @@ isso tudo liga e desliga sem mexer em código.
 4. **Fora da cerca, sem GPS ou com GPS suspeito**: a batida **é gravada**, mas
    aparece um cartão amarelo "Entrada esperando aprovação — Fora da cerca". Ali
    ele pode escolher uma justificativa (Esquecimento, Sistema indisponível,
-   Troca de plantão — esta pede observação) e enviar. Até o gestor aprovar,
+   Troca de plantão — esta pede observação) e enviar. Até o RH aprovar,
    essas horas não contam.
 5. No histórico do celular, o registro mostra "Pendente", "Aprovada" ou
    "Recusada".
@@ -28,19 +28,20 @@ Batida feita por outra pessoa em nome do funcionário (procuração) **acabou na
 migração 023**: só o próprio funcionário bate e corrige o ponto dele (ver
 [BATIDA-SO-DO-FUNCIONARIO.md](BATIDA-SO-DO-FUNCIONARIO.md)).
 
-## O que o gestor e o RH veem
+## O que o RH (e o gestor) veem
 
 - **Ponto › Pendências de ponto** (`/attendance/brPunchPendencies`): a fila.
   Cada batida mostra a **foto**, quem bateu e o posto, entrada ou saída e a
   hora, o motivo (Fora da cerca, Sem GPS, GPS suspeito, Ponto em atraso…), a
   distância até a cerca mais próxima, a precisão do GPS, um link "ver no mapa"
   e a justificativa que o funcionário deu.
-  - **Aprovar**: observação opcional; o gestor pode escolher a justificativa,
-    inclusive **Em serviço** (só gestor; pede observação).
+  - **Aprovar**: observação opcional; quem decide pode escolher a justificativa,
+    inclusive **Em serviço** (só quem decide marca; pede observação).
   - **Recusar**: observação obrigatória (é o que o funcionário lê).
   - Ninguém aprova a própria batida. Decidir duas vezes é recusado.
-  - O gestor (perfil Supervisor do Orange) vê só a equipe dele; o RH e o Admin
-    veem todos.
+  - **Desde a 024 só o RH e o Admin decidem.** O gestor (perfil Supervisor do
+    Orange) vê só a fila da equipe dele, sem decidir; o RH e o Admin veem
+    todos. "Em serviço" é a justificativa que só quem decide marca.
   - Se o arquivo da foto foi trocado ou apagado, aparece a tarja "Alterada" ou
     "Sumiu".
 - **Ponto › Registros de funcionários** (detalhe do dia): coluna nova
@@ -108,7 +109,7 @@ precisão informada menor que 1 m; latitude e longitude com 4 casas decimais ou
 menos (coordenada digitada); ou deslocamento de mais de 5 km a mais de 200 km/h
 desde a batida anterior.
 
-Uma batida recusada pelo gestor derruba o registro inteiro (entrada e saída
+Uma batida recusada pelo RH derruba o registro inteiro (entrada e saída
 ficam de fora do cálculo). Para acertar, o funcionário pede a correção
 (migração 023); o RH não lança por ele.
 

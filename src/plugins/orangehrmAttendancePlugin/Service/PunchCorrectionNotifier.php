@@ -1,0 +1,152 @@
+<?php
+
+/**
+ * OrangeHRM is a comprehensive Human Resource Management (HRM) System that captures
+ * all the essential functionalities required for any enterprise.
+ * Copyright (C) 2006 OrangeHRM Inc., http://www.orangehrm.com
+ *
+ * OrangeHRM is free software: you can redistribute it and/or modify it under the terms of
+ * the GNU General Public License as published by the Free Software Foundation, either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * OrangeHRM is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with OrangeHRM.
+ * If not, see <https://www.gnu.org/licenses/>.
+ */
+
+namespace OrangeHRM\Attendance\Service;
+
+use DateTime;
+use OrangeHRM\Core\Traits\ORM\EntityManagerHelperTrait;
+use OrangeHRM\Entity\Announcement;
+use OrangeHRM\Entity\AttendanceRetification;
+use OrangeHRM\Entity\Employee;
+use Throwable;
+
+/**
+ * BR (024): avisos do pedido de correcao de ponto na caixa de entrada do
+ * Orange (comunicado individual, migracao 010), com botao para a tela.
+ *
+ * - Pedido novo: cada usuario ativo de papel RH ou Admin (quem decide),
+ *   menos quem pediu.
+ * - Pedido decidido: o funcionario.
+ *
+ * Aviso e' cortesia: se falhar, o pedido e a decisao continuam valendo
+ * (nada aqui derruba a requisicao).
+ */
+class PunchCorrectionNotifier
+{
+    use EntityManagerHelperTrait;
+
+    public const LINK = '/attendance/brPunchCorrections';
+    private const EXPIRES_DAYS = 30;
+
+    public function notifyNewRequest(AttendanceRetification $r): int
+    {
+        try {
+            $name = $this->fullName($r->getEmployee());
+            $title = 'Ponto: pedido de correcao de ' . $name;
+            $body = sprintf(
+                "%s pediu %s.\n%s\nMotivo: %s\n\nAbra Ponto > Pedidos de correcao para aprovar ou recusar.",
+                $name,
+                $r->getKind() === AttendanceRetification::KIND_ADD
+                    ? 'para incluir uma batida que faltou'
+                    : 'para corrigir uma batida',
+                $this->describe($r),
+                $r->getReason()
+            );
+            $sent = 0;
+            foreach ($this->approverEmpNumbers() as $empNumber) {
+                if ($empNumber === $r->getEmployee()->getEmpNumber()) {
+                    continue;
+                }
+                $this->send($empNumber, $title, $body);
+                $sent++;
+            }
+            $this->getEntityManager()->flush();
+            return $sent;
+        } catch (Throwable $e) {
+            return 0;
+        }
+    }
+
+    public function notifyDecision(AttendanceRetification $r): bool
+    {
+        try {
+            $approved = $r->getStatus() === AttendanceRetification::STATUS_APPROVED;
+            $title = $approved
+                ? 'Ponto: seu pedido de correcao foi aprovado'
+                : 'Ponto: seu pedido de correcao foi recusado';
+            $body = $this->describe($r);
+            if ($r->getDecisionNote()) {
+                $body .= "\n" . ($approved ? 'Observacao do RH: ' : 'Motivo da recusa: ') . $r->getDecisionNote();
+            }
+            if (!$approved) {
+                $body .= "\n\nSe precisar, faca um pedido novo com o horario certo.";
+            }
+            $this->send($r->getEmployee()->getEmpNumber(), $title, $body);
+            $this->getEntityManager()->flush();
+            return true;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Usuarios ativos de papel RH ou Admin, com ficha de funcionario ativa.
+     *
+     * @return int[]
+     */
+    public function approverEmpNumbers(): array
+    {
+        $rows = $this->getEntityManager()->getConnection()->executeQuery(
+            'SELECT DISTINCT u.emp_number
+               FROM ohrm_user u
+               JOIN ohrm_user_role r ON r.id = u.user_role_id
+               JOIN hs_hr_employee e ON e.emp_number = u.emp_number
+              WHERE u.deleted = 0 AND u.status = 1
+                AND e.termination_id IS NULL AND e.purged_at IS NULL
+                AND r.name IN (?)',
+            [PunchOwnershipRules::APPROVER_ROLES],
+            [\Doctrine\DBAL\Connection::PARAM_STR_ARRAY]
+        )->fetchFirstColumn();
+        return array_map('intval', $rows);
+    }
+
+    private function send(int $empNumber, string $title, string $body): void
+    {
+        $employee = $this->getEntityManager()->find(Employee::class, $empNumber);
+        if (!$employee instanceof Employee) {
+            return;
+        }
+        $a = new Announcement();
+        $a->setTitle(mb_substr($title, 0, 150));
+        $a->setBody($body);
+        $a->setScope(AnnouncementAudience::SCOPE_EMPLOYEE);
+        $a->setEmployee($employee);
+        $a->setExpiresAt((new DateTime())->modify('+' . self::EXPIRES_DAYS . ' days'));
+        $a->setBrLink(self::LINK);
+        $this->getEntityManager()->persist($a);
+    }
+
+    private function describe(AttendanceRetification $r): string
+    {
+        $fmt = static fn (?\DateTimeInterface $t) => $t ? $t->format('d/m/Y H:i') : null;
+        $parts = [];
+        if ($r->getRectifiedPunchInUserTime()) {
+            $parts[] = 'entrada ' . $fmt($r->getRectifiedPunchInUserTime());
+        }
+        if ($r->getRectifiedPunchOutUserTime()) {
+            $parts[] = 'saida ' . $fmt($r->getRectifiedPunchOutUserTime());
+        }
+        return sprintf('Pedido %d: %s.', $r->getId(), implode(', ', $parts));
+    }
+
+    private function fullName(Employee $e): string
+    {
+        return trim($e->getFirstName() . ' ' . $e->getLastName());
+    }
+}

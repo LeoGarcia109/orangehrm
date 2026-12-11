@@ -47,7 +47,7 @@ class PunchOwnershipException extends AttendanceServiceException
 
     public static function notAnApprover(): self
     {
-        return self::forbidden('So o RH aprova ou recusa pedido de correcao de ponto.');
+        return self::forbidden('So o RH ou o Admin aprova ou recusa pedido de correcao e pendencia de ponto.');
     }
 
     public static function ownRequest(): self

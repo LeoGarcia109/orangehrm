@@ -55,6 +55,16 @@
           {{ $t('attendance.form_answer') }}
         </button>
 
+        <!-- BR (024): aviso automatico leva a tela (ex.: pedido de correcao) -->
+        <a
+          v-if="item.link"
+          class="ohrm-mobile__notice-answer"
+          :href="linkUrl(item.link)"
+        >
+          <i class="oxd-icon bi-box-arrow-up-right"></i>
+          Abrir
+        </a>
+
         <div v-if="item.acknowledgedAt" class="ohrm-mobile__notice-acked">
           <i class="oxd-icon bi-check-circle-fill"></i>
           {{ $t('attendance.announcement_acknowledged') }}
@@ -102,6 +112,9 @@ export default {
     this.load();
   },
   methods: {
+    linkUrl(path) {
+      return `${window.appGlobal.baseUrl}${path}`;
+    },
     load() {
       this.isLoading = true;
       return this.http

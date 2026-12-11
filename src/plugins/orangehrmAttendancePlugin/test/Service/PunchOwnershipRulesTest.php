@@ -68,11 +68,18 @@ class PunchOwnershipRulesTest extends TestCase
     }
 
     /**
-     * Ruan (resposta 22): so' os 3 do RH aprovam. Admin e gestor, nao.
+     * Ruan (resposta 22) tirava chefe de pista e gestor; o Admin decide
+     * (Leandro, 10/12/2026).
      */
-    public function testAdminAndSupervisorDoNotDecide(): void
+    public function testAdminDecidesToo(): void
     {
-        foreach (['Admin', 'Supervisor', 'ESS'] as $role) {
+        $this->expectNotToPerformAssertions();
+        PunchOwnershipRules::assertMayDecide('Admin', 1, 100);
+    }
+
+    public function testSupervisorAndEssDoNotDecide(): void
+    {
+        foreach (['Supervisor', 'ESS'] as $role) {
             try {
                 PunchOwnershipRules::assertMayDecide($role, 1, 100);
                 $this->fail($role . ' decidiu pedido de correcao');
@@ -138,6 +145,28 @@ class PunchOwnershipRulesTest extends TestCase
             null,
             new DateTime('2026-12-10 20:00'),
             false
+        );
+    }
+
+    public function testTheLimitComesFromTheSetting(): void
+    {
+        $this->expectNotToPerformAssertions();
+        // 100 dias atras: passa com limite 120 e com 0 (sem limite)
+        $now = new DateTime('2026-12-10 20:00');
+        $old = new DateTime('2026-09-01 06:00');
+        PunchOwnershipRules::assertRequestedTimes($old, null, $now, false, 120);
+        PunchOwnershipRules::assertRequestedTimes($old, null, $now, false, 0);
+    }
+
+    public function testAShorterLimitRefuses(): void
+    {
+        $this->expectException(PunchOwnershipException::class);
+        PunchOwnershipRules::assertRequestedTimes(
+            new DateTime('2026-12-01 06:00'),
+            null,
+            new DateTime('2026-12-10 20:00'),
+            false,
+            7
         );
     }
 

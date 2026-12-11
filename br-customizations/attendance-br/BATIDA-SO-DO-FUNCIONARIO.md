@@ -1,12 +1,13 @@
 # A batida é só do funcionário
 
-Migração 023, publicada em 10/12/2026. Regra do HRR (Leandro, 10/12/2026):
+Migrações 023 e 024, publicadas em 10/12/2026. Regra do HRR (Leandro, 10/12/2026):
 **ninguém além do próprio funcionário cria, muda ou apaga batida dele** — nem
 RH, nem Admin, nem gestor — para a empresa não ser acusada de fraude de ponto.
 Esqueceu de bater ou bateu errado? O funcionário **pede a correção**, e o RH
 aprova ou recusa. Aprovar aplica o horário que o funcionário pediu; o RH não
-escolhe horário. Só o RH decide (resposta 22 do Ruan) e ninguém decide o
-próprio pedido.
+escolhe horário. **Decidem o RH e o Admin**; gestor, chefe de pista e
+Supervisor não (era isso o "só os 3 do RH" da resposta 22 do Ruan, segundo o
+Leandro). Ninguém decide o próprio pedido.
 
 ## O que estava aberto antes da 023
 
@@ -29,9 +30,10 @@ no registro), escalas e regra de ponto (021), cargas (`carga_escalas.py`,
 Configuração):
 
 - `PunchOwnershipRules` (sem banco, testado em `PunchOwnershipRulesTest`): só o
-  dono escreve; só o dono pede; só o papel **RH** decide; ninguém decide o
-  próprio pedido; horário pedido não pode ser no futuro, nem de mais de 60
-  dias atrás, e a saída vem depois da entrada; recusar exige motivo.
+  dono escreve; só o dono pede; só os papéis **RH e Admin** decidem; ninguém
+  decide o próprio pedido; horário pedido não pode ser no futuro, nem passar
+  do limite de dias (configurável, abaixo), e a saída vem depois da entrada;
+  recusar exige motivo.
 - `EmployeeAttendanceRecordAPI` (`/employees/{n}/records`): criar e fechar
   batida por essa rota é sempre 403 — a batida sai só pela tela de ponto
   (`/api/v2/attendance/records`, com a conferência do relógio). Apagar batida
@@ -87,7 +89,35 @@ mostra a batida como está, o que o funcionário pediu e o motivo.
 - O botão de decidir não aparece no pedido da própria pessoa, e o servidor
   também recusa.
 
-Admin e gestor veem a fila (Admin) mas **não decidem**.
+Quem decide: RH e Admin. O gestor (Supervisor) não decide nem pedido de
+correção nem pendência fora da cerca (024): vê a fila da equipe de
+pendências, sem os botões, e o servidor recusa (403).
+
+## Ajustes da 024 (10/12/2026, pedido do Leandro)
+
+- **Admin também decide** pedido de correção e pendência fora da cerca.
+  Supervisor não decide nenhum dos dois (tela e API sem "atualizar" para o
+  Supervisor; o código recusa).
+- **"Em serviço"** continua: é a justificativa que só quem decide marca (o
+  funcionário não pode escolher). Antes "quem decide" era o gestor; agora é o
+  RH/Admin. O texto virou "Em serviço (só o RH marca)", e os avisos que diziam
+  "o gestor vai aprovar" agora dizem "o RH".
+- **Limite de dias do pedido** virou configuração: Ponto › Cercas por pessoa ›
+  Regras da batida, campo "Pedido de correção: até quantos dias para trás
+  (0 = sem limite)". Chave `attendance.br.correction.max_days`, padrão 60, de 0
+  a 3650. A mudança entra no "última mudança" das regras.
+- **Aviso na caixa de entrada** (comunicado individual da migração 010, com
+  botão "Abrir" que leva a Ponto › Pedidos de correção; some em 30 dias):
+  - pedido novo → cada usuário ativo RH ou Admin (hoje Leo, Marcelo, Ruan,
+    Glednay e Emanuelle), menos quem pediu;
+  - aprovado ou recusado → o funcionário, com a observação ou o motivo.
+  Se o aviso falhar, o pedido e a decisão valem do mesmo jeito.
+  A caixa de entrada é a aba Avisos da página de ponto (`/attendance/mobile`);
+  no computador não há caixa pessoal, só a tela de pedidos.
+- **E-mail**: o Orange tem envio de e-mail próprio, mas **não está
+  configurado** (`ohrm_email_configuration` vazia, nenhuma notificação ligada).
+  Para mandar e-mail seria preciso cadastrar um SMTP (Admin › Configuração ›
+  Configuração de e-mail) e escrever o envio; não foi ligado.
 
 ## Como conferir
 
@@ -135,31 +165,44 @@ Com um funcionário e um usuário RH de teste, pela API real:
 O 403 sai com a mensagem padrão "Unauthorized" (o controlador REST do Orange
 troca a mensagem); na tela os botões que dariam 403 não aparecem.
 
+### Teste da 024 (10/12/2026, dados e avisos de teste apagados depois)
+
+| Tentativa | Resultado |
+|---|---|
+| Gestor (Supervisor) vê a fila de pendências | vê a equipe, `canDecide` falso |
+| Gestor aprova pendência | 403 |
+| Admin aprova pendência com "Em serviço" | aprovada |
+| RH aprova pendência | aprovada |
+| RH muda o limite para 7 dias; pedido de 20 dias atrás | 400 "Só dá para pedir correção dos últimos 7 dias" |
+| Limite 0; o mesmo pedido | aceito |
+| Pedido novo | 7 avisos (5 RH/Admin reais + 2 de teste), com o botão "Abrir" |
+| Gestor decide pedido de correção | 403 |
+| Admin aprova pedido de correção | aprovado; aviso "aprovado" na caixa do funcionário |
+| RH recusa com motivo | aviso "recusado" com o motivo |
+
 ## Desfazer
 
+`024_correcao_quem_decide_aviso_desfaz.sql` devolve ao Supervisor o
+"atualizar" das pendências e os textos antigos (rodar antes do da 023).
 `023_batida_so_do_funcionario_desfaz.sql` devolve workflow, telas e escrita na
 API de funcionário a Admin/RH/Supervisor e tira a tela de pedidos. **Voltar o
 código antes**: sem isso o bloqueio continua no código. Pedidos, colunas novas
 e valores novos da trilha ficam.
 
-Backups da publicação: `~/orangehrm/backups/orangehrm_antes_023_20261210_223530.sql.gz`,
-`attendance_plugin_antes_023_*.tar.gz` e `web_dist_antes_023_*.tar.gz`.
+Backups das publicações em `~/orangehrm/backups/`:
+`orangehrm_antes_023_20261210_223530.sql.gz` e
+`orangehrm_antes_024_20261210_230345.sql.gz`, mais
+`attendance_plugin_antes_02{3,4}_*.tar.gz` e `web_dist_antes_02{3,4}_*.tar.gz`.
 
 ## Pendências e decisões
 
 - **Batida em nome de outro acabou.** Quem esquece de bater pede a correção
   pelo celular. Se o frentista não tem usuário/celular, hoje não tem como
   corrigir: o RH não pode lançar por ele.
-- **Pendência fora da cerca (022)** ainda é decidida por gestor (Supervisor) ou
-  RH. Pela resposta 22 do Ruan, só o RH deveria decidir; hoje nenhum gestor tem
-  usuário, então na prática já é só o RH.
-- **Admin não decide pedido** (só o papel RH). Se o Leandro quiser que Admin
-  também decida, é trocar `PunchOwnershipRules::APPROVER_ROLES`.
-- **Limite de 60 dias** para pedir: escolhido sem consulta; o fechamento do
-  ponto é do dia 20 ao 19.
-- **Recusa de pendência (022)**: o FOTO-E-CERCA dizia que o RH acerta com a
-  retificação; agora quem acerta é o funcionário, pedindo a correção.
-- Sem aviso ao RH quando chega pedido novo (precisa abrir a fila), nem ao
-  funcionário quando é decidido (ele vê na tela).
+- **E-mail** dos avisos: só com SMTP configurado e com o ok do Leandro.
+- **Token do GitHub** no endereço do repositório do Orange (`git remote -v`):
+  pendente, não mexido.
 - O AFD não marca a batida incluída a pedido de forma diferente; a prova é a
   trilha e o pedido.
+- Os avisos automáticos aparecem também na lista de Comunicados do RH
+  (Ponto › Avisos), misturados aos comunicados escritos à mão.

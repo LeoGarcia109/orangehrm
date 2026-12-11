@@ -110,6 +110,8 @@ class AnnouncementAPI extends Endpoint implements CollectionEndpoint
                 'pendingAck' => $service->isPendingAck($announcement, $receipt),
                 // A notice announcing a form gets a "Responder" button
                 'formId' => $announcement->getForm()?->getId(),
+                // BR (024): aviso automatico com botao "Abrir"
+                'link' => $announcement->getBrLink(),
             ];
         }
 

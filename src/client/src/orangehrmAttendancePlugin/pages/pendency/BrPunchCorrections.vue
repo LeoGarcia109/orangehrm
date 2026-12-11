@@ -27,7 +27,8 @@
       </oxd-text>
       <p class="br-escala__ajuda">
         Só o próprio funcionário mexe na batida dele. Esqueceu de bater ou bateu
-        errado? Peça a correção aqui; o RH aprova ou recusa.
+        errado? Peça a correção aqui; o RH aprova ou recusa (e recebe aviso na
+        caixa de entrada).
         <template v-if="canDecide">
           Aprovar aplica o horário que o funcionário pediu. Ninguém decide o
           próprio pedido.

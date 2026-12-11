@@ -39,10 +39,14 @@ class PunchRuleSettings
     public const KEY_OUTSIDE_MODE = 'attendance.br.geofence.outside_mode';
     public const KEY_FAKE_GPS_CHECK = 'attendance.br.gps_suspeito.verificar';
     public const KEY_LATE_MINUTES = 'attendance.br.pendency.late_minutes';
+    // BR (023): ate quantos dias para tras o funcionario pede correcao (0 = sem limite)
+    public const KEY_CORRECTION_MAX_DAYS = 'attendance.br.correction.max_days';
 
     public const DEFAULT_PHOTO_DIR = '/var/www/html/data/fotos-ponto';
     public const DEFAULT_PHOTO_MAX_KB = 400;
     public const DEFAULT_LATE_MINUTES = 60;
+    public const DEFAULT_CORRECTION_MAX_DAYS = 60;
+    public const MAX_CORRECTION_MAX_DAYS = 3650;
 
     private ?array $cache = null;
 
@@ -79,6 +83,12 @@ class PunchRuleSettings
         return $value === null ? self::DEFAULT_LATE_MINUTES : max(0, (int)$value);
     }
 
+    public function correctionMaxDays(): int
+    {
+        $value = $this->get(self::KEY_CORRECTION_MAX_DAYS);
+        return $value === null ? self::DEFAULT_CORRECTION_MAX_DAYS : max(0, (int)$value);
+    }
+
     /**
      * O que a tela de regras mostra e a pagina de ponto precisa saber.
      */
@@ -89,6 +99,7 @@ class PunchRuleSettings
             'outsideMode' => $this->outsideMode(),
             'fakeGpsCheck' => $this->fakeGpsCheck(),
             'lateMinutes' => $this->lateMinutes(),
+            'correctionMaxDays' => $this->correctionMaxDays(),
             'photoMaxKb' => (int)($this->photoMaxBytes() / 1024),
         ];
     }
@@ -96,7 +107,7 @@ class PunchRuleSettings
     /**
      * Grava so' o que veio, validando cada valor.
      *
-     * @param array $values photoMode, outsideMode, fakeGpsCheck, lateMinutes
+     * @param array $values photoMode, outsideMode, fakeGpsCheck, lateMinutes, correctionMaxDays
      * @return array{0: array, 1: array} [antes, depois] para a auditoria
      */
     public function update(array $values): array
@@ -127,6 +138,17 @@ class PunchRuleSettings
                 throw PunchRuleException::settingInvalid(self::KEY_LATE_MINUTES, (string)$values['lateMinutes']);
             }
             $dao->setValue(self::KEY_LATE_MINUTES, (string)$minutes);
+        }
+
+        if (array_key_exists('correctionMaxDays', $values)) {
+            $days = (int)$values['correctionMaxDays'];
+            if ($days < 0 || $days > self::MAX_CORRECTION_MAX_DAYS) {
+                throw PunchRuleException::settingInvalid(
+                    self::KEY_CORRECTION_MAX_DAYS,
+                    (string)$values['correctionMaxDays']
+                );
+            }
+            $dao->setValue(self::KEY_CORRECTION_MAX_DAYS, (string)$days);
         }
 
         $this->cache = null;

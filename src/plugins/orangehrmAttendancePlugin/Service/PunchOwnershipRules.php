@@ -26,19 +26,21 @@ use OrangeHRM\Attendance\Exception\PunchOwnershipException;
  * BR (023, regra do HRR de 10/12/2026): so' o proprio funcionario cria, muda
  * ou apaga batida dele -- nem RH, nem Admin, nem gestor -- para a empresa nao
  * ser acusada de fraude de ponto. Batida esquecida ou errada vira pedido de
- * correcao do funcionario; so' o RH aprova (resposta 22 do Ruan), e ninguem
- * aprova o proprio pedido. Aprovar aplica o que o funcionario pediu, sem
+ * correcao do funcionario; so' o RH ou o Admin decide (nunca gestor nem
+ * Supervisor), e ninguem decide o proprio pedido. Aprovar aplica o que o funcionario pediu, sem
  * mudar nada.
  *
  * Sem banco nem framework: a API chama, o teste exercita.
  */
 final class PunchOwnershipRules
 {
-    /** Papel do Orange que decide pedido de correcao. */
-    public const APPROVER_ROLES = ['RH'];
+    public const APPROVER_ROLES = ['RH', 'Admin'];
 
-    /** Ate quantos dias para tras o funcionario pode pedir. */
-    public const MAX_DAYS_BACK = 60;
+    /**
+     * Quem decide pedido de correcao e pendencia fora da cerca: RH e Admin.
+     * O "so' os 3 do RH" do Ruan (resposta 22) tirava chefe de pista, gestor e
+     * Supervisor -- nao o Admin (Leandro, 10/12/2026).
+     */
 
     public static function isOwner(int $authEmpNumber, int $ownerEmpNumber): bool
     {
@@ -79,12 +81,14 @@ final class PunchOwnershipRules
 
     /**
      * Horarios pedidos. Sem batida (a que faltou inteira), a entrada e' obrigatoria.
+     * $maxDaysBack vem de PunchRuleSettings::correctionMaxDays(); 0 = sem limite.
      */
     public static function assertRequestedTimes(
         ?DateTimeInterface $in,
         ?DateTimeInterface $out,
         DateTimeInterface $now,
-        bool $hasRecord
+        bool $hasRecord,
+        int $maxDaysBack = 60
     ): void {
         if ($in === null && $out === null) {
             throw PunchOwnershipException::noTimeGiven();
@@ -99,8 +103,9 @@ final class PunchOwnershipRules
             if ($t->getTimestamp() > $now->getTimestamp()) {
                 throw PunchOwnershipException::inTheFuture();
             }
-            if ($now->getTimestamp() - $t->getTimestamp() > self::MAX_DAYS_BACK * 86400) {
-                throw PunchOwnershipException::tooOld(self::MAX_DAYS_BACK);
+            // 0 = sem limite (attendance.br.correction.max_days, tela Regras da batida)
+            if ($maxDaysBack > 0 && $now->getTimestamp() - $t->getTimestamp() > $maxDaysBack * 86400) {
+                throw PunchOwnershipException::tooOld($maxDaysBack);
             }
         }
         if ($in !== null && $out !== null && $out->getTimestamp() <= $in->getTimestamp()) {

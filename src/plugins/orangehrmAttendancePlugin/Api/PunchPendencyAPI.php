@@ -21,6 +21,8 @@ namespace OrangeHRM\Attendance\Api;
 
 use OrangeHRM\Attendance\Exception\AttendanceServiceException;
 use OrangeHRM\Attendance\Service\BrAccessScope;
+use OrangeHRM\Attendance\Service\PunchOwnershipRules;
+use OrangeHRM\Attendance\Exception\PunchOwnershipException;
 use OrangeHRM\Attendance\Service\PunchPendencyRules;
 use OrangeHRM\Attendance\Service\PunchPendencyService;
 use OrangeHRM\Attendance\Service\PunchPhotoService;
@@ -53,6 +55,7 @@ use OrangeHRM\Entity\Employee;
  *
  * A permissao do Orange e' por API e verbo; a fila e' recortada aqui pelo
  * que o papel enxerga: Admin e RH, todos; Supervisor, a equipe; ESS, ninguem.
+ * Decidir: so' Admin e RH (023); o Supervisor ve a fila da equipe mas nao decide.
  */
 class PunchPendencyAPI extends Endpoint implements CollectionEndpoint, ResourceEndpoint
 {
@@ -102,8 +105,11 @@ class PunchPendencyAPI extends Endpoint implements CollectionEndpoint, ResourceE
 
         $items = $this->withPhotos($items, $queue);
         $me = $this->getAuthUser()->getEmpNumber();
+        // BR (023): so' RH e Admin decidem; o gestor (Supervisor) so' acompanha.
+        $isApprover = PunchOwnershipRules::isApprover((string)$this->getAuthUser()->getUserRoleName());
         foreach ($items as &$item) {
             $item['canDecide'] = $queue
+                && $isApprover
                 && $item['status'] === PunchPendencyRules::STATUS_PENDING
                 && $item['employeeId'] !== $me;
         }
@@ -190,6 +196,9 @@ class PunchPendencyAPI extends Endpoint implements CollectionEndpoint, ResourceE
                 }
                 $service->justify($pendency, $justification, $justificationNote ?? $note, $me);
             } else {
+                if (!PunchOwnershipRules::isApprover((string)$this->getAuthUser()->getUserRoleName())) {
+                    throw $this->getForbiddenException(PunchOwnershipException::notAnApprover()->getMessage());
+                }
                 $service->decide(
                     $pendency,
                     $action === self::ACTION_APPROVE

@@ -23,7 +23,9 @@ use DateTime;
 use DateTimeZone;
 use OrangeHRM\Attendance\Exception\PunchOwnershipException;
 use OrangeHRM\Attendance\Service\AttendanceAuditService;
+use OrangeHRM\Attendance\Service\PunchCorrectionNotifier;
 use OrangeHRM\Attendance\Service\PunchOwnershipRules;
+use OrangeHRM\Attendance\Service\PunchRuleSettings;
 use OrangeHRM\Attendance\Traits\Service\AttendanceServiceTrait;
 use OrangeHRM\Core\Api\CommonParams;
 use OrangeHRM\Core\Api\V2\CrudEndpoint;
@@ -50,8 +52,8 @@ use OrangeHRM\Entity\Employee;
  *
  * Regra do HRR (10/12/2026): so' o proprio funcionario mexe na batida dele.
  * Esquecimento ou erro vira pedido dele (corrigir uma batida que existe, ou
- * incluir uma que faltou inteira); so' o RH decide, e ninguem decide o
- * proprio pedido. Aprovar aplica exatamente o que o funcionario pediu --
+ * incluir uma que faltou inteira); so' o RH ou o Admin decide (nunca gestor),
+ * e ninguem decide o proprio pedido. Aprovar aplica exatamente o que o funcionario pediu --
  * o RH nao escolhe horario. Tudo fica na trilha do ponto.
  *
  * GET    /api/v2/attendance/br/retification          RH/Admin: todos; os demais: os proprios
@@ -176,7 +178,8 @@ class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
                 $in,
                 $out,
                 $this->now($offset),
-                $record !== null
+                $record !== null,
+                (new PunchRuleSettings())->correctionMaxDays()
             );
             if ($record !== null && $this->hasPendingFor($record)) {
                 throw PunchOwnershipException::alreadyPending();
@@ -223,6 +226,9 @@ class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
                 sprintf('Pedido de correcao %d do funcionario: %s', $retification->getId(), $reason)
             );
         }
+
+        // BR (024): aviso na caixa de entrada de quem decide (RH e Admin)
+        (new PunchCorrectionNotifier())->notifyNewRequest($retification);
 
         return new EndpointResourceResult(ArrayModel::class, $this->normalize($retification));
     }
@@ -328,6 +334,8 @@ class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
             $em->persist($retification);
             $em->flush();
             $this->commitTransaction();
+            // BR (024): o funcionario fica sabendo pela caixa de entrada
+            (new PunchCorrectionNotifier())->notifyDecision($retification);
         } catch (PunchOwnershipException $e) {
             $this->rollBackTransaction();
             throw $this->toApiException($e);

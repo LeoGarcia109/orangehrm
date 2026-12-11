@@ -53,6 +53,14 @@
             />
           </oxd-grid-item>
           <oxd-grid-item>
+            <!-- BR (024): ate quantos dias para tras o funcionario pede correcao -->
+            <oxd-input-field
+              v-model="correctionMaxDays"
+              label="Pedido de correção: até quantos dias para trás (0 = sem limite)"
+              :rules="rules.correctionMaxDays"
+            />
+          </oxd-grid-item>
+          <oxd-grid-item>
             <div class="ohrm-punch-rules__switch">
               <oxd-text tag="p" class="ohrm-punch-rules__label">
                 {{ $t('attendance.fotocerca_rules_fake_gps') }}
@@ -99,8 +107,14 @@ export default {
       outsideMode: null,
       fakeGpsCheck: true,
       lateMinutes: '60',
+      correctionMaxDays: '60',
       lastChange: null,
       rules: {
+        correctionMaxDays: [
+          (v) =>
+            (/^\d+$/.test(String(v)) && Number(v) <= 3650) ||
+            'Use um número de 0 a 3650.',
+        ],
         lateMinutes: [
           (v) =>
             (/^\d+$/.test(String(v)) && Number(v) <= 1440) ||
@@ -134,6 +148,7 @@ export default {
       );
       this.fakeGpsCheck = Boolean(data.fakeGpsCheck);
       this.lateMinutes = String(data.lateMinutes);
+      this.correctionMaxDays = String(data.correctionMaxDays ?? 60);
       this.lastChange = data.lastChange;
     },
     load() {
@@ -155,6 +170,7 @@ export default {
             outsideMode: this.outsideMode?.id,
             fakeGpsCheck: this.fakeGpsCheck,
             lateMinutes: Number(this.lateMinutes),
+            correctionMaxDays: Number(this.correctionMaxDays),
           },
         })
         .then((response) => {

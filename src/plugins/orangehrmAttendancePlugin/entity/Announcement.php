@@ -99,6 +99,14 @@ class Announcement
     private ?Form $form = null;
 
     /**
+     * BR (024): aviso automatico que leva a uma tela (ex.: pedido de correcao
+     * de ponto). Caminho dentro do Orange, sem o baseUrl.
+     *
+     * @ORM\Column(name="br_link", type="string", length=255, nullable=true)
+     */
+    private ?string $brLink = null;
+
+    /**
      * @ORM\Column(name="created_by_emp_number", type="integer", nullable=true)
      */
     private ?int $createdByEmpNumber = null;
@@ -222,5 +230,15 @@ class Announcement
     public function setForm(?Form $form): void
     {
         $this->form = $form;
+    }
+
+    public function getBrLink(): ?string
+    {
+        return $this->brLink;
+    }
+
+    public function setBrLink(?string $brLink): void
+    {
+        $this->brLink = $brLink;
     }
 }
