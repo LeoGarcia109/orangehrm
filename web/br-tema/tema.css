@@ -1,43 +1,75 @@
 /*
- * Seu Posto — o Orange com a cara das janelas do RH do ERP (nivel 2, teste).
+ * Seu Posto — o Orange com a cara do ERP (rh.seuposto.app).
  *
- * A referencia e' o portal do RH no ERP (paleta "gerir", rh/paleta-gerir.css,
- * e o kit vidro, ui/vidro.css + ui/janela-bancada.css): chao frio com a luz
- * da marca baixa, cinzas de um cinza so' (60,60,67), menu como gaveta de
- * vidro, conteudo como mesa quase opaca, campo como poco, selecao na pilula
- * azul, acao primaria no laranja queimado com brilho.
+ * Fonte da verdade: br-customizations/marca/VISUAL-ERP.md. Em resumo, os
+ * materiais do portal do RH no ERP (rh/paleta-gerir.css, ui/bancada.css) e o
+ * padrao de lista densa do GerirSolar que o ERP ja' copia em RH › Contas
+ * bancarias › Como recebem (rh/como-recebem.css): o cartao em relevo, as
+ * linhas de duas linhas separadas por fio, as iniciais em circulo, a caixa
+ * redonda, sem faixa de cabecalho de colunas.
  *
  * Carregado depois do CSS do Orange (base.html.twig), sem recompilar o
- * cliente: tirar o <link> do base.html.twig desfaz tudo. As cores da marca
- * vem do Corporate Branding (linha `custom` de ohrm_theme).
+ * cliente: tirar o <link> do base.html.twig desfaz tudo. O no-erp.js marca os
+ * papeis das celulas das tabelas (data-sp) e as situacoes (data-sp-sit); sem
+ * ele, as tabelas ficam as do Orange com os materiais daqui.
  *
- * So' material (cor, fonte, raio, sombra). Posicao e largura das pecas do
- * Orange ficam como estao, para nenhuma tela desmontar.
+ * Vale nos dois jeitos de abrir: direto em rh.seuposto.app e dentro da janela
+ * do ERP (html.sp-no-erp, bloco no fim). O tema escuro do ERP NAO vale aqui:
+ * as telas BR do Orange tem cores escritas a mao (ver VISUAL-ERP.md).
  */
 @import url("https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap");
 
-/* ── Tokens ─────────────────────────────────────────────────────────────── */
+/* ── 1. Tokens (os do portal do RH: paleta gerir + bancada) ───────────────── */
 html:root {
   --sp-chao: #f0f0f5;
+  --sp-janela: #fbfbfd;
   --sp-texto: #1d1d1f;
   --sp-texto-2: rgba(60, 60, 67, 0.78);
   --sp-texto-3: rgba(60, 60, 67, 0.5);
   --sp-fio: rgba(60, 60, 67, 0.1);
+  --sp-fio-2: rgba(60, 60, 67, 0.07);
   --sp-borda: rgba(0, 0, 0, 0.06);
-  --sp-hover: rgba(0, 0, 0, 0.04);
+  --sp-hover: rgba(118, 118, 128, 0.08);
   --sp-mesa: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.9));
   --sp-gaveta: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(246, 246, 249, 0.72));
   --sp-queda: 0 1px 2px rgba(0, 0, 0, 0.05), 0 18px 40px -22px rgba(20, 20, 40, 0.22);
   --sp-lamina: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, 0.05), var(--sp-queda);
   --sp-poco: rgba(118, 118, 128, 0.1);
-  --sp-poco-sombra: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  --sp-poco-sombra: inset 0 1px 2px rgba(0, 0, 0, 0.07);
+  --sp-balao: rgba(252, 252, 250, 0.97);
+  --sp-balao-sombra: 0 2px 6px rgba(28, 20, 12, 0.06), 0 24px 60px rgba(28, 20, 12, 0.18), inset 0 1px 0 #fff;
+
+  /* O relevo frio (styles.css "O relevo" + portal/paleta-loja.css). */
+  --sp-peca: linear-gradient(160deg, #ffffff, #fafafc);
+  --sp-sobe: 3px 3px 8px rgba(40, 40, 70, 0.1), -3px -3px 8px rgba(255, 255, 255, 0.9), inset 0 1px 0 #fff;
+  --sp-peca-borda: rgba(60, 60, 67, 0.09);
+
+  /* Um laranja so' (acao principal e o que nao foi lido), o queimado so' em texto. */
   --sp-acc: #f97316;
+  --sp-acc-2: #ea580c;
   --sp-acc-tx: #c2410c;
+  --sp-acc-halo: rgba(249, 115, 22, 0.22);
+  --sp-pri: linear-gradient(180deg, #f97316, #ea580c);
+  --sp-pri-sombra: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 14px -8px rgba(234, 88, 12, 0.7);
+  /* O azul da selecao (pilula do trilho, caixa marcada, linha escolhida). */
+  --sp-azul: #0071e3;
   --sp-pilula: linear-gradient(180deg, #3d9dff, #0a6cff);
+  --sp-pilula-sombra: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 6px 16px -6px rgba(10, 108, 255, 0.85);
+  --sp-verde: #248a3d;
+  --sp-ambar: #ff9f0a;
+  --sp-ambar-tx: #a35200;
+  --sp-vermelho: #d70015;
+
+  --sp-btn: #fff;
+  --sp-btn-borda: rgba(0, 0, 0, 0.1);
+  --sp-campo: linear-gradient(180deg, #fff, #f9f9fb);
+  --sp-campo-borda: rgba(0, 0, 0, 0.1);
+  --sp-leitura: #f2f2f7;
+
   --sp-fonte: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --sp-titulo: Archivo, ui-sans-serif, system-ui, sans-serif;
 
-  /* Os cinzas azulados do Orange viram os do ERP. Estas variaveis pintam
+  /* Os cinzas azulados do Orange viram os do ERP: estas variaveis pintam
      texto, borda e fundo em centenas de lugares de uma vez. */
   --oxd-interface-gray-darken-2-color: #1d1d1f;
   --oxd-interface-gray-darken-1-color: #5c5c62;
@@ -52,9 +84,19 @@ html:root {
   --oxd-feedback-danger-color: #d70015;
   --oxd-feedback-warn-color: #a35200;
   --oxd-feedback-info-color: #0071e3;
+  /* A marca (Corporate Branding) chega queimada; o ERP usa o laranja cheio. */
+  --oxd-primary-one-color: #ea580c;
+  --oxd-primary-one-lighten-5-color: #f97316;
+  --oxd-primary-one-darken-5-color: #c2410c;
+  --oxd-primary-one-alpha-10-color: rgba(249, 115, 22, 0.1);
+  --oxd-primary-one-alpha-15-color: rgba(249, 115, 22, 0.15);
+  --oxd-primary-one-alpha-20-color: rgba(249, 115, 22, 0.2);
+  --oxd-primary-gradient-start-color: #f97316;
+  --oxd-primary-gradient-end-color: #ea580c;
+  --oxd-secondary-four-color: #0071e3;
 }
 
-/* ── Fonte: Instrument Sans no texto, Archivo nos titulos (as do portal) ── */
+/* ── 2. Fonte: Instrument Sans no texto, Archivo nos titulos ─────────────── */
 body,
 body *:not(i) {
   font-family: var(--sp-fonte) !important;
@@ -71,12 +113,18 @@ body *:not(i) {
   color: var(--sp-texto) !important;
   letter-spacing: -0.01em;
 }
+/* Titulo da pagina e de secao no tamanho do ERP (14.5–17px, nunca o 20px do Orange). */
+.orangehrm-main-title,
+.orangehrm-card-container > .oxd-text--h6:first-child,
+.orangehrm-header-container .oxd-text--h6 {
+  font-size: 15px !important;
+}
 body {
   color: var(--sp-texto);
   -webkit-font-smoothing: antialiased;
 }
 
-/* ── O chao: frio, com a luz da marca quase imperceptivel ───────────────── */
+/* ── 3. O chao: frio, com a luz da marca quase imperceptivel ─────────────── */
 body,
 .orangehrm-login-layout {
   background-color: var(--sp-chao) !important;
@@ -92,7 +140,7 @@ body,
   background: transparent !important;
 }
 
-/* ── Topo: cromo de vidro, sem a faixa laranja ──────────────────────────── */
+/* ── 4. Topo: cromo de vidro, abas como o segmentado do ERP ──────────────── */
 .oxd-topbar-header {
   --oxd-primary-font-color: var(--sp-texto);
   background: var(--sp-gaveta) !important;
@@ -109,42 +157,61 @@ body,
   color: var(--sp-texto-2) !important;
 }
 .oxd-userdropdown-tab {
-  background: linear-gradient(180deg, #fff, #f4f4f6) !important;
-  border: 0.5px solid var(--sp-borda);
-  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.12);
+  background: var(--sp-btn) !important;
+  border: 1px solid var(--sp-btn-borda);
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 .oxd-userdropdown-name,
 .oxd-userdropdown-icon {
   color: var(--sp-texto) !important;
+  font-size: 12.5px !important;
 }
 
-/* A faixa das abas: transparente sobre o chao; a aba vale como o segmento
-   escolhido do ERP (branco que sobe), nao como mancha laranja. */
+/* A faixa das abas: o segmentado do ERP (poco com a escolhida que sobe). */
 .oxd-topbar-body {
   background: transparent !important;
   border-bottom: 0.5px solid var(--sp-fio) !important;
 }
+.oxd-topbar-body-nav > ul {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--sp-poco);
+  box-shadow: var(--sp-poco-sombra);
+}
 .oxd-topbar-body-nav-tab {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px !important;
   background-color: transparent !important;
   color: var(--sp-texto-2) !important;
-  border-radius: 999px !important;
-  border: 0.5px solid transparent;
+  border-radius: 8px !important;
+  border: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 500;
 }
 .oxd-topbar-body-nav-tab:hover {
-  background-color: var(--sp-hover) !important;
   color: var(--sp-texto) !important;
 }
 .oxd-topbar-body-nav-tab.--active,
 .oxd-topbar-body-nav-tab.--visited {
   background-color: #fff !important;
   color: var(--sp-texto) !important;
-  border-color: rgba(20, 20, 19, 0.1);
-  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.1), 0 3px 8px -2px rgba(20, 20, 19, 0.14), inset 0 1px 0 #fff;
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
-.oxd-topbar-body-nav-tab.--active .oxd-icon,
-.oxd-topbar-body-nav-tab.--visited .oxd-icon,
-.oxd-topbar-body-nav-tab:hover .oxd-icon {
-  color: var(--sp-texto-2) !important;
+.oxd-topbar-body-nav-tab .oxd-icon {
+  color: var(--sp-texto-3) !important;
+}
+.oxd-topbar-body-nav-tab-link {
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  color: var(--sp-texto) !important;
+}
+.oxd-topbar-body-nav-tab-link:hover {
+  background-color: var(--sp-hover) !important;
 }
 
 /* Fora: "Upgrade" e a ajuda levam ao site da OrangeHRM. */
@@ -154,7 +221,7 @@ body,
   display: none !important;
 }
 
-/* ── Menu lateral: a gaveta de vidro, selecao na pilula azul ────────────── */
+/* ── 5. Menu lateral: a gaveta de vidro, selecao na pilula azul ──────────── */
 .oxd-sidepanel {
   background: var(--sp-gaveta) !important;
   backdrop-filter: blur(30px) saturate(1.7);
@@ -167,7 +234,9 @@ body,
   color: var(--sp-texto) !important;
   margin: 1px 10px 1px 8px;
   padding-left: 14px !important;
+  min-height: 34px;
   border-radius: 10px !important;
+  font-size: 13px;
   font-weight: 500;
 }
 .oxd-main-menu-item:hover {
@@ -183,21 +252,23 @@ body,
   color: #fff !important;
   background: var(--sp-pilula) !important;
   border-radius: 10px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 6px 16px -6px rgba(10, 108, 255, 0.85);
+  box-shadow: var(--sp-pilula-sombra);
 }
 .oxd-main-menu-item.active .oxd-main-menu-item--name,
 .oxd-main-menu-item.active .oxd-icon {
   color: #fff !important;
 }
 .oxd-main-menu-search .oxd-input {
-  border-radius: 10px !important;
+  border-radius: 999px !important;
+  background: var(--sp-poco) !important;
+  box-shadow: var(--sp-poco-sombra) !important;
+  border-color: transparent !important;
 }
 
-/* ── A mesa: cartao quase opaco com brilho em cima e sombra embaixo ─────── */
+/* ── 6. A mesa: formulario e ficha num cartao quase opaco ─────────────────── */
 .oxd-sheet,
 .orangehrm-card-container,
 .orangehrm-paper-container,
-.oxd-table-filter,
 .orangehrm-dashboard-widget,
 .orangehrm-login-slot,
 .orangehrm-login-branding {
@@ -209,38 +280,22 @@ body,
 .oxd-divider {
   border-top-color: var(--sp-fio) !important;
 }
-
-/* Linhas da tabela: sem cartao proprio, so' o fio e o hover. */
-.oxd-table-card {
-  border-radius: 12px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-.oxd-table-card:hover {
-  background: var(--sp-hover) !important;
-}
-.oxd-table-header {
-  color: var(--sp-texto-2);
-}
-.oxd-table-header .oxd-table-header-cell {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sp-texto-2) !important;
+.orangehrm-header-container {
+  align-items: center;
+  min-height: 44px;
 }
 
-/* ── Campos: os da ficha do funcionario no RH do ERP ──────────────────────
-   (rh/ficha.css .fx-campo + ui/bancada.css .bc-campo): branco com o degrade
-   leve, borda fina, 36px, raio 10, texto 13px; rotulo 11px em cima. No
-   Orange o "--active" e' o estado NORMAL do campo (habilitado), nao o foco:
-   o anel so' entra no "--focus". */
+/* ── 7. Campos: os da ficha do funcionario no RH do ERP (36px, raio 10) ───── */
+/* No Orange o "--active" e' o estado NORMAL do campo (habilitado), nao o
+   foco: o anel so' entra no "--focus". */
 .oxd-input,
 .oxd-select-text,
 .oxd-autocomplete-text-input,
 .oxd-file-div {
   min-height: 36px !important;
   height: 36px;
-  background: linear-gradient(180deg, #fff, #f9f9fb) !important;
-  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  background: var(--sp-campo) !important;
+  border: 1px solid var(--sp-campo-borda) !important;
   border-radius: 10px !important;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
   color: var(--sp-texto) !important;
@@ -252,8 +307,8 @@ body,
   line-height: 34px !important;
 }
 .oxd-textarea {
-  background: linear-gradient(180deg, #fff, #f9f9fb) !important;
-  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  background: var(--sp-campo) !important;
+  border: 1px solid var(--sp-campo-borda) !important;
   border-radius: 10px !important;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
   color: var(--sp-texto) !important;
@@ -272,9 +327,6 @@ body,
 .oxd-autocomplete-text-input input::placeholder {
   color: var(--sp-texto-3) !important;
 }
-
-/* O texto de dentro do seletor e da busca: sem caixa propria, na mesma
-   medida do campo. */
 .oxd-select-text-input,
 .oxd-autocomplete-text-input input {
   font-size: 13px !important;
@@ -294,9 +346,6 @@ body,
 .oxd-autocomplete-text-input--after .oxd-icon {
   font-size: 12px;
 }
-
-/* Data e hora: o icone sem a pastilha cinza, dentro do campo, e o texto
-   nao corre por baixo dele. */
 .oxd-date-input .oxd-input,
 .oxd-time-input .oxd-input {
   padding-right: 40px !important;
@@ -314,8 +363,6 @@ body,
 .oxd-time-input--clock:hover {
   background: var(--sp-hover) !important;
 }
-
-/* Foco: 1px de marca e o halo de 3px, como no ERP. */
 .oxd-input:focus,
 .oxd-input--focus,
 .oxd-textarea:focus,
@@ -323,33 +370,27 @@ body,
 .oxd-autocomplete-text-input--focus {
   outline: none !important;
   border-color: var(--sp-acc) !important;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22) !important;
+  box-shadow: 0 0 0 3px var(--sp-acc-halo) !important;
 }
-
-/* So' leitura e desabilitado: o cinza claro do ERP, sem o lilas. */
 .oxd-input:read-only,
 .oxd-input:disabled,
 .oxd-textarea:disabled,
 .oxd-select-text--disabled,
 .oxd-select-text--readonly {
-  background: #f2f2f7 !important;
+  background: var(--sp-leitura) !important;
   box-shadow: none !important;
   color: var(--sp-texto-2) !important;
 }
-
-/* Erro: a borda e o halo vermelhos, a mensagem embaixo. */
 .oxd-input--error,
 .oxd-select-text--error,
 .oxd-autocomplete-text-input--error {
-  border-color: #d70015 !important;
+  border-color: var(--sp-vermelho) !important;
   box-shadow: 0 0 0 3px rgba(215, 0, 21, 0.12) !important;
 }
 .oxd-input-field-error-message {
-  color: #d70015 !important;
+  color: var(--sp-vermelho) !important;
   font-size: 11.5px !important;
 }
-
-/* Rotulo: 11px, seminegrito, cinza do texto, colado no campo. */
 .oxd-input-group__label-wrapper {
   margin-bottom: 5px !important;
 }
@@ -363,7 +404,18 @@ body,
   color: var(--sp-acc-tx) !important;
 }
 
-/* Opcoes da lista: 13px, linha de 32px, hover leve, sem o fio entre elas. */
+/* ── 8. Listas que se abrem: balao de vidro, opcao com hover leve ────────── */
+.oxd-select-dropdown,
+.oxd-autocomplete-dropdown,
+.oxd-dropdown-menu,
+.oxd-calendar-wrapper {
+  background: var(--sp-balao) !important;
+  backdrop-filter: blur(36px) saturate(1.9);
+  -webkit-backdrop-filter: blur(36px) saturate(1.9);
+  border: 0.5px solid rgba(20, 16, 12, 0.11) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--sp-balao-sombra) !important;
+}
 .oxd-select-dropdown,
 .oxd-autocomplete-dropdown {
   padding: 4px !important;
@@ -385,137 +437,573 @@ body,
 }
 .oxd-select-option.--selected,
 .oxd-autocomplete-option.--selected {
-  color: var(--sp-acc-tx) !important;
+  color: var(--sp-azul) !important;
   font-weight: 600;
-  background-color: rgba(249, 115, 22, 0.08) !important;
+  background-color: rgba(0, 113, 227, 0.08) !important;
 }
-
-/* Escolhidos da selecao multipla: pastilha cinza do ERP. */
-.oxd-multiselect-chips-selected {
-  background-color: #f2f2f7 !important;
+.oxd-multiselect-chips-selected,
+.oxd-chip {
+  background-color: var(--sp-leitura) !important;
   color: var(--sp-texto) !important;
   border: 0.5px solid var(--sp-borda);
+  border-radius: 999px !important;
   font-size: 12px !important;
 }
+.oxd-calendar-date.--selected,
+.oxd-calendar-date.--selected:hover {
+  background: var(--sp-pilula) !important;
+  color: #fff !important;
+}
 
-/* Caixa de marcar e radio: marcado na marca, com raio do ERP. */
+/* ── 9. Marcar, radio e interruptor ──────────────────────────────────────── */
 .oxd-checkbox-input {
   border-radius: 5px !important;
   border: 1px solid rgba(0, 0, 0, 0.18) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 .oxd-checkbox-wrapper label input[type="checkbox"]:checked + .oxd-checkbox-input {
-  background-color: var(--sp-acc) !important;
-  border-color: var(--sp-acc) !important;
+  background-color: var(--sp-azul) !important;
+  border-color: var(--sp-azul) !important;
 }
 .oxd-checkbox-input--focus {
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22) !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.22) !important;
 }
 .oxd-checkbox-wrapper label,
 .oxd-radio-wrapper label {
   color: var(--sp-texto) !important;
   font-size: 13px !important;
 }
-
-/* Listas que se abrem (selecao, busca, menu do usuario, calendario): balao
-   de vidro quase opaco. */
-.oxd-select-dropdown,
-.oxd-autocomplete-dropdown,
-.oxd-dropdown-menu,
-.oxd-calendar-wrapper {
-  background: rgba(252, 252, 250, 0.97) !important;
-  backdrop-filter: blur(36px) saturate(1.9);
-  -webkit-backdrop-filter: blur(36px) saturate(1.9);
-  border: 0.5px solid rgba(20, 16, 12, 0.11) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 2px 6px rgba(28, 20, 12, 0.06), 0 24px 60px rgba(28, 20, 12, 0.18), inset 0 1px 0 #fff !important;
+.oxd-switch-input {
+  background-color: rgba(60, 60, 67, 0.22) !important;
+}
+.oxd-switch-wrapper input:checked + .oxd-switch-input,
+.oxd-switch-input--active {
+  background-color: var(--sp-verde) !important;
 }
 
-/* ── Botoes ─────────────────────────────────────────────────────────────── */
-/* A acao principal: gradiente queimado com fio de luz, como o botao-marca. */
+/* ── 10. Botoes: as capsulas do ERP (bc-btn) ──────────────────────────────
+   32px na tela, 28px pequeno, 40px so' no grande (login). A acao principal no
+   laranja cheio com fio de luz; as outras brancas com borda fina. */
+.oxd-button {
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  transition: filter 140ms ease, transform 140ms ease, box-shadow 140ms ease !important;
+}
+.oxd-button--medium {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 14px !important;
+}
+.oxd-button--small {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+}
+.oxd-button--large {
+  height: 40px !important;
+  min-height: 40px !important;
+  font-size: 14px !important;
+}
 .oxd-button--secondary,
 .oxd-button--main {
   color: #fff !important;
   border: 0 !important;
-  background-color: #c2410c !important;
-  background-image: linear-gradient(180deg, #d4551f, #9a340a) !important;
-  box-shadow: 0 1px 2px rgba(120, 45, 5, 0.3), 0 6px 16px -6px rgba(194, 65, 12, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(120, 45, 5, 0.25) !important;
-  transition: filter 140ms ease, transform 140ms ease;
+  background-color: var(--sp-acc-2) !important;
+  background-image: var(--sp-pri) !important;
+  box-shadow: var(--sp-pri-sombra) !important;
 }
-.oxd-button--secondary:hover,
-.oxd-button--main:hover {
-  filter: brightness(1.06);
-}
-.oxd-button--secondary:active,
-.oxd-button--main:active {
-  transform: scale(0.97);
-}
-
-/* A acao secundaria: o botao branco do kit vidro. */
 .oxd-button--ghost,
 .oxd-button--text,
 .oxd-button--label-danger,
-.oxd-button--label-warn {
-  background: linear-gradient(180deg, #fff, #f4f4f6) !important;
-  border: 0.5px solid var(--sp-borda) !important;
-  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.12) !important;
-  transition: filter 140ms ease, transform 140ms ease;
+.oxd-button--label-warn,
+.oxd-button--label-success,
+.oxd-button--label-info {
+  background: var(--sp-btn) !important;
+  border: 1px solid var(--sp-btn-borda) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.06) !important;
 }
 .oxd-button--ghost,
 .oxd-button--text {
   color: var(--sp-texto) !important;
 }
 .oxd-button--label-danger {
-  color: #d70015 !important;
+  color: var(--sp-vermelho) !important;
 }
-.oxd-button--ghost:hover,
-.oxd-button--text:hover,
-.oxd-button--label-danger:hover,
-.oxd-button--label-warn:hover {
-  filter: brightness(1.04);
+.oxd-button--label-warn {
+  color: var(--sp-ambar-tx) !important;
 }
-.oxd-button--ghost:active,
-.oxd-button--text:active {
+.oxd-button--label-success {
+  color: var(--sp-verde) !important;
+}
+.oxd-button--label-info {
+  color: var(--sp-azul) !important;
+}
+/* Fantasmas coloridos: o botao branco com o texto da cor do caso. */
+.oxd-button--ghost-danger,
+.oxd-button--ghost-success,
+.oxd-button--ghost-warn,
+.oxd-button--ghost-info {
+  background: var(--sp-btn) !important;
+  border: 1px solid var(--sp-btn-borda) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+}
+.oxd-button--ghost-danger { color: var(--sp-vermelho) !important; }
+.oxd-button--ghost-success { color: var(--sp-verde) !important; }
+.oxd-button--ghost-warn { color: var(--sp-ambar-tx) !important; }
+.oxd-button--ghost-info { color: var(--sp-azul) !important; }
+/* Cheios de outra cor (excluir, aprovar): a cor do caso com o mesmo fio de luz. */
+.oxd-button--danger,
+.oxd-button--success,
+.oxd-button--warn,
+.oxd-button--info {
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 14px -8px rgba(0, 0, 0, 0.45) !important;
+}
+.oxd-button--danger { background: linear-gradient(180deg, #ef2b3c, #c40013) !important; }
+.oxd-button--success { background: linear-gradient(180deg, #34a853, #1f7a35) !important; }
+.oxd-button--warn { background: linear-gradient(180deg, #ffad2e, #e08600) !important; }
+.oxd-button--info { background: var(--sp-pilula) !important; }
+.oxd-button:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+.oxd-button--secondary:hover:not(:disabled),
+.oxd-button--main:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.oxd-button:active:not(:disabled) {
   transform: scale(0.97);
 }
-
-/* Botao de icone (lapis, lixeira da tabela): sem disco cinza. */
+.oxd-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--sp-acc-halo) !important;
+}
+/* Botao de icone (lapis, lixeira): sem disco cinza, so' o hover. */
 .oxd-icon-button {
   color: var(--sp-texto-2) !important;
 }
 .oxd-icon-button:hover {
   background-color: var(--sp-hover) !important;
+  color: var(--sp-texto) !important;
+}
+/* As telas BR escritas a mao (formularios, avaliacoes, celular) usam o
+   laranja de fabrica do Orange no botao principal: o do ERP no lugar. */
+[class*="ohrm-"][class*="btn--primary"] {
+  background: var(--sp-pri) !important;
+  box-shadow: var(--sp-pri-sombra) !important;
+  border: 0 !important;
+  color: #fff !important;
 }
 
-/* ── Janela de dialogo: folha densa sobre a cortina que desfoca ─────────── */
+/* ── 11. Listas: o padrao do ERP (Como recebem) em toda tabela ──────────────
+   O filtro e' um poco; a tabela e' um cartao em relevo; cada linha tem o
+   nome em cima e o resto embaixo, separado por "·", com as iniciais quando e'
+   lista de pessoas, a caixa redonda a' esquerda e as acoes a' direita (so' no
+   hover). Sem a faixa de cabecalho de colunas. Os papeis das celulas vem do
+   no-erp.js (data-sp="ck|titulo|sub|acoes|sobrenome"). */
+
+/* O filtro: poco afundado, compacto, sem o titulo grande nem o fio. */
+.oxd-table-filter {
+  background: var(--sp-poco) !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.05) !important;
+  box-shadow: var(--sp-poco-sombra) !important;
+  border-radius: 14px !important;
+  padding: 14px 18px !important;
+}
+.oxd-table-filter-header {
+  min-height: 24px;
+}
+.oxd-table-filter-title {
+  font-size: 12.5px !important;
+  color: var(--sp-texto-2) !important;
+  font-family: var(--sp-fonte) !important;
+  font-weight: 600 !important;
+}
+.oxd-table-filter .oxd-divider {
+  display: none !important;
+}
+.oxd-table-filter .oxd-form-row {
+  margin-bottom: 0 !important;
+}
+.oxd-table-filter .oxd-grid-item {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+.oxd-table-filter .oxd-input-field-bottom-space {
+  margin-bottom: 0 !important;
+}
+.oxd-table-filter .oxd-form-actions {
+  margin-top: 8px;
+  padding: 0 !important;
+}
+
+/* O cartao que segura a tabela some: a tabela e' o cartao. (Sem tabela,
+   como no Marcar ponto e na Folha de horas, ele segue sendo a mesa.) */
+.orangehrm-paper-container:has(.oxd-table) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin-top: 14px !important;
+}
+.orangehrm-paper-container:has(.oxd-table) > .orangehrm-header-container,
+.orangehrm-paper-container:has(.oxd-table) > .orangehrm-horizontal-padding {
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+.orangehrm-paper-container:has(.oxd-table) > .oxd-divider {
+  display: none !important;
+}
+/* A contagem vira frase ("(12) registros encontrados" em 12.5px cinza). */
+.orangehrm-paper-container .orangehrm-horizontal-padding .oxd-text--span {
+  font-size: 12.5px !important;
+  color: var(--sp-texto-2) !important;
+  font-weight: 500;
+}
+.orangehrm-paper-container .orangehrm-container {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.oxd-table {
+  font-size: 13px !important;
+  color: var(--sp-texto) !important;
+  background: var(--sp-peca) !important;
+  border: 0.5px solid var(--sp-peca-borda) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--sp-sobe) !important;
+  overflow: hidden;
+}
+.oxd-table-body {
+  grid-gap: 0 !important;
+  background: transparent !important;
+}
+.oxd-table-card {
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-top: 0.5px solid var(--sp-fio-2) !important;
+  transition: background-color 140ms ease;
+}
+.oxd-table-body > .oxd-table-card:first-child {
+  border-top: 0 !important;
+}
+.oxd-table-card:hover {
+  background: var(--sp-hover) !important;
+}
+.oxd-table-card .oxd-table-row {
+  min-height: 54px;
+}
+.oxd-table-row--with-border {
+  border: 0 !important;
+}
+.oxd-table-cell {
+  color: var(--sp-texto) !important;
+  font-variant-numeric: tabular-nums;
+}
+.oxd-table-cell-actions {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.oxd-table-card:hover .oxd-table-cell-actions,
+.oxd-table-card:focus-within .oxd-table-cell-actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .oxd-table-cell-actions {
+    opacity: 1;
+  }
+}
+/* Linha marcada: o azul leve do ERP. */
+.oxd-table-card:has(input[type="checkbox"]:checked),
+.oxd-table-card:has(input[type="checkbox"]:checked):hover {
+  background: rgba(0, 113, 227, 0.08) !important;
+}
+
+/* O cabecalho de colunas, enquanto a tabela nao foi rotulada: discreto. */
+.oxd-table-header {
+  background: transparent !important;
+  border-bottom: 0.5px solid var(--sp-fio) !important;
+}
+.oxd-table-header .oxd-table-row {
+  min-height: 36px;
+}
+.oxd-table-header .oxd-table-header-cell {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--sp-texto-3) !important;
+}
+.oxd-table-header-sort-icon {
+  color: var(--sp-texto-3) !important;
+}
+
+/* A caixa de marcar da lista: o circulo do "Como recebem". */
+.oxd-table .oxd-checkbox-input {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  border: 1.5px solid color-mix(in srgb, var(--sp-texto) 35%, transparent) !important;
+  box-shadow: none !important;
+  opacity: 0.55;
+  transition: opacity 120ms ease;
+}
+.oxd-table-card:hover .oxd-checkbox-input,
+.oxd-table-header .oxd-checkbox-input,
+.oxd-table input[type="checkbox"]:checked + .oxd-checkbox-input {
+  opacity: 1;
+}
+.oxd-table input[type="checkbox"]:checked + .oxd-checkbox-input {
+  background: var(--sp-azul) !important;
+  border-color: var(--sp-azul) !important;
+}
+.oxd-table .oxd-checkbox-input-icon {
+  font-size: 0.8rem !important;
+}
+
+/* Rotulada pelo no-erp.js: a lista de duas linhas, sem a faixa de colunas. */
+.oxd-table[data-sp-lista] .oxd-table-header {
+  display: none !important;
+}
+/* Com caixa de marcar: a faixa vira so' "Marcar todos" (a caixa do grupo do GerirSolar). */
+.oxd-table[data-sp-lista][data-sp-ck] .oxd-table-header {
+  display: block !important;
+}
+.oxd-table[data-sp-lista][data-sp-ck] .oxd-table-header .oxd-table-row {
+  display: flex !important;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 16px 0 14px !important;
+}
+.oxd-table[data-sp-lista][data-sp-ck] .oxd-table-header .oxd-table-header-cell {
+  display: none !important;
+}
+.oxd-table[data-sp-lista][data-sp-ck] .oxd-table-header .oxd-table-header-cell[data-sp="ck"] {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  padding: 0 !important;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.oxd-table[data-sp-lista][data-sp-ck] .oxd-table-header .oxd-table-header-cell[data-sp="ck"]::after {
+  content: "Marcar todos";
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sp-texto-2);
+}
+.oxd-table[data-sp-lista] .oxd-table-card .oxd-table-row {
+  position: relative;
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  min-height: 54px;
+  padding: 8px 104px 8px 18px !important;
+  row-gap: 2px;
+}
+.oxd-table[data-sp-lista][data-sp-ck] .oxd-table-card .oxd-table-row {
+  padding-left: 46px !important;
+}
+.oxd-table[data-sp-lista] [data-sp] {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: 100%;
+  padding: 0 !important;
+}
+.oxd-table[data-sp-lista] .oxd-table-card [data-sp="ck"] {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.oxd-table[data-sp-lista] [data-sp="acoes"] {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.oxd-table[data-sp-lista] [data-sp="titulo"] {
+  flex: 0 0 100% !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sp-texto) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.oxd-table[data-sp-lista] [data-sp="sub"] {
+  font-size: 11.5px;
+  color: var(--sp-texto-2) !important;
+}
+.oxd-table[data-sp-lista] [data-sp="sub"][data-sp-vazia] {
+  display: none !important;
+}
+.oxd-table[data-sp-lista] [data-sp="sub"] ~ [data-sp="sub"]:not([data-sp-vazia]):not([data-sp-sit])::before {
+  content: "·";
+  margin: 0 6px;
+  color: var(--sp-texto-3);
+}
+/* Lista de pessoas: as iniciais num circulo de 32px, como no ERP. */
+.oxd-table[data-sp-lista="pessoas"] .oxd-table-card .oxd-table-row {
+  padding-left: 62px !important;
+}
+.oxd-table[data-sp-lista="pessoas"][data-sp-ck] .oxd-table-card .oxd-table-row {
+  padding-left: 90px !important;
+}
+.oxd-table[data-sp-lista="pessoas"] [data-sp="titulo"]::before {
+  content: attr(data-sp-ini);
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--sp-texto-2);
+  background: rgba(29, 29, 31, 0.06);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.oxd-table[data-sp-lista="pessoas"][data-sp-ck] [data-sp="titulo"]::before {
+  left: 46px;
+}
+/* O titulo mostra o nome inteiro (primeiro + sobrenome, juntos pelo no-erp.js). */
+.oxd-table[data-sp-lista] [data-sp="sobrenome"] {
+  display: none !important;
+}
+.oxd-table[data-sp-lista] [data-sp="titulo"][data-sp-nome] > * {
+  display: none !important;
+}
+.oxd-table[data-sp-lista] [data-sp="titulo"][data-sp-nome]::after {
+  content: attr(data-sp-nome);
+}
+
+/* A situacao (coluna Status/Situacao): a etiqueta do GerirSolar (fl-tag),
+   com o ponto da cor do caso. O no-erp.js le o texto e marca ok, espera,
+   info, ruim ou neutra. */
+.oxd-table [data-sp-sit] {
+  display: inline-flex !important;
+  align-items: center;
+  align-self: center;
+  gap: 5px;
+  padding: 0 8px !important;
+  margin-left: 8px;
+  border-radius: 999px;
+  font-size: 11px !important;
+  font-weight: 600;
+  line-height: 18px;
+  border: 0.5px solid;
+}
+.oxd-table [data-sp-sit]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.oxd-table [data-sp-sit="ok"] {
+  color: var(--sp-verde) !important;
+  border-color: rgba(36, 138, 61, 0.3);
+}
+.oxd-table [data-sp-sit="espera"] {
+  color: var(--sp-ambar-tx) !important;
+  border-color: rgba(255, 159, 10, 0.4);
+  background: rgba(255, 159, 10, 0.1);
+}
+.oxd-table [data-sp-sit="info"] {
+  color: var(--sp-azul) !important;
+  border-color: rgba(0, 113, 227, 0.3);
+  background: rgba(0, 113, 227, 0.08);
+}
+.oxd-table [data-sp-sit="ruim"] {
+  color: var(--sp-vermelho) !important;
+  border-color: rgba(215, 0, 21, 0.3);
+}
+.oxd-table [data-sp-sit="neutra"] {
+  color: var(--sp-texto-2) !important;
+  border-color: var(--sp-fio);
+  background: var(--sp-poco);
+}
+
+/* Paginacao: os numeros em capsula de 28px, a pagina atual no azul leve. */
+.oxd-pagination-page-item {
+  min-width: 28px;
+  height: 28px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  background: transparent !important;
+  color: var(--sp-texto-2) !important;
+  border: 0 !important;
+}
+.oxd-pagination-page-item:hover {
+  background: var(--sp-hover) !important;
+}
+.oxd-pagination-page-item--current {
+  background: rgba(0, 113, 227, 0.12) !important;
+  color: var(--sp-azul) !important;
+  font-weight: 650 !important;
+}
+
+/* ── 12. Janela de dialogo e aviso que sobe ──────────────────────────────── */
 .oxd-overlay {
   backdrop-filter: blur(8px) saturate(1.1);
   -webkit-backdrop-filter: blur(8px) saturate(1.1);
 }
 .oxd-dialog-sheet {
-  background: rgba(252, 252, 250, 0.97) !important;
+  background: var(--sp-balao) !important;
   border: 0.5px solid rgba(20, 16, 12, 0.11) !important;
   border-radius: 18px !important;
-  box-shadow: 0 2px 6px rgba(28, 20, 12, 0.06), 0 24px 60px rgba(28, 20, 12, 0.18), inset 0 1px 0 #fff !important;
+  box-shadow: var(--sp-balao-sombra) !important;
 }
-
-/* Aviso que sobe (salvo, erro): balao escuro do ERP. */
+.orangehrm-modal-header .oxd-text--h6,
+.oxd-dialog-sheet .oxd-text--card-title {
+  font-size: 15px !important;
+}
+/* O aviso (salvo, erro): o balao escuro do ERP, com o icone da cor do caso. */
 .oxd-toast {
+  background: rgba(29, 29, 31, 0.94) !important;
+  border: 0 !important;
   border-radius: 14px !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 18px 40px -16px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.oxd-toast,
+.oxd-toast .oxd-text,
+.oxd-toast .oxd-toast-close {
+  color: #fff !important;
+}
+.oxd-toast .oxd-text--toast-title {
+  font-weight: 650 !important;
+}
+.oxd-toast-icon-wrap {
+  background: transparent !important;
+}
+.oxd-toast--success .oxd-toast-icon-wrap .oxd-icon {
+  color: #30d158 !important;
+}
+.oxd-toast--error .oxd-toast-icon-wrap .oxd-icon {
+  color: #ff453a !important;
+}
+.oxd-toast--warn .oxd-toast-icon-wrap .oxd-icon {
+  color: #ff9f0a !important;
+}
+.oxd-toast--info .oxd-toast-icon-wrap .oxd-icon {
+  color: #0a84ff !important;
 }
 
-/* Interruptor: o do ERP (bc-sw), cinza desligado e verde ligado. */
-.oxd-switch-input {
-  background-color: rgba(60, 60, 67, 0.22) !important;
-}
-.oxd-switch-wrapper input:checked + .oxd-switch-input,
-.oxd-switch-input--active {
-  background-color: #248a3d !important;
-}
-
-/* ── Login ──────────────────────────────────────────────────────────────── */
+/* ── 13. Login ───────────────────────────────────────────────────────────── */
 .orangehrm-login-layout-blob {
   background-image: none !important;
 }
@@ -537,8 +1025,8 @@ body,
    A janela do ERP ja' tem titulo, joia e semaforos, e cuida da sessao. */
 
 /* 1. Uma barra so': sem a barra do Orange (marca, menu, usuario); a faixa
-   das abas sobe para o topo e vira o seletor do ERP. O nome da pagina vai
-   para o titulo da janela do ERP (br-tema/no-erp.js). */
+   das abas sobe para o topo. O nome da pagina vai para o titulo da janela do
+   ERP (br-tema/no-erp.js). */
 html.sp-no-erp .oxd-topbar-header { display: none !important; }
 html.sp-no-erp .oxd-topbar-body {
   min-height: 46px !important;
@@ -547,8 +1035,6 @@ html.sp-no-erp .oxd-topbar-body {
   backdrop-filter: blur(30px) saturate(1.7);
   -webkit-backdrop-filter: blur(30px) saturate(1.7);
 }
-html.sp-no-erp .oxd-topbar-body-nav > ul { gap: 2px; padding: 2px; border-radius: 10px; background: rgba(118, 118, 128, 0.1); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06); }
-html.sp-no-erp .oxd-topbar-body-nav-tab { height: 30px; display: flex; align-items: center; padding: 0 12px !important; border-radius: 8px !important; font-size: 12.5px; }
 html.sp-no-erp .oxd-layout-container { margin-top: 46px !important; }
 
 /* 2. O menu vira o trilho do ERP: sem a logo repetida e sem a busca, mais estreito. */
@@ -562,38 +1048,39 @@ html.sp-no-erp .oxd-sidepanel-body { padding-top: 10px; }
   html.sp-no-erp .oxd-layout-container:not(.--collapse) { width: calc(100% - 13rem) !important; margin-left: 13rem !important; }
   html.sp-no-erp .oxd-topbar-body { width: calc(100% - 13rem) !important; margin-left: 13rem !important; }
 }
-html.sp-no-erp .oxd-main-menu-item { min-height: 34px; padding-top: 6px !important; padding-bottom: 6px !important; font-size: 13px; }
+html.sp-no-erp .oxd-main-menu-item { padding-top: 6px !important; padding-bottom: 6px !important; }
 
 /* 3. Sem sair do ERP: o rodape do Orange some (o menu do usuario ja' saiu com a barra). */
 html.sp-no-erp .orangehrm-copyright-wrapper { display: none !important; }
 html.sp-no-erp .oxd-layout-context { padding-top: 18px !important; padding-left: 22px !important; padding-right: 22px !important; }
 
-/* 4. Listas mais leves: filtro compacto, linhas com o fio e o realce do ERP,
-   lapis e lixeira so' no hover, a contagem como frase. */
-html.sp-no-erp .oxd-table-filter { padding: 14px 18px !important; }
-html.sp-no-erp .oxd-table-filter-header { min-height: 28px; }
-html.sp-no-erp .oxd-table-filter-title { font-size: 13px !important; color: var(--sp-texto-2) !important; font-family: var(--sp-fonte) !important; font-weight: 600 !important; }
-html.sp-no-erp .oxd-table-filter .oxd-divider { display: none !important; }
-html.sp-no-erp .oxd-table-filter .oxd-form-row { margin-bottom: 0 !important; }
-html.sp-no-erp .oxd-table-filter .oxd-grid-item { padding-top: 4px !important; padding-bottom: 4px !important; }
-html.sp-no-erp .oxd-table-filter .oxd-input-field-bottom-space { margin-bottom: 0 !important; }
-html.sp-no-erp .oxd-table-filter .oxd-form-actions { margin-top: 8px; padding: 0 !important; }
-html.sp-no-erp .orangehrm-paper-container { margin-top: 12px !important; }
-html.sp-no-erp .orangehrm-paper-container .orangehrm-horizontal-padding .oxd-text--span {
-  font-size: 12.5px !important; color: var(--sp-texto-2) !important; font-weight: 500;
+/* 4. O chao e' a janela branca do ERP; os cartoes de formulario perdem a
+   sombra e se separam so' por fio. A tabela continua em relevo e o filtro
+   continua poco, como no ERP. */
+html.sp-no-erp body,
+html.sp-no-erp .oxd-layout,
+html.sp-no-erp .oxd-layout-container,
+html.sp-no-erp .oxd-layout-context {
+  background: var(--sp-janela) !important;
+  background-image: none !important;
 }
-html.sp-no-erp .oxd-table-body { grid-gap: 0 !important; }
-html.sp-no-erp .oxd-table-card {
+html.sp-no-erp .oxd-layout-context .oxd-sheet:not(.oxd-dialog-sheet),
+html.sp-no-erp .oxd-layout-context .orangehrm-card-container,
+html.sp-no-erp .oxd-layout-context .orangehrm-paper-container {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
   border-radius: 0 !important;
-  border-top: 0.5px solid var(--sp-fio) !important;
-  min-height: 44px;
-  transition: background-color 140ms ease;
 }
-html.sp-no-erp .oxd-table-card:hover { background: var(--sp-hover) !important; }
-html.sp-no-erp .oxd-table-cell-actions { opacity: 0; transition: opacity 120ms ease; }
-html.sp-no-erp .oxd-table-card:hover .oxd-table-cell-actions,
-html.sp-no-erp .oxd-table-card:focus-within .oxd-table-cell-actions { opacity: 1; }
-html.sp-no-erp .oxd-table-header { border-bottom: 0.5px solid var(--sp-fio); }
+html.sp-no-erp .orangehrm-card-container + .orangehrm-card-container {
+  border-top: 0.5px solid var(--sp-fio) !important;
+  padding-top: 8px;
+}
+html.sp-no-erp .orangehrm-dashboard-widget {
+  background: var(--sp-peca) !important;
+  border: 0.5px solid var(--sp-peca-borda) !important;
+  box-shadow: var(--sp-sobe) !important;
+}
 
 /* 5. Fichas no ritmo do ERP: as abas da ficha num trilho leve (selecao na
    pilula azul), formularios mais densos e o Salvar fixo no pe'. */
@@ -605,7 +1092,7 @@ html.sp-no-erp .orangehrm-tabs-item {
 html.sp-no-erp .orangehrm-tabs-item:hover:not(.--active) { background: var(--sp-hover) !important; }
 html.sp-no-erp .orangehrm-tabs-item.--active {
   background: var(--sp-pilula) !important; color: #fff !important; font-weight: 600;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 6px 16px -6px rgba(10, 108, 255, 0.85);
+  box-shadow: var(--sp-pilula-sombra);
 }
 html.sp-no-erp .orangehrm-edit-employee-content .oxd-form-row { margin-bottom: 4px !important; }
 html.sp-no-erp .orangehrm-edit-employee-content .oxd-input-field-bottom-space { margin-bottom: 0.6rem !important; }
@@ -627,119 +1114,11 @@ html.sp-no-erp .orangehrm-edit-employee-content .oxd-form-actions {
 }
 html.sp-no-erp .orangehrm-edit-employee-content .oxd-form-actions .oxd-text--p { margin-right: 8px; font-size: 12px; color: var(--sp-texto-2); }
 
-/* 6. O fundo (2026-12-09): dentro do ERP o chao do Orange e' a mesa branca da
-   janela. O filtro vira um poco (afundado, como os filtros do ERP); os
-   outros cartoes perdem sombra e borda pesada e se separam so' por fio. */
-html.sp-no-erp body,
-html.sp-no-erp .oxd-layout,
-html.sp-no-erp .oxd-layout-container,
-html.sp-no-erp .oxd-layout-context {
-  background: #fbfbfd !important;
-  background-image: none !important;
+@media (prefers-reduced-motion: reduce) {
+  .oxd-table-card,
+  .oxd-table-cell-actions,
+  .oxd-button,
+  .oxd-table .oxd-checkbox-input {
+    transition: none !important;
+  }
 }
-html.sp-no-erp .oxd-layout-context .oxd-sheet:not(.oxd-dialog-sheet),
-html.sp-no-erp .oxd-layout-context .orangehrm-card-container,
-html.sp-no-erp .oxd-layout-context .orangehrm-paper-container {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-}
-html.sp-no-erp .orangehrm-paper-container,
-html.sp-no-erp .orangehrm-card-container + .orangehrm-card-container {
-  border-top: 0.5px solid var(--sp-fio) !important;
-  padding-top: 8px;
-}
-html.sp-no-erp .oxd-table-filter {
-  background: rgba(118, 118, 128, 0.08) !important;
-  border: 0.5px solid rgba(0, 0, 0, 0.05) !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06) !important;
-  border-radius: 14px !important;
-}
-html.sp-no-erp .orangehrm-dashboard-widget {
-  background: #fff !important;
-  border: 0.5px solid var(--sp-fio) !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
-}
-html.sp-no-erp .oxd-topbar-body { border-bottom: 0.5px solid var(--sp-fio) !important; }
-
-/* 7. As tabelas: cabecalho discreto (rotulos pequenos, sem faixa), a caixa de
-   marcar como o circulo do "Como recebem", paginacao compacta. */
-html.sp-no-erp .oxd-table { font-size: 13px !important; color: var(--sp-texto) !important; }
-html.sp-no-erp .oxd-table-header { background: transparent !important; border-bottom: 0.5px solid var(--sp-fio) !important; }
-html.sp-no-erp .oxd-table-header .oxd-table-row { min-height: 34px; }
-html.sp-no-erp .oxd-table-header .oxd-table-header-cell {
-  font-size: 11px !important; font-weight: 600 !important; letter-spacing: 0.03em; text-transform: uppercase;
-  color: var(--sp-texto-3) !important;
-}
-html.sp-no-erp .oxd-table-header-sort-icon { color: var(--sp-texto-3) !important; }
-html.sp-no-erp .oxd-table-row--with-border { border-top: 0 !important; }
-html.sp-no-erp .oxd-table-cell { color: var(--sp-texto) !important; font-variant-numeric: tabular-nums; }
-html.sp-no-erp .oxd-table-card .oxd-table-row { min-height: 44px; }
-html.sp-no-erp .oxd-table .oxd-checkbox-input {
-  width: 18px !important; height: 18px !important; border-radius: 50% !important;
-  border: 1.5px solid color-mix(in srgb, var(--sp-texto) 35%, transparent) !important;
-  box-shadow: none !important; opacity: 0.55; transition: opacity 120ms ease;
-}
-html.sp-no-erp .oxd-table-card:hover .oxd-checkbox-input,
-html.sp-no-erp .oxd-table-header .oxd-checkbox-input { opacity: 1; }
-html.sp-no-erp .oxd-table input[type="checkbox"]:checked + .oxd-checkbox-input {
-  opacity: 1; background: #0a6cff !important; border-color: #0a6cff !important;
-}
-html.sp-no-erp .oxd-table .oxd-checkbox-input-icon { font-size: 0.8rem !important; }
-html.sp-no-erp .oxd-pagination-page-item {
-  min-width: 28px; height: 28px !important; border-radius: 999px !important; font-size: 12px !important;
-  background: transparent !important; color: var(--sp-texto-2) !important; border: 0 !important;
-}
-html.sp-no-erp .oxd-pagination-page-item:hover { background: var(--sp-hover) !important; }
-html.sp-no-erp .oxd-pagination-page-item--current {
-  background: color-mix(in srgb, #0a6cff 12%, transparent) !important; color: #0a6cff !important; font-weight: 650 !important;
-}
-
-/* 8. As tabelas como as listas do ERP (Como recebem): sem a faixa de
-   cabecalho, o nome em cima em negrito (com as iniciais quando a lista e' de
-   pessoas), o resto numa segunda linha cinza separado por "·", a caixa a'
-   esquerda e as acoes a' direita. Os papeis das celulas vem do no-erp.js
-   (data-sp="ck|titulo|sub|acoes"). Dentro do ERP a ordenacao pelo cabecalho
-   nao aparece; fora dele a tabela e' a do Orange. */
-html.sp-no-erp .oxd-table[data-sp-lista] .oxd-table-header { display: none !important; }
-html.sp-no-erp .oxd-table[data-sp-lista] .oxd-table-card .oxd-table-row {
-  position: relative;
-  display: flex !important;
-  flex-wrap: wrap;
-  align-items: baseline;
-  min-height: 52px;
-  padding: 8px 96px 8px 46px !important;
-  row-gap: 2px;
-}
-html.sp-no-erp .oxd-table[data-sp-lista] [data-sp] { flex: 0 0 auto !important; width: auto !important; max-width: 100%; padding: 0 !important; }
-html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="ck"] {
-  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-}
-html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="acoes"] {
-  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-}
-html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="titulo"] {
-  flex: 0 0 100% !important;
-  font-size: 13.5px; font-weight: 600; color: var(--sp-texto) !important;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="sub"] { font-size: 12px; color: var(--sp-texto-2) !important; }
-html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="sub"][data-sp-vazia] { display: none !important; }
-html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="sub"] ~ [data-sp="sub"]:not([data-sp-vazia])::before {
-  content: "·"; margin: 0 6px; color: var(--sp-texto-3);
-}
-/* Lista de pessoas: as iniciais num circulo, como no ERP. */
-html.sp-no-erp .oxd-table[data-sp-lista="pessoas"] .oxd-table-card .oxd-table-row { padding-left: 84px !important; }
-html.sp-no-erp .oxd-table[data-sp-lista="pessoas"] [data-sp="titulo"]::before {
-  content: attr(data-sp-ini);
-  position: absolute; left: 44px; top: 50%; transform: translateY(-50%);
-  width: 30px; height: 30px; border-radius: 50%;
-  display: grid; place-items: center;
-  font-size: 11px; font-weight: 650; color: var(--sp-texto-2);
-  background: rgba(118, 118, 128, 0.1); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
-}
-/* O titulo mostra o nome inteiro (primeiro + sobrenome, juntos pelo no-erp.js); a coluna do sobrenome some. */
-html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="sobrenome"] { display: none !important; }
-html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="titulo"][data-sp-nome] > * { display: none !important; }
-html.sp-no-erp .oxd-table[data-sp-lista] [data-sp="titulo"][data-sp-nome]::after { content: attr(data-sp-nome); }

@@ -1,12 +1,17 @@
 /*
- * Seu Posto: o Orange dentro de uma janela do ERP (Ponto e Pessoas).
- * A marca html.sp-no-erp e' posta por uma linha no <head> (base.html.twig);
- * aqui so' se conta ao ERP o nome da pagina, para o titulo da janela
- * ("Ponto e Pessoas › Lista de funcionarios"). So' para o ERP: o alvo do
- * postMessage e' a origem dele.
+ * Seu Posto: o tema do ERP no Orange (tema.css) e a ponte com a janela do ERP.
+ *
+ * Em qualquer lugar (direto em rh.seuposto.app ou dentro do ERP): marca os
+ * papeis das celulas de cada tabela para o tema.css desenha-la como as listas
+ * do ERP (bloco 11) e as situacoes como etiquetas.
+ *
+ * So' dentro do ERP (html.sp-no-erp, posta por uma linha no <head> de
+ * base.html.twig): conta ao ERP o nome da pagina, para o titulo da janela
+ * ("Ponto e Pessoas › Lista de funcionarios"). O alvo do postMessage e' a
+ * origem do ERP.
  */
 (function () {
-  if (!document.documentElement.classList.contains("sp-no-erp")) return;
+  var NO_ERP = document.documentElement.classList.contains("sp-no-erp");
   var ERP = "https://erp.seuposto.app";
   var ultimo = "";
   function nome() {
@@ -15,22 +20,43 @@
     return trilha.textContent.replace(/\s+/g, " ").trim();
   }
   function avisar() {
+    if (!NO_ERP) return;
     var titulo = nome();
     if (!titulo || titulo === ultimo) return;
     ultimo = titulo;
     try { window.parent.postMessage({ tipo: "orange-pagina", titulo: titulo }, ERP); } catch (e) { /* sem ERP: nada */ }
   }
+
   /*
-   * As tabelas no jeito das listas do ERP (tema.css, bloco 8). Le o cabecalho
-   * de cada tabela e marca cada celula com o papel dela: "ck" (caixa),
-   * "titulo" (o nome que encabeca a linha), "sub" (o resto, na segunda linha)
-   * e "acoes". O Vue redesenha as linhas; o observador marca de novo.
+   * As tabelas no jeito das listas do ERP. Le o cabecalho de cada tabela e
+   * marca cada celula com o papel dela: "ck" (caixa), "titulo" (o nome que
+   * encabeca a linha), "sub" (o resto, na segunda linha), "sobrenome" (junta
+   * no titulo) e "acoes". Na coluna de situacao, o texto vira etiqueta
+   * (data-sp-sit). O Vue redesenha as linhas; o observador marca de novo.
    */
-  var TITULO = /^(nome|primeiro|name|first|funcion|employee|t[ií]tulo|title|vaga|vacancy|candidat|usu[aá]rio|user)/i;
-  var PESSOA = /^(nome|primeiro|name|first|funcion|employee|candidat)/i;
+  var TITULO = /^(nome|primeiro|name|first|funcion|colaborador|pessoa|employee|t[ií]tulo|title|vaga|vacancy|candidat|usu[aá]rio|user|formul|avalia|escala|cerca|local)/i;
+  var PESSOA = /^(nome|primeiro|name|first|funcion|colaborador|pessoa|employee|candidat)/i;
+  var SITUACAO = /^(status|situa[cç][aã]o|estado)/i;
+  var SITUACOES = [
+    ["ok", /^(aprovad|gozad|taken|approved|ativ[oa]\b|active|conclu[ií]d|assinad|cadastrad|pago|paga\b|confirmad|vigente|completed|done)/i],
+    ["espera", /^(pendente|aguardando|em aprova|pending|submitted|enviad|a apurar|em andamento|rascunho|not submitted|n[aã]o enviad|link enviado)/i],
+    ["info", /^(agendad|scheduled|programad|em f[eé]rias|novo|nova\b)/i],
+    ["ruim", /^(recusad|rejeitad|rejected|cancelad|cancelled|canceled|reprovad|vencid|expirad|bloquead|travad|falt)/i],
+    ["neutra", /^(inativ|inactive|encerrad|fechad|closed|desligad|arquivad)/i],
+  ];
+  function situacao(texto) {
+    if (!texto || texto.length > 40) return "";
+    for (var i = 0; i < SITUACOES.length; i++) if (SITUACOES[i][1].test(texto)) return SITUACOES[i][0];
+    return "";
+  }
+  function marcar(el, atributo, valor) {
+    if (valor === null) { if (el.hasAttribute(atributo)) el.removeAttribute(atributo); return; }
+    if (el.getAttribute(atributo) !== valor) el.setAttribute(atributo, valor);
+  }
   function papelDas(tabela) {
     var cab = tabela.querySelectorAll(".oxd-table-header .oxd-table-header-cell");
     var papeis = [];
+    var sit = [];
     var titulo = -1;
     var pessoa = false;
     cab.forEach(function (celula, i) {
@@ -42,11 +68,12 @@
         papeis[i] = "sub";
         if (titulo < 0 && TITULO.test(texto)) { titulo = i; pessoa = PESSOA.test(texto); }
       }
-      papeis["rotulo" + i] = texto;
+      sit[i] = SITUACAO.test(texto);
     });
     if (titulo < 0) titulo = papeis.indexOf("sub");
     if (titulo >= 0) papeis[titulo] = "titulo";
-    return { papeis: papeis, pessoa: pessoa };
+    cab.forEach(function (celula, i) { marcar(celula, "data-sp", papeis[i]); });
+    return { papeis: papeis, sit: sit, pessoa: pessoa };
   }
   function iniciais(nome) {
     var partes = nome.trim().split(/\s+/).filter(function (p) { return p.length > 2; });
@@ -58,23 +85,23 @@
     document.querySelectorAll(".oxd-table").forEach(function (tabela) {
       var mapa = papelDas(tabela);
       if (!mapa.papeis.length) return;
-      tabela.setAttribute("data-sp-lista", mapa.pessoa ? "pessoas" : "itens");
+      marcar(tabela, "data-sp-lista", mapa.pessoa ? "pessoas" : "itens");
+      marcar(tabela, "data-sp-ck", mapa.papeis.indexOf("ck") >= 0 ? "" : null);
       var iSobrenome = mapa.papeis.indexOf("sobrenome");
       tabela.querySelectorAll(".oxd-table-card .oxd-table-row").forEach(function (linha) {
         var sobrenome = iSobrenome >= 0 && linha.children[iSobrenome] ? linha.children[iSobrenome].textContent.trim() : "";
         Array.prototype.forEach.call(linha.children, function (celula, i) {
           var papel = mapa.papeis[i] || "sub";
-          if (celula.getAttribute("data-sp") !== papel) celula.setAttribute("data-sp", papel);
-          var vazia = !celula.textContent.trim() && papel === "sub";
-          if (vazia) celula.setAttribute("data-sp-vazia", ""); else celula.removeAttribute("data-sp-vazia");
+          marcar(celula, "data-sp", papel);
+          var texto = celula.textContent.replace(/\s+/g, " ").trim();
+          marcar(celula, "data-sp-vazia", !texto && papel === "sub" ? "" : null);
+          var caso = papel === "sub" && mapa.sit[i] ? situacao(texto) : "";
+          marcar(celula, "data-sp-sit", caso || null);
           if (papel === "titulo") {
             // Primeiro nome e sobrenome sao colunas separadas no Orange: o titulo junta os dois.
-            var nome = (celula.textContent.trim() + (sobrenome ? " " + sobrenome : "")).trim();
-            if (celula.getAttribute("data-sp-nome") !== nome) celula.setAttribute("data-sp-nome", nome);
-            if (mapa.pessoa) {
-              var ini = iniciais(nome);
-              if (celula.getAttribute("data-sp-ini") !== ini) celula.setAttribute("data-sp-ini", ini);
-            }
+            var nomeTodo = (texto + (sobrenome ? " " + sobrenome : "")).trim();
+            marcar(celula, "data-sp-nome", nomeTodo);
+            marcar(celula, "data-sp-ini", mapa.pessoa ? iniciais(nomeTodo) : null);
           }
         });
       });
