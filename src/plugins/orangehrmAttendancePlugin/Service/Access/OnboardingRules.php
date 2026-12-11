@@ -35,60 +35,101 @@ final class OnboardingRules
     public const DOC_APPROVED = 'APROVADO';
     public const DOC_REJECTED = 'RECUSADO';
 
-    /** Campos da ficha: chave => [rotulo, obrigatorio]. */
+    /**
+     * Campos da ficha, na ordem do formulario da Solides (onboard-solides.md
+     * secao 3): chave => [rotulo, obrigatorio]. Obrigatorios como na Solides:
+     * nome, e-mail, nascimento, genero e escolaridade (o CPF vem da ficha).
+     * Departamento e cargo nao sao escolhidos pela pessoa: vem da ficha.
+     */
     public const FIELDS = [
-        'nomeMae' => ['Nome da mae', true],
-        'nomePai' => ['Nome do pai', false],
+        'nome' => ['Nome completo', true],
+        'email' => ['E-mail', true],
+        'saudacao' => ['Saudacao', false],
         'nascimento' => ['Data de nascimento', true],
         'genero' => ['Genero', true],
-        'estadoCivil' => ['Estado civil', true],
+        'estadoCivil' => ['Estado civil', false],
         'escolaridade' => ['Escolaridade', true],
         'curso' => ['Curso', false],
-        'nacionalidade' => ['Nacionalidade', true],
-        'naturalidade' => ['Naturalidade (cidade/UF onde nasceu)', true],
-        'racaEtnia' => ['Raca/etnia', false],
         'pcd' => ['Pessoa com deficiencia', false],
-        'cep' => ['CEP', true],
-        'logradouro' => ['Rua', true],
-        'numero' => ['Numero', true],
+        'pcdTipo' => ['Tipo de deficiencia', false],
+        'nacionalidade' => ['Nacionalidade', false],
+        'racaEtnia' => ['Raca/etnia', false],
+        'naturalidade' => ['Naturalidade', false],
+        'nomePai' => ['Nome do pai', false],
+        'nomeMae' => ['Nome da mae', false],
+        'pais' => ['Pais', false],
+        'cep' => ['CEP', false],
+        'logradouro' => ['Logradouro', false],
+        'numero' => ['Numero', false],
+        'bairro' => ['Bairro', false],
+        'uf' => ['Estado', false],
+        'cidade' => ['Cidade', false],
         'complemento' => ['Complemento', false],
-        'bairro' => ['Bairro', true],
-        'cidade' => ['Cidade', true],
-        'uf' => ['Estado (UF)', true],
-        'rg' => ['RG', true],
-        'rgOrgao' => ['Orgao emissor do RG', true],
+        'celular' => ['Celular', false],
+        'telefone' => ['Telefone', false],
+        'emergenciaNome' => ['Contato de emergencia (nome)', false],
+        'emergenciaParentesco' => ['Contato de emergencia (parentesco)', false],
+        'emergenciaTelefone' => ['Contato de emergencia (telefone)', false],
+        'emailCorporativo' => ['E-mail corporativo', false],
+        'cnpj' => ['CNPJ', false],
+        'estrangeiro' => ['Estrangeiro', false],
+        'rg' => ['RG', false],
         'rgData' => ['Data de expedicao do RG', false],
+        'rgOrgao' => ['Orgao expedidor', false],
         'cnh' => ['CNH', false],
-        'cnhValidade' => ['Validade da CNH', false],
         'reservista' => ['Reservista', false],
-        'titulo' => ['Titulo de eleitor', true],
-        'tituloZona' => ['Zona', false],
-        'tituloSecao' => ['Secao', false],
-        'pis' => ['PIS', true],
-        'ctps' => ['Numero da CTPS', false],
-        'ctpsSerie' => ['Serie da CTPS', false],
+        'titulo' => ['Titulo de eleitor', false],
+        'tituloZona' => ['Zona eleitoral', false],
+        'tituloSecao' => ['Secao eleitoral', false],
+        'pis' => ['PIS', false],
+        'ctps' => ['CTPS numero', false],
+        'ctpsSerie' => ['CTPS serie', false],
         'banco' => ['Banco', false],
         'agencia' => ['Agencia', false],
-        'conta' => ['Conta', false],
-        'celular' => ['Celular', true],
-        'telefone' => ['Telefone', false],
-        'email' => ['E-mail pessoal', false],
-        'emergenciaNome' => ['Contato de emergencia (nome)', true],
-        'emergenciaParentesco' => ['Contato de emergencia (parentesco)', false],
-        'emergenciaTelefone' => ['Contato de emergencia (telefone)', true],
-        'filhos' => ['Quantidade de filhos', false],
+        'conta' => ['Conta corrente', false],
     ];
 
-    /** Documentos padrao (o RH muda quais sao obrigatorios). */
+    /** Listas da Solides (secao 3). */
+    public const OPTIONS = [
+        'saudacao' => ['Amiga', 'Amigo', 'Cara', 'Caro', 'Prezada', 'Prezada Sra.', 'Prezado', 'Prezado Sr.', 'Querida', 'Querido'],
+        'genero' => ['Feminino', 'Masculino', 'Não binário', 'Não informado', 'Transgênero', 'Gênero neutro', 'Prefiro não declarar'],
+        'estadoCivil' => ['Casado', 'Divorciado', 'Separado', 'Solteiro', 'União Estável', 'Viúvo'],
+        // 21 opcoes; as 14 primeiras confirmadas na transcricao, as outras
+        // completam a lista da Solides (onboard-solides.md diz "21 opcoes...")
+        'escolaridade' => [
+            'Curso extracurricular', 'Fundamental incompleto', 'Fundamental completo', 'Médio incompleto',
+            'Médio completo', 'Curso técnico', 'Superior incompleto', 'Superior cursando', 'Superior completo',
+            'Pós-graduação cursando', 'MBA', 'Pós-graduação', 'Mestrado', 'Doutorado', 'Pós-doutorado',
+            'Tecnólogo', 'MBA cursando', 'Mestrado cursando', 'Mestrado incompleto', 'Doutorado cursando',
+            'Doutorado incompleto',
+        ],
+        'racaEtnia' => ['Amarela', 'Branca', 'Indígena', 'Outro', 'Parda', 'Preta'],
+    ];
+
+    /**
+     * Documentos padrao: os 7 do Onboard da Solides (titulos legiveis), mais
+     * certidao de antecedentes e CNH de motorista. Nenhum obrigatorio, como
+     * na Solides; o RH muda na tela. A foto 3x4 e' a selfie do cadastro.
+     */
     public const DEFAULT_DOCS = [
-        ['code' => 'ctps', 'label' => 'Extrato da carteira de trabalho digital (PDF)', 'required' => true],
-        ['code' => 'inss_pis', 'label' => 'PDF do app Meu INSS com o PIS', 'required' => true],
-        ['code' => 'residencia', 'label' => 'Comprovante de residencia', 'required' => true],
-        ['code' => 'rg_cpf', 'label' => 'RG com CPF ou CNH', 'required' => true],
-        ['code' => 'titulo', 'label' => 'Titulo de eleitor', 'required' => false],
-        ['code' => 'escolaridade', 'label' => 'Comprovante de escolaridade ou historico escolar', 'required' => false],
-        ['code' => 'filhos', 'label' => 'Certidao de nascimento de filhos e dependentes', 'required' => false],
-        ['code' => 'antecedentes', 'label' => 'Certidao de antecedentes criminais (site da Policia Federal)', 'required' => false],
+        ['code' => 'filhos', 'label' => 'Certidão de nascimento dos filhos e dependentes', 'required' => false,
+            'description' => 'Com o CPF de cada filho ou dependente. Uma foto por certidão, ou um PDF com todas.'],
+        ['code' => 'escolaridade', 'label' => 'Comprovante de escolaridade ou histórico escolar', 'required' => false,
+            'description' => 'Diploma, certificado ou histórico do último estudo que você concluiu.'],
+        ['code' => 'residencia', 'label' => 'Comprovante de residência', 'required' => false,
+            'description' => 'Conta de água, luz, telefone ou internet dos últimos 3 meses.'],
+        ['code' => 'ctps', 'label' => 'Extrato em PDF da carteira de trabalho digital', 'required' => false,
+            'description' => 'No app Carteira de Trabalho Digital: Contratos > Enviar por e-mail ou baixar o PDF.'],
+        ['code' => 'inss_pis', 'label' => 'PDF do app Meu INSS com a informação do PIS', 'required' => false,
+            'description' => 'No app Meu INSS, o documento que mostra o seu número do PIS/NIT.'],
+        ['code' => 'rg_cpf', 'label' => 'RG com CPF ou CNH', 'required' => false,
+            'description' => 'Frente e verso, sem plástico e com boa luz.'],
+        ['code' => 'titulo', 'label' => 'Título de eleitor', 'required' => false,
+            'description' => 'Foto do título ou o PDF do app e-Título.'],
+        ['code' => 'antecedentes', 'label' => 'Certidão de antecedentes criminais', 'required' => false,
+            'description' => 'Emitir em: https://servicos.pf.gov.br/epol-sinic-publico/ (é grátis e sai na hora).'],
+        ['code' => 'cnh_motorista', 'label' => 'CNH (motorista)', 'required' => false,
+            'description' => 'Só para quem vai trabalhar como motorista. Frente e verso.'],
     ];
 
     public const MAX_DOC_BYTES = 8 * 1024 * 1024;
@@ -124,6 +165,14 @@ final class OnboardingRules
         }
         if (!empty($data['nascimento']) && !self::isDate($data['nascimento'])) {
             $missing[] = 'Data de nascimento (use o calendario)';
+        }
+        if (!empty($data['email']) && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            $missing[] = 'E-mail valido';
+        }
+        foreach (self::OPTIONS as $key => $options) {
+            if (!empty($data[$key]) && !in_array($data[$key], $options, true)) {
+                $missing[] = self::FIELDS[$key][0] . ' (escolha da lista)';
+            }
         }
         if (!empty($data['cep']) && strlen(AccessRules::digits($data['cep'])) !== 8) {
             $missing[] = 'CEP com 8 numeros';
@@ -183,6 +232,7 @@ final class OnboardingRules
                 'code' => $code,
                 'label' => mb_substr(trim((string)$doc['label']), 0, 120),
                 'required' => (bool)($doc['required'] ?? false),
+                'description' => mb_substr(trim((string)($doc['description'] ?? '')), 0, 300),
             ];
         }
         return array_values($out);
@@ -198,9 +248,10 @@ final class OnboardingRules
             $cols['emp_birthday'] = $d['nascimento'];
         }
         if (!empty($d['genero'])) {
-            $g = strtoupper(substr($d['genero'], 0, 1));
-            if ($g === 'M' || $g === 'F') {
-                $cols['emp_gender'] = $g === 'M' ? 1 : 2;
+            // o Orange so' tem masculino (1) e feminino (2); o resto fica na admissao
+            $g = ['masculino' => 1, 'feminino' => 2][mb_strtolower($d['genero'])] ?? null;
+            if ($g !== null) {
+                $cols['emp_gender'] = $g;
             }
         }
         if (!empty($d['estadoCivil'])) {
@@ -248,6 +299,9 @@ final class OnboardingRules
         }
         if (!empty($d['email']) && filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
             $cols['emp_oth_email'] = mb_substr($d['email'], 0, 50);
+        }
+        if (!empty($d['emailCorporativo']) && filter_var($d['emailCorporativo'], FILTER_VALIDATE_EMAIL)) {
+            $cols['emp_work_email'] = mb_substr($d['emailCorporativo'], 0, 50);
         }
         return $cols;
     }

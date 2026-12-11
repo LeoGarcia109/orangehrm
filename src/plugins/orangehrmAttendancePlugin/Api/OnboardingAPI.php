@@ -116,7 +116,8 @@ class OnboardingAPI extends Endpoint implements CollectionEndpoint, ResourceEndp
                     return new EndpointResourceResult(ArrayModel::class, $service->saveConfig(
                         $p->getArrayOrNull(RequestParams::PARAM_TYPE_BODY, 'docs'),
                         $p->getStringOrNull(RequestParams::PARAM_TYPE_BODY, 'welcome'),
-                        $p->getStringOrNull(RequestParams::PARAM_TYPE_BODY, 'farewell')
+                        $p->getStringOrNull(RequestParams::PARAM_TYPE_BODY, 'farewell'),
+                        $p->getStringOrNull(RequestParams::PARAM_TYPE_BODY, 'privacy')
                     ));
             }
         } catch (AccessRuleException $e) {
@@ -144,6 +145,10 @@ class OnboardingAPI extends Endpoint implements CollectionEndpoint, ResourceEndp
             ),
             $this->getValidationDecorator()->notRequiredParamRule(
                 new ParamRule('farewell', new Rule(Rules::STRING_TYPE)),
+                true
+            ),
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule('privacy', new Rule(Rules::STRING_TYPE)),
                 true
             ),
         );
