@@ -624,3 +624,30 @@ attendance_br_inconsistencias_page:
   path: /attendance/brInconsistencias
   controller: OrangeHRM\Attendance\Controller\BrInconsistenciasController::handle
   methods: [ GET ]
+
+# BR (025): acesso ao app -- link de cadastro (publico) e tela do RH
+br_access_public_page:
+  path: /attendance/brAcesso/{token}
+  controller: OrangeHRM\Attendance\Controller\PublicAccess\AccessPublicViewController::handle
+  methods: [ GET ]
+  requirements:
+    token: '[A-Za-z0-9_-]+'
+
+br_access_public_api:
+  path: /attendance/brAcesso/{token}/api
+  controller: OrangeHRM\Attendance\Controller\PublicAccess\AccessPublicRestController::handle
+  methods: [ GET, POST ]
+  requirements:
+    token: '[A-Za-z0-9_-]+'
+
+attendance_br_access_page:
+  path: /attendance/brAccess
+  controller: OrangeHRM\Attendance\Controller\BrAccessController::handle
+  methods: [ GET ]
+
+apiv2_attendance_br_access_links:
+  path: /api/v2/attendance/br/access-links
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, POST, DELETE ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\AccessLinkAPI

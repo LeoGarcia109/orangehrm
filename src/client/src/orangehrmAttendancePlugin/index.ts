@@ -28,6 +28,8 @@ import MobileAttendance from './pages/mobile/MobileAttendance.vue';
 import GeofenceLocations from './pages/geofence/GeofenceLocations.vue';
 import BrPunchPendencies from './pages/pendency/BrPunchPendencies.vue';
 import BrPunchCorrections from './pages/pendency/BrPunchCorrections.vue';
+import BrAccess from './pages/access/BrAccess.vue';
+import AccessPublic from './pages/access/AccessPublic.vue';
 import BrEmployeeGeofence from './pages/pendency/BrEmployeeGeofence.vue';
 import BrAnnouncements from './pages/inbox/BrAnnouncements.vue';
 import BrAbsences from './pages/inbox/BrAbsences.vue';
@@ -60,6 +62,8 @@ export default {
   'geofence-locations': GeofenceLocations,
   'br-punch-pendencies': BrPunchPendencies,
   'br-punch-corrections': BrPunchCorrections,
+  'br-access': BrAccess,
+  'br-access-public': AccessPublic,
   'br-employee-geofence': BrEmployeeGeofence,
   'br-announcements': BrAnnouncements,
   'br-absences': BrAbsences,

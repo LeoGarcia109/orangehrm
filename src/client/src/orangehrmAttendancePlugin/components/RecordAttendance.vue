@@ -108,6 +108,13 @@
         "
       />
     </oxd-form-actions>
+    <!-- BR (025): PIN em toda batida, antes da foto -->
+    <punch-pin-pad
+      v-if="showPin"
+      :error="pinError"
+      @entered="onPinEntered"
+      @cancel="showPin = false"
+    />
     <!-- BR (022): foto na batida propria (nao na batida por procuracao) -->
     <punch-camera
       v-if="showCamera"
@@ -147,6 +154,7 @@ import {reloadPage, navigate} from '@/core/util/helper/navigation';
 import TimezoneDropdown from '@/orangehrmAttendancePlugin/components/TimezoneDropdown.vue';
 import useGeolocation from '@/orangehrmAttendancePlugin/composables/useGeolocation';
 import PunchCamera from '@/orangehrmAttendancePlugin/components/PunchCamera.vue';
+import PunchPinPad from '@/orangehrmAttendancePlugin/components/PunchPinPad.vue';
 import {reasonLabelKey} from '@/orangehrmAttendancePlugin/utils/punchPendency';
 
 const attendanceRecordModal = {
@@ -162,6 +170,7 @@ export default {
   components: {
     'timezone-dropdown': TimezoneDropdown,
     'punch-camera': PunchCamera,
+    'punch-pin-pad': PunchPinPad,
   },
   props: {
     isEditable: {
@@ -219,6 +228,9 @@ export default {
       // BR (022): so' a batida propria tem foto
       photoMode: 'desligada',
       showCamera: false,
+      showPin: false,
+      pinError: null,
+      pendingPin: null,
     };
   },
   computed: {
@@ -298,6 +310,13 @@ export default {
   },
   methods: {
     onSave() {
+      // BR (025): primeiro o PIN
+      this.pinError = null;
+      this.showPin = true;
+    },
+    onPinEntered(pin) {
+      this.pendingPin = pin;
+      this.showPin = false;
       if (!this.employeeId && this.photoMode !== 'desligada') {
         this.showCamera = true;
         return;
@@ -335,6 +354,7 @@ export default {
             longitude: coords?.longitude ?? null,
             accuracy: coords?.accuracy ?? null,
             photo,
+            pin: this.pendingPin,
           },
         })
         .then((response) => {

@@ -224,6 +224,14 @@
       </a>
     </template>
 
+    <!-- BR (025): PIN em toda batida, antes da foto -->
+    <punch-pin-pad
+      v-if="showPin"
+      :error="pinError"
+      @entered="onPinEntered"
+      @cancel="showPin = false"
+    />
+
     <!-- BR (022): a foto e' tirada na hora de bater, dentro da pagina -->
     <punch-camera
       v-if="showCamera"
@@ -315,6 +323,7 @@ import MobileTimesheet from './MobileTimesheet.vue';
 import MobileForms from './MobileForms.vue';
 import MobilePunchPendencies from './MobilePunchPendencies.vue';
 import PunchCamera from '@/orangehrmAttendancePlugin/components/PunchCamera.vue';
+import PunchPinPad from '@/orangehrmAttendancePlugin/components/PunchPinPad.vue';
 import {
   reasonLabelKey,
   statusLabelKey,
@@ -334,6 +343,7 @@ export default {
     'mobile-forms': MobileForms,
     'mobile-punch-pendencies': MobilePunchPendencies,
     'punch-camera': PunchCamera,
+    'punch-pin-pad': PunchPinPad,
   },
   props: {
     // Injected by mobile.html.twig — same shape oxd-layout normally provides
@@ -391,6 +401,9 @@ export default {
       // BR (022): foto na batida e pendencia
       photoMode: 'obrigatoria',
       showCamera: false,
+      showPin: false,
+      pinError: null,
+      pendingPin: null,
       pendencyNotice: null,
       pendingCount: 0,
       pendingAckCount: 0,
@@ -661,6 +674,8 @@ export default {
         longitude: this.lastCoordinates?.longitude ?? null,
         accuracy: this.lastCoordinates?.accuracy ?? null,
         photo,
+        // BR (025): o PIN digitado agora (fica na fila offline ate' sincronizar)
+        pin: this.pendingPin,
       };
     },
     onPunch() {
@@ -668,6 +683,13 @@ export default {
       this.punchError = null;
       this.offlineNotice = null;
       this.pendencyNotice = null;
+      // BR (025): primeiro o PIN, depois a foto.
+      this.pinError = null;
+      this.showPin = true;
+    },
+    onPinEntered(pin) {
+      this.pendingPin = pin;
+      this.showPin = false;
       // BR (022): com foto ligada, a camera abre primeiro; a batida sai com
       // a hora em que a foto foi tirada.
       if (this.photoMode !== 'desligada') {
@@ -746,6 +768,7 @@ export default {
         })
         .finally(() => {
           this.isLoading = false;
+          this.pendingPin = null;
         });
     },
     queuePunch(method, payload) {
