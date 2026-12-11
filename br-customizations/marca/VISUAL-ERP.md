@@ -47,6 +47,8 @@ filtro 14, botões e etiquetas em cápsula (999).
 | Elemento do Orange | Como fica |
 |---|---|
 | Tabela (`.oxd-table`) | **Cartão em relevo**, raio 16. Linhas de 54 px separadas por fio, sem a faixa de colunas: o nome em cima (13,5 px, seminegrito) e o resto embaixo (11,5 px, cinza, separado por "·"). Lista de pessoas ganha as iniciais num círculo de 32 px. Caixa de marcar redonda à esquerda, que só acende no hover; com caixa, a faixa de cima vira só "Marcar todos". Ações (lápis, lixeira) à direita, só no hover (sempre no toque). Linha marcada no azul leve. |
+| Ações da linha | Lápis e lixeira em botão de 28 px com ícone de 15 px (o Orange usa 36 e 18), centrados na linha; a lixeira fica vermelha no hover. Botões com rótulo (Aprovar, Recusar, Ver) viram cápsulas de 28 px. O lado direito da linha reserva a largura das ações (o `no-erp.js` mede); no celular, ações com rótulo descem para uma linha própria. |
+| Celular e janela estreita | O Orange troca a tabela por cartões com rótulo em cada célula (`.--mobile`); o tema desmonta as caixas (`display: contents`), tira os rótulos e monta a mesma linha de duas linhas, uma pessoa por linha. |
 | Situação (coluna Status/Situação) | Etiqueta em cápsula com ponto: verde (aprovada, gozada, ativa), âmbar (pendente, aguardando, enviada), azul (agendada), vermelho (recusada, cancelada, vencida), cinza (inativa, encerrada). |
 | Contagem "(N) Records Found" | Frase de 12,5 px cinza acima da lista. |
 | Filtro (`.oxd-table-filter`) | Poço afundado, raio 14, sem o título grande nem o fio. |
@@ -55,6 +57,7 @@ filtro 14, botões e etiquetas em cápsula (999).
 | Abas do topo | O segmentado do ERP: um poço com a escolhida branca que sobe. |
 | Menu lateral | Gaveta de vidro; a página atual na pílula azul. |
 | Botões | Cápsulas de 32 px (28 pequeno, 40 só no login), 12,5 px. Principal no laranja cheio com fio de luz; os outros brancos com borda fina; perigo/sucesso/aviso coloridos no texto ou cheios. |
+| Seta do seletor e ícone de data | Chevron de 11 px cinza apagado numa área de 20 px, sem a pastilha cinza de 35 px do Orange (que usa o triângulo cheio); aberto, aponta para cima. Calendário: 14 px numa área de 26 px. |
 | Campos | 36 px, raio 10, branco com degradê leve; foco com 1 px laranja e halo de 3 px; só leitura em cinza claro; rótulo 11 px seminegrito em cima. |
 | Listas que se abrem, calendário | Balão de vidro quase opaco, raio 12; opção de 32 px; escolhida no azul. |
 | Marcar, rádio, interruptor | Marcado no azul; interruptor verde ligado. |
@@ -91,6 +94,19 @@ nos dois.
   correção, formulários, celular): herdam os campos, botões e tabelas `oxd`
   que usarem. O que elas desenham à mão (cartões, chips, cores) só muda
   editando o componente.
+
+## Medição (-t10)
+
+Página de teste com os componentes `oxd` de verdade (`@ohrm/oxd` 2.0.3 + o CSS
+publicado + este tema), medida no Chromium headless por `getBoundingClientRect`:
+
+- Lista do PIM, 1366 e 1000 px (janela do ERP): linha de 55 px; caixa,
+  iniciais, bloco de texto e ações no mesmo eixo (diferença ≤ 0,5 px); botões
+  28 × 28 com ícone de 15 px; linhas sem sobreposição; com 1 e com 30 linhas.
+- 390 e 760 px (cartões `.--mobile`): uma pessoa por linha, nome em cima,
+  Id · cargo · situação · unidade embaixo, ações à direita.
+- Seletores: campo 36 px; seta 20 × 20 com 11 px, centrada no campo.
+- Também verificadas: Usuários, Folgas (Aprovar/Recusar/…) e Ponto (Ver).
 
 ## Como conferir
 

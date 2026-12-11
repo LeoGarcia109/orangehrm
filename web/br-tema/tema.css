@@ -342,9 +342,39 @@ body,
   color: var(--sp-texto-3) !important;
   padding-right: 10px !important;
 }
-.oxd-select-text--after .oxd-icon,
-.oxd-autocomplete-text-input--after .oxd-icon {
-  font-size: 12px;
+/* A seta do seletor: o chevron pequeno do ERP (11 px, cinza apagado), sem
+   a pastilha cinza de 35 px do Orange; aberta, aponta para cima. */
+.oxd-select-text--after,
+.oxd-autocomplete-text-input--after {
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 0 !important;
+}
+.oxd-select-text--arrow {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px;
+  border-radius: 6px !important;
+  background: transparent !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  color: var(--sp-texto-3) !important;
+}
+.oxd-select-text--arrow::before {
+  content: "\f282" !important;
+  vertical-align: 0 !important;
+  -webkit-text-stroke: 0.4px currentColor;
+}
+.oxd-select-text--arrow.bi-caret-up-fill::before {
+  content: "\f286" !important;
+}
+.oxd-select-text--focus .oxd-select-text--arrow {
+  color: var(--sp-texto-2) !important;
+}
+.oxd-autocomplete-text-input--after .oxd-icon,
+.oxd-autocomplete-text-input--clear {
+  font-size: 12px !important;
+  color: var(--sp-texto-3) !important;
 }
 .oxd-date-input .oxd-input,
 .oxd-time-input .oxd-input {
@@ -352,12 +382,14 @@ body,
 }
 .oxd-date-input-icon,
 .oxd-time-input--clock {
-  width: 28px !important;
-  height: 28px !important;
-  right: 4px !important;
-  border-radius: 8px !important;
+  width: 26px !important;
+  height: 26px !important;
+  right: 5px !important;
+  border-radius: 7px !important;
   background: transparent !important;
-  color: var(--sp-texto-2) !important;
+  color: var(--sp-texto-3) !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
 }
 .oxd-date-input-icon:hover,
 .oxd-time-input--clock:hover {
@@ -491,6 +523,9 @@ body,
   letter-spacing: 0 !important;
   transition: filter 140ms ease, transform 140ms ease, box-shadow 140ms ease !important;
 }
+.oxd-button {
+  min-width: 0 !important;
+}
 .oxd-button--medium {
   height: 32px !important;
   min-height: 32px !important;
@@ -581,13 +616,56 @@ body,
   outline: none;
   box-shadow: 0 0 0 3px var(--sp-acc-halo) !important;
 }
-/* Botao de icone (lapis, lixeira): sem disco cinza, so' o hover. */
+/* Botao de icone (lapis, lixeira, abrir/fechar): o do ERP, 28 px com o
+   icone de 15 px, quadrado de raio 8, sem disco cinza; so' o hover. O Orange
+   desenha 36 px com icone de 18 px. */
 .oxd-icon-button {
+  min-width: 28px !important;
+  min-height: 28px !important;
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
   color: var(--sp-texto-2) !important;
+  background-color: transparent !important;
 }
-.oxd-icon-button:hover {
+.oxd-icon-button .oxd-icon,
+.oxd-icon-button__icon {
+  font-size: 15px !important;
+  line-height: 1 !important;
+}
+.oxd-icon-button .oxd-icon::before {
+  vertical-align: 0 !important;
+}
+.oxd-icon-button:hover,
+.oxd-icon-button:focus-visible {
   background-color: var(--sp-hover) !important;
   color: var(--sp-texto) !important;
+}
+/* A lixeira fica vermelha so' no hover, como o excluir do ERP. */
+.oxd-icon-button:has(.bi-trash):hover,
+.oxd-icon-button:has(.bi-trash-fill):hover {
+  color: var(--sp-vermelho) !important;
+  background-color: rgba(215, 0, 21, 0.08) !important;
+}
+/* O abrir/fechar do filtro: menor, com o chevron. */
+.oxd-table-filter-header-options .oxd-icon-button {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+}
+.oxd-table-filter-header-options .oxd-icon-button .oxd-icon {
+  font-size: 11px !important;
+  color: var(--sp-texto-3) !important;
+}
+.oxd-table-filter-header-options .bi-caret-up-fill::before {
+  content: "\f286";
+}
+.oxd-table-filter-header-options .bi-caret-down-fill::before {
+  content: "\f282";
 }
 /* As telas BR escritas a mao (formularios, avaliacoes, celular) usam o
    laranja de fabrica do Orange no botao principal: o do ERP no lugar. */
@@ -656,6 +734,19 @@ body,
 }
 .orangehrm-paper-container:has(.oxd-table) > .oxd-divider {
   display: none !important;
+}
+/* Sem os vaos do Orange entre o filtro, o Adicionar, a contagem e a lista. */
+.orangehrm-background-container > br {
+  display: none;
+}
+.orangehrm-paper-container:has(.oxd-table) > .orangehrm-header-container {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  min-height: 40px;
+}
+.orangehrm-paper-container:has(.oxd-table) > .orangehrm-horizontal-padding.orangehrm-vertical-padding {
+  padding-top: 6px !important;
+  padding-bottom: 8px !important;
 }
 /* A contagem vira frase ("(12) registros encontrados" em 12.5px cinza). */
 .orangehrm-paper-container .orangehrm-horizontal-padding .oxd-text--span {
@@ -798,15 +889,23 @@ body,
   font-weight: 500;
   color: var(--sp-texto-2);
 }
+.oxd-table[data-sp-lista] .oxd-table-card {
+  height: auto !important;
+}
+/* A linha: o nome sempre na primeira linha (order -1, mesmo que a coluna
+   venha antes no Orange, como o Id), o resto embaixo. A caixa e as acoes
+   ficam presas nas pontas, centradas na altura da linha. */
 .oxd-table[data-sp-lista] .oxd-table-card .oxd-table-row {
   position: relative;
   display: flex !important;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   align-content: center;
+  height: auto !important;
   min-height: 54px;
-  padding: 8px 104px 8px 18px !important;
-  row-gap: 2px;
+  box-sizing: border-box;
+  padding: 9px calc(var(--sp-acoes, 60px) + 22px) 9px 18px !important;
+  row-gap: 3px;
 }
 .oxd-table[data-sp-lista][data-sp-ck] .oxd-table-card .oxd-table-row {
   padding-left: 46px !important;
@@ -814,41 +913,163 @@ body,
 .oxd-table[data-sp-lista] [data-sp] {
   flex: 0 0 auto !important;
   width: auto !important;
+  min-width: 0;
   max-width: 100%;
+  margin: 0 !important;
   padding: 0 !important;
+}
+.oxd-table[data-sp-lista] .oxd-table-card [data-sp] > div {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
 }
 .oxd-table[data-sp-lista] .oxd-table-card [data-sp="ck"] {
   position: absolute;
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
+.oxd-table[data-sp-lista] .oxd-table-card [data-sp="ck"] .oxd-checkbox-wrapper,
+.oxd-table[data-sp-lista] .oxd-table-card [data-sp="ck"] label {
+  display: flex;
+  align-items: center;
+  margin: 0;
 }
 .oxd-table[data-sp-lista] [data-sp="acoes"] {
   position: absolute;
-  right: 12px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
+.oxd-table[data-sp-lista] [data-sp="acoes"] .oxd-table-cell-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.oxd-table[data-sp-lista] [data-sp="acoes"] .oxd-icon-button,
+.oxd-table[data-sp-lista] [data-sp="acoes"] .oxd-button {
+  margin: 0 !important;
+}
+/* Botao com rotulo dentro da linha (Aprovar, Recusar, Ver): a capsula pequena. */
+.oxd-table [data-sp="acoes"] .oxd-button,
+.oxd-table-cell-actions .oxd-button {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+}
+/* No estreito, acoes com rotulo descem para uma linha propria embaixo, em
+   vez de espremer o nome (o no-erp.js marca data-sp-acoes-largas). */
+@media (max-width: 600px) {
+  .oxd-table[data-sp-lista] .oxd-table-row[data-sp-acoes-largas] {
+    padding-right: 18px !important;
+  }
+  .oxd-table[data-sp-lista] .oxd-table-row[data-sp-acoes-largas] [data-sp="acoes"] {
+    position: static;
+    transform: none;
+    order: 2;
+    flex: 0 0 100% !important;
+    margin-top: 6px !important;
+  }
+  .oxd-table[data-sp-lista] .oxd-table-row[data-sp-acoes-largas] .oxd-table-cell-actions {
+    opacity: 1;
+  }
+  .oxd-table[data-sp-lista] .oxd-table-row[data-sp-acoes-largas] [data-sp="acoes"] .oxd-table-cell-actions {
+    justify-content: flex-start;
+  }
 }
 .oxd-table[data-sp-lista] [data-sp="titulo"] {
+  order: -1;
   flex: 0 0 100% !important;
   font-size: 13.5px;
   font-weight: 600;
+  line-height: 18px;
   color: var(--sp-texto) !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .oxd-table[data-sp-lista] [data-sp="sub"] {
+  display: inline-flex !important;
+  align-items: center;
   font-size: 11.5px;
+  line-height: 16px;
   color: var(--sp-texto-2) !important;
+  white-space: nowrap;
+}
+.oxd-table[data-sp-lista] [data-sp="sub"] > div {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .oxd-table[data-sp-lista] [data-sp="sub"][data-sp-vazia] {
   display: none !important;
 }
-.oxd-table[data-sp-lista] [data-sp="sub"] ~ [data-sp="sub"]:not([data-sp-vazia]):not([data-sp-sit])::before {
+/* Cartoes do celular e da janela estreita (.--mobile): as caixas internas do
+   Orange somem do layout e as celulas entram na mesma linha de duas linhas;
+   o rotulo de cada celula sai (a linha de baixo se le sozinha). */
+.oxd-table[data-sp-lista] .oxd-table-card.--mobile .card-center,
+.oxd-table[data-sp-lista] .oxd-table-card.--mobile .card-header-slot,
+.oxd-table[data-sp-lista] .oxd-table-card.--mobile .card-item {
+  display: contents !important;
+}
+.oxd-table[data-sp-lista] .oxd-table-card.--mobile .oxd-table-card-cell > .header {
+  display: none !important;
+}
+.oxd-table[data-sp-lista] .oxd-table-card.--mobile .oxd-table-card-cell,
+.oxd-table[data-sp-lista] .oxd-table-card.--mobile .oxd-table-card-cell > .data {
+  display: inline !important;
+  margin: 0;
+  padding: 0;
+}
+.oxd-table[data-sp-lista] .oxd-table-card.--mobile .oxd-table-card-cell,
+.oxd-table[data-sp-lista] .oxd-table-card.--mobile .oxd-table-card-cell > .data {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  color: inherit !important;
+  font-weight: inherit !important;
+}
+.oxd-table[data-sp-lista] .oxd-table-card [data-sp="titulo"][data-sp-nome] > *,
+.oxd-table[data-sp-lista] .oxd-table-card.--mobile [data-sp="titulo"][data-sp-nome] .oxd-table-card-cell {
+  display: none !important;
+}
+/* Uma linha por pessoa, sempre: no estreito o Orange arruma os cartoes em grade. */
+.oxd-table[data-sp-lista] .oxd-card-table-body,
+.oxd-table[data-sp-lista] .oxd-table-body {
+  display: flex !important;
+  flex-direction: column;
+  grid-template-columns: none !important;
+}
+.oxd-table[data-sp-lista] .oxd-table-body > .oxd-table-card {
+  width: auto !important;
+  margin: 0 !important;
+}
+.oxd-table[data-sp-lista] .oxd-table-card.--mobile .oxd-table-row {
+  padding-left: 18px !important;
+}
+.oxd-table[data-sp-lista="pessoas"] .oxd-table-card.--mobile .oxd-table-row {
+  padding-left: 62px !important;
+}
+@media (max-width: 600px) {
+  /* No celular a linha de baixo pode quebrar em duas, sem cortar. */
+  .oxd-table[data-sp-lista] [data-sp="sub"] {
+    white-space: normal;
+  }
+}
+/* O "·" entre os itens da linha de baixo (o primeiro nao tem). */
+.oxd-table[data-sp-lista] [data-sp="sub"]:not([data-sp-vazia]):not([data-sp-sit]):not([data-sp-abre])::before {
   content: "·";
   margin: 0 6px;
   color: var(--sp-texto-3);
+}
+/* A etiqueta de situacao fecha a linha de baixo, depois dos outros itens. */
+.oxd-table[data-sp-lista] [data-sp="sub"][data-sp-sit] {
+  order: 1;
 }
 /* Lista de pessoas: as iniciais num circulo de 32px, como no ERP. */
 .oxd-table[data-sp-lista="pessoas"] .oxd-table-card .oxd-table-row {
@@ -857,7 +1078,7 @@ body,
 .oxd-table[data-sp-lista="pessoas"][data-sp-ck] .oxd-table-card .oxd-table-row {
   padding-left: 90px !important;
 }
-.oxd-table[data-sp-lista="pessoas"] [data-sp="titulo"]::before {
+.oxd-table[data-sp-lista="pessoas"] .oxd-table-card [data-sp="titulo"]::before {
   content: attr(data-sp-ini);
   position: absolute;
   left: 18px;
@@ -874,7 +1095,7 @@ body,
   background: rgba(29, 29, 31, 0.06);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
 }
-.oxd-table[data-sp-lista="pessoas"][data-sp-ck] [data-sp="titulo"]::before {
+.oxd-table[data-sp-lista="pessoas"][data-sp-ck] .oxd-table-card [data-sp="titulo"]::before {
   left: 46px;
 }
 /* O titulo mostra o nome inteiro (primeiro + sobrenome, juntos pelo no-erp.js). */
@@ -891,13 +1112,14 @@ body,
 /* A situacao (coluna Status/Situacao): a etiqueta do GerirSolar (fl-tag),
    com o ponto da cor do caso. O no-erp.js le o texto e marca ok, espera,
    info, ruim ou neutra. */
-.oxd-table [data-sp-sit] {
+.oxd-table [data-sp-sit],
+.oxd-table[data-sp-lista] [data-sp][data-sp-sit] {
   display: inline-flex !important;
   align-items: center;
   align-self: center;
   gap: 5px;
   padding: 0 8px !important;
-  margin-left: 8px;
+  margin-left: 8px !important;
   border-radius: 999px;
   font-size: 11px !important;
   font-weight: 600;
@@ -912,25 +1134,30 @@ body,
   background: currentColor;
   flex: none;
 }
-.oxd-table [data-sp-sit="ok"] {
+.oxd-table [data-sp-sit="ok"],
+.oxd-table[data-sp-lista] [data-sp][data-sp-sit="ok"] {
   color: var(--sp-verde) !important;
   border-color: rgba(36, 138, 61, 0.3);
 }
-.oxd-table [data-sp-sit="espera"] {
+.oxd-table [data-sp-sit="espera"],
+.oxd-table[data-sp-lista] [data-sp][data-sp-sit="espera"] {
   color: var(--sp-ambar-tx) !important;
   border-color: rgba(255, 159, 10, 0.4);
   background: rgba(255, 159, 10, 0.1);
 }
-.oxd-table [data-sp-sit="info"] {
+.oxd-table [data-sp-sit="info"],
+.oxd-table[data-sp-lista] [data-sp][data-sp-sit="info"] {
   color: var(--sp-azul) !important;
   border-color: rgba(0, 113, 227, 0.3);
   background: rgba(0, 113, 227, 0.08);
 }
-.oxd-table [data-sp-sit="ruim"] {
+.oxd-table [data-sp-sit="ruim"],
+.oxd-table[data-sp-lista] [data-sp][data-sp-sit="ruim"] {
   color: var(--sp-vermelho) !important;
   border-color: rgba(215, 0, 21, 0.3);
 }
-.oxd-table [data-sp-sit="neutra"] {
+.oxd-table [data-sp-sit="neutra"],
+.oxd-table[data-sp-lista] [data-sp][data-sp-sit="neutra"] {
   color: var(--sp-texto-2) !important;
   border-color: var(--sp-fio);
   background: var(--sp-poco);
@@ -939,6 +1166,7 @@ body,
 /* Paginacao: os numeros em capsula de 28px, a pagina atual no azul leve. */
 .oxd-pagination-page-item {
   min-width: 28px;
+  width: 28px !important;
   height: 28px !important;
   border-radius: 999px !important;
   font-size: 12px !important;
@@ -949,7 +1177,8 @@ body,
 .oxd-pagination-page-item:hover {
   background: var(--sp-hover) !important;
 }
-.oxd-pagination-page-item--current {
+.oxd-pagination-page-item--current,
+.oxd-pagination-page-item--page-selected {
   background: rgba(0, 113, 227, 0.12) !important;
   color: var(--sp-azul) !important;
   font-weight: 650 !important;
