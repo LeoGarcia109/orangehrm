@@ -31,7 +31,7 @@
     margin: 0;
     padding: 1.25rem 1rem;
     border-radius: 1rem;
-    background: #fff;
+    background: var(--br-mesa, #fff);
     text-align: center;
     font-size: 0.88rem;
     color: $ohrm-mobile-gray;
@@ -47,7 +47,7 @@
     padding: 0.9rem 1rem;
     border: none;
     border-radius: 1rem;
-    background: #fff;
+    background: var(--br-mesa, #fff);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
     font-family: inherit;
     text-align: left;
@@ -58,7 +58,7 @@
       -webkit-tap-highlight-color: transparent;
 
       &:active {
-        background: #fffaf5;
+        background: var(--br-acc-tinta, #fffaf5);
       }
     }
   }
@@ -75,21 +75,21 @@
   }
 
   &__form-anon {
-    color: #1f4f8a;
+    color: var(--br-azul, #1f4f8a);
   }
 
   &__form-title {
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.35;
-    color: #2c2c2c;
+    color: var(--br-texto, #2c2c2c);
     overflow-wrap: anywhere;
   }
 
   &__form-due {
     font-size: 0.8rem;
     font-weight: 600;
-    color: #8a5300;
+    color: var(--br-ambar-tx, #8a5300);
   }
 
   &__form-go {
@@ -112,18 +112,18 @@
 
     &.is-passed,
     &.is-done {
-      background: #e6f4ea;
-      color: #2e7d32;
+      background: var(--br-verde-tinta, #e6f4ea);
+      color: var(--br-verde, #2e7d32);
     }
 
     &.is-failed {
-      background: #fdecef;
-      color: #c62828;
+      background: var(--br-vermelho-tinta, #fdecef);
+      color: var(--br-vermelho, #c62828);
     }
 
     &.is-waiting {
-      background: #fff4e5;
-      color: #8a5300;
+      background: var(--br-ambar-tinta, #fff4e5);
+      color: var(--br-ambar-tx, #8a5300);
     }
   }
 
@@ -150,7 +150,7 @@
     gap: 0.5rem;
     padding: 2rem 1rem;
     border-radius: 1rem;
-    background: #fff;
+    background: var(--br-mesa, #fff);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
     text-align: center;
   }
@@ -168,7 +168,7 @@
     }
 
     &.is-waiting {
-      color: #e0a100;
+      color: var(--br-ambar, #e0a100);
     }
   }
 
@@ -176,13 +176,13 @@
     font-size: 2.2rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    color: #2c2c2c;
+    color: var(--br-texto, #2c2c2c);
   }
 
   &__form-result-text {
     font-size: 1rem;
     font-weight: 600;
-    color: #4a4a4a;
+    color: var(--br-texto-2, #4a4a4a);
   }
 }
 
@@ -191,7 +191,7 @@
     margin: 0;
     font-size: 0.9rem;
     line-height: 1.5;
-    color: #4a4a4a;
+    color: var(--br-texto-2, #4a4a4a);
   }
 
   &__assessment-start {

@@ -92,7 +92,7 @@ export default {
     height: 2.25rem;
     border-radius: 50%;
     overflow: hidden;
-    background: #f2f2f2;
+    background: var(--br-recuo, #f2f2f2);
 
     img {
       width: 100%;
@@ -110,18 +110,18 @@ export default {
     text-decoration: none;
 
     &.is-pending {
-      background: #fff1dc;
-      color: #8a5a00;
+      background: var(--br-ambar-tinta, #fff1dc);
+      color: var(--br-ambar-tx, #8a5a00);
     }
 
     &.is-approved {
-      background: #e3f4ec;
-      color: #2e7d57;
+      background: var(--br-verde-tinta, #e3f4ec);
+      color: var(--br-verde, #2e7d57);
     }
 
     &.is-rejected {
-      background: #fbe3e1;
-      color: #a12f28;
+      background: var(--br-vermelho-tinta, #fbe3e1);
+      color: var(--br-vermelho, #a12f28);
     }
   }
 }

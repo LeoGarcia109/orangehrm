@@ -238,7 +238,7 @@ export default {
 <style lang="scss" scoped>
 .ohrm-people-fence {
   &__intro {
-    color: #6c757c;
+    color: var(--br-texto-2, #6c757c);
     font-size: 0.9rem;
   }
 
@@ -248,7 +248,7 @@ export default {
   }
 
   &__muted {
-    color: #6c757c;
+    color: var(--br-texto-2, #6c757c);
     font-size: 0.82rem;
   }
 }

@@ -213,12 +213,12 @@ export default {
 
   &__label {
     font-size: 0.85rem;
-    color: #64728c;
+    color: var(--br-texto-2, #64728c);
   }
 
   &__hint {
     font-size: 0.82rem;
-    color: #6c757c;
+    color: var(--br-texto-2, #6c757c);
   }
 }
 </style>

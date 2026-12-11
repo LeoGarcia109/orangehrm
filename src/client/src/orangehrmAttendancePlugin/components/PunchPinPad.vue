@@ -98,7 +98,7 @@ export default {
     box-sizing: border-box;
     padding: 1.25rem 1.25rem 1.75rem;
     border-radius: 1.25rem 1.25rem 0 0;
-    background: #fff;
+    background: var(--br-mesa, #fff);
     text-align: center;
   }
 
@@ -119,16 +119,16 @@ export default {
     width: 0.9rem;
     height: 0.9rem;
     border-radius: 50%;
-    border: 2px solid #ff7b1d;
+    border: 2px solid var(--br-acc, #ff7b1d);
 
     &.is-on {
-      background: #ff7b1d;
+      background: var(--br-acc, #ff7b1d);
     }
   }
 
   &__error {
     margin: 0 0 0.6rem;
-    color: #c62828;
+    color: var(--br-vermelho, #c62828);
     font-size: 0.85rem;
   }
 
@@ -141,7 +141,7 @@ export default {
       padding: 0.9rem 0;
       border: none;
       border-radius: 0.8rem;
-      background: #f3f4f7;
+      background: var(--br-recuo, #f3f4f7);
       font-size: 1.3rem;
       font-weight: 700;
       cursor: pointer;
@@ -149,7 +149,7 @@ export default {
       &.is-muted {
         font-size: 0.85rem;
         background: transparent;
-        color: #64728c;
+        color: var(--br-texto-2, #64728c);
       }
     }
   }

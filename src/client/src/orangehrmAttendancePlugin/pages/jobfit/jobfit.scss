@@ -5,14 +5,14 @@
 
 @import '../mobile/mobile-tokens';
 
-$ink: #2c2c2c;
-$muted: #5c5c5c;
-$line: #e3e3e3;
-$gold: #ba7517;
-$gold-fill: rgba(250, 199, 117, 0.35);
-$in: #2e7d32;
-$near: #8a5300;
-$far: #c62828;
+$ink: var(--br-texto, #2c2c2c);
+$muted: var(--br-texto-2, #5c5c5c);
+$line: var(--br-fio, #e3e3e3);
+$gold: var(--br-ambar-tx, #ba7517);
+$gold-fill: var(--br-ambar-tinta, rgba(250, 199, 117, 0.35));
+$in: var(--br-verde, #2e7d32);
+$near: var(--br-ambar-tx, #8a5300);
+$far: var(--br-vermelho, #c62828);
 
 .ohrm-jobfit {
   &__chip {
@@ -24,22 +24,22 @@ $far: #c62828;
     white-space: nowrap;
 
     &.is-on {
-      background: #e6f4ea;
+      background: var(--br-verde-tinta, #e6f4ea);
       color: $in;
     }
 
     &.is-off {
-      background: #f1efe8;
+      background: var(--br-recuo, #f1efe8);
       color: $muted;
     }
 
     &.is-partial {
-      background: #fff4e5;
+      background: var(--br-ambar-tinta, #fff4e5);
       color: $near;
     }
 
     &.is-alert {
-      background: #fdecef;
+      background: var(--br-vermelho-tinta, #fdecef);
       color: $far;
     }
   }
@@ -84,7 +84,7 @@ $far: #c62828;
     margin: 0 0 0.75rem;
     padding: 0.6rem 0.9rem;
     border-radius: 0.6rem;
-    background: #e6f4ea;
+    background: var(--br-verde-tinta, #e6f4ea);
     color: $in;
     font-size: 0.85rem;
     font-weight: 600;
@@ -99,7 +99,7 @@ $far: #c62828;
     padding: 0.9rem 1rem;
     border: 1px solid $line;
     border-radius: 0.8rem;
-    background: #fcfcfc;
+    background: var(--br-recuo, #fcfcfc);
 
     p {
       margin: 0;
@@ -153,7 +153,7 @@ $far: #c62828;
     align-items: center;
     gap: 0.6rem;
     padding: 0.45rem 0;
-    border-bottom: 1px solid #f3f3f3;
+    border-bottom: 1px solid var(--br-fio, #f3f3f3);
   }
 
   &__competency-actions {
@@ -262,7 +262,7 @@ $far: #c62828;
 
     &.is-picked {
       border-color: $ohrm-mobile-orange;
-      background: #fff8f2;
+      background: var(--br-acc-tinta, #fff8f2);
     }
   }
 
@@ -293,7 +293,7 @@ $far: #c62828;
     margin-top: 0.75rem;
     padding: 0.75rem 1rem;
     border-radius: 0.6rem;
-    background: #fff4e5;
+    background: var(--br-ambar-tinta, #fff4e5);
     color: $near;
     font-size: 0.88rem;
     font-weight: 600;
@@ -408,7 +408,7 @@ $far: #c62828;
     height: 0.4rem;
     margin-top: 0.25rem;
     border-radius: 999px;
-    background: #eeeeee;
+    background: var(--br-recuo, #eeeeee);
 
     span {
       display: block;
@@ -444,17 +444,17 @@ $far: #c62828;
     }
 
     .is-in::before {
-      background: #e6f4ea;
+      background: var(--br-verde-tinta, #e6f4ea);
       border: 1px solid $in;
     }
 
     .is-near::before {
-      background: #fff4e5;
+      background: var(--br-ambar-tinta, #fff4e5);
       border: 1px solid $near;
     }
 
     .is-far::before {
-      background: #fdecef;
+      background: var(--br-vermelho-tinta, #fdecef);
       border: 1px solid $far;
     }
 
@@ -483,22 +483,22 @@ $far: #c62828;
     font-variant-numeric: tabular-nums;
 
     &.is-in {
-      background: #e6f4ea;
+      background: var(--br-verde-tinta, #e6f4ea);
       color: $in;
     }
 
     &.is-near {
-      background: #fff4e5;
+      background: var(--br-ambar-tinta, #fff4e5);
       color: $near;
     }
 
     &.is-far {
-      background: #fdecef;
+      background: var(--br-vermelho-tinta, #fdecef);
       color: $far;
     }
 
     &.is-ignored {
-      color: #9a9a9a;
+      color: var(--br-texto-3, #9a9a9a);
       font-weight: 400;
     }
   }
@@ -537,7 +537,7 @@ $far: #c62828;
   &__x {
     font-size: 1.4rem;
     font-weight: 800;
-    color: #9a9a9a;
+    color: var(--br-texto-3, #9a9a9a);
   }
 
   &__head {
@@ -665,7 +665,7 @@ $far: #c62828;
   &__cell {
     flex: 1;
     border-radius: 2px;
-    background: #eeeeee;
+    background: var(--br-recuo, #eeeeee);
   }
 
   // Only the frame: a fill would wash out the blocks under it
@@ -682,7 +682,7 @@ $far: #c62828;
     display: flex;
     gap: 0.15rem;
     font-size: 1.05rem;
-    color: #cfcfcf;
+    color: var(--br-texto-3, #cfcfcf);
 
     .is-min {
       border-bottom: 2px solid $gold;

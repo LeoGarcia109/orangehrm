@@ -14,9 +14,10 @@
   {% block stylesheets %}{% endblock %}
   {# Seu Posto: tema do ERP por cima do Orange (web/br-tema). Tirar esta linha desfaz; a cada mudanca trocar o -tN, o Cloudflare guarda o CSS por 4h. #}
   {# Seu Posto: dentro de uma janela do ERP, a marca sp-no-erp liga o bloco "Dentro do ERP" do tema. Visual: br-customizations/marca/VISUAL-ERP.md. #}
-  <script>try{if(window.self!==window.top)document.documentElement.classList.add('sp-no-erp')}catch(e){document.documentElement.classList.add('sp-no-erp')}</script>
-  <link href="{{ publicPath }}/br-tema/tema.css?v={{ assetsVersion }}-t10" rel="stylesheet"/>
-  <script src="{{ publicPath }}/br-tema/no-erp.js?v={{ assetsVersion }}-t10" defer></script>
+  {# Seu Posto: o tema (data-sp-tema claro|escuro) antes de pintar. Dentro do ERP vale o ultimo tema que o ERP mandou (o no-erp.js pede o atual), claro se ele nunca mandou; direto, a troca guardada ou o sistema. #}
+  <script>(function(h){var n=false,t=null;try{n=window.self!==window.top}catch(e){n=true}if(n)h.classList.add('sp-no-erp');try{t=localStorage.getItem(n?'sp-tema-erp':'sp-tema')}catch(e){}if(t!=='claro'&&t!=='escuro'){try{t=!n&&matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro'}catch(e){t='claro'}}h.setAttribute('data-sp-tema',t)})(document.documentElement)</script>
+  <link href="{{ publicPath }}/br-tema/tema.css?v={{ assetsVersion }}-t11" rel="stylesheet"/>
+  <script src="{{ publicPath }}/br-tema/no-erp.js?v={{ assetsVersion }}-t11" defer></script>
 </head>
 <body>
   <style>

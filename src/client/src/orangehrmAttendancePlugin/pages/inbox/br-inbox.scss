@@ -13,13 +13,13 @@
   td {
     padding: 0.6rem 0.75rem;
     text-align: left;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--br-fio, #f0f0f0);
     vertical-align: top;
   }
 
   th {
     font-weight: 600;
-    color: #5c5c5c;
+    color: var(--br-texto-2, #5c5c5c);
     white-space: nowrap;
   }
 
@@ -31,8 +31,8 @@
   &__decision {
     margin-top: 0.35rem;
     padding-top: 0.35rem;
-    border-top: 1px solid #f5f5f5;
-    color: #c62828;
+    border-top: 1px solid var(--br-fio, #f5f5f5);
+    color: var(--br-vermelho, #c62828);
   }
 }
 
@@ -46,33 +46,33 @@
   white-space: nowrap;
 
   &.is-pending {
-    background-color: #fff4e5;
-    color: #8a5300;
+    background-color: var(--br-ambar-tinta, #fff4e5);
+    color: var(--br-ambar-tx, #8a5300);
   }
 
   &.is-approved {
-    background-color: #e6f4ea;
-    color: #2e7d32;
+    background-color: var(--br-verde-tinta, #e6f4ea);
+    color: var(--br-verde, #2e7d32);
   }
 
   &.is-rejected {
-    background-color: #fdecef;
-    color: #c62828;
+    background-color: var(--br-vermelho-tinta, #fdecef);
+    color: var(--br-vermelho, #c62828);
   }
 }
 
 .ohrm-br-error {
   margin: 0.5rem 0;
   font-size: 0.8rem;
-  color: #e4405f;
+  color: var(--br-vermelho, #e4405f);
 }
 
 .ohrm-br-alert {
   margin-bottom: 1rem;
   padding: 0.7rem 1rem;
   border-radius: 0.4rem;
-  background-color: #fdecef;
-  color: #c62828;
+  background-color: var(--br-vermelho-tinta, #fdecef);
+  color: var(--br-vermelho, #c62828);
   font-size: 0.85rem;
   font-weight: 600;
 }

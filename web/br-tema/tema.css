@@ -14,8 +14,13 @@
  * ele, as tabelas ficam as do Orange com os materiais daqui.
  *
  * Vale nos dois jeitos de abrir: direto em rh.seuposto.app e dentro da janela
- * do ERP (html.sp-no-erp, bloco no fim). O tema escuro do ERP NAO vale aqui:
- * as telas BR do Orange tem cores escritas a mao (ver VISUAL-ERP.md).
+ * do ERP (html.sp-no-erp, bloco no fim).
+ *
+ * O escuro (bloco 14) liga com html[data-sp-tema="escuro"], posto pela linha
+ * do <head> (base.html.twig) e pelo no-erp.js: dentro do ERP segue o tema da
+ * janela do ERP (postMessage); direto, a preferencia do sistema ou a troca
+ * guardada. As telas BR usam var(--br-*, <cor do claro>): no claro as
+ * variaveis --br-* NAO existem e vale a cor escrita; so' o escuro as define.
  */
 @import url("https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap");
 
@@ -1245,6 +1250,433 @@ body,
 }
 .orangehrm-login-title {
   font-size: 22px !important;
+}
+
+/* ── 14. O escuro ──────────────────────────────────────────────────────────
+   O mesmo material com os valores escuros do portal do RH no ERP, copiados,
+   sem paleta nova: rh/paleta-gerir.css (data-tema="escuro"), ui/bancada.css,
+   o relevo frio de portal/paleta-loja.css e a .campo de styles.css. A regra
+   do escuro (docs/design/2026-09-26-portais-no-escuro-spec.md): o controle e'
+   MAIS CLARO que o fundo, com fio especular no topo; quem separa o vidro e' o
+   fio de luz, porque sombra sobre escuro nao existe. O laranja continua
+   escasso: acao principal, foco do campo e o que nao foi lido. */
+html:root[data-sp-tema="escuro"] {
+  color-scheme: dark;
+
+  --sp-chao: #0a0a0f;
+  --sp-janela: #141418;
+  --sp-texto: #ffffff;
+  --sp-texto-2: rgba(235, 235, 245, 0.64);
+  --sp-texto-3: rgba(235, 235, 245, 0.5);
+  --sp-fio: rgba(255, 255, 255, 0.08);
+  --sp-fio-2: rgba(255, 255, 255, 0.05);
+  --sp-borda: rgba(255, 255, 255, 0.08);
+  --sp-hover: rgba(255, 255, 255, 0.06);
+  --sp-mesa: linear-gradient(180deg, rgba(30, 30, 34, 0.92), rgba(24, 24, 28, 0.88));
+  --sp-gaveta: linear-gradient(180deg, rgba(52, 52, 58, 0.62), rgba(30, 30, 34, 0.56));
+  --sp-queda: 0 1px 1px rgba(0, 0, 0, 0.25), 0 22px 48px -26px rgba(0, 0, 0, 0.85);
+  --sp-lamina: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -1px 0 rgba(0, 0, 0, 0.38), var(--sp-queda);
+  --sp-poco: rgba(118, 118, 128, 0.24);
+  --sp-poco-sombra: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  --sp-balao: rgba(32, 32, 35, 0.98);
+  --sp-balao-sombra: 0 2px 6px rgba(0, 0, 0, 0.5), 0 22px 50px -16px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  --sp-peca: linear-gradient(160deg, #2c2c30, #252529);
+  --sp-sobe: 3px 3px 9px rgba(0, 0, 0, 0.55), -2px -2px 7px rgba(255, 255, 255, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --sp-peca-borda: rgba(255, 255, 255, 0.08);
+
+  --sp-acc-tx: #f97316;
+  --sp-azul: #0a84ff;
+  --sp-verde: #30d158;
+  --sp-ambar: #ff9f0a;
+  --sp-ambar-tx: #ffb340;
+  --sp-vermelho: #ff453a;
+
+  --sp-btn: rgba(255, 255, 255, 0.06);
+  --sp-btn-borda: rgba(255, 255, 255, 0.12);
+  /* A .campo do escuro: tinta a 8 %, borda a 16 %, fio de luz no topo. */
+  --sp-campo: rgba(255, 255, 255, 0.08);
+  --sp-campo-borda: rgba(255, 255, 255, 0.16);
+  --sp-leitura: #2c2c2e;
+
+  --oxd-interface-gray-darken-2-color: #ffffff;
+  --oxd-interface-gray-darken-1-color: rgba(235, 235, 245, 0.64);
+  --oxd-interface-gray-color: rgba(235, 235, 245, 0.5);
+  --oxd-interface-gray-lighten-1-color: rgba(255, 255, 255, 0.16);
+  --oxd-interface-gray-lighten-2-color: rgba(255, 255, 255, 0.08);
+  --oxd-background-light-gray-color: rgba(255, 255, 255, 0.05);
+  --oxd-white-darken-1-color: #18181b;
+  --oxd-background-pastel-white-color: #18181b;
+  --oxd-black-alpha-50-color: rgba(0, 0, 0, 0.55);
+  --oxd-feedback-success-color: #30d158;
+  --oxd-feedback-danger-color: #ff453a;
+  --oxd-feedback-warn-color: #ffb340;
+  --oxd-feedback-info-color: #0a84ff;
+  --oxd-feedback-success-lighten-5-color: rgba(48, 209, 88, 0.14);
+  --oxd-feedback-danger-lighten-5-color: rgba(255, 69, 58, 0.14);
+  --oxd-feedback-warn-lighten-5-color: rgba(255, 159, 10, 0.14);
+  --oxd-feedback-info-lighten-5-color: rgba(10, 132, 255, 0.14);
+  --oxd-primary-one-darken-5-color: #f97316;
+  --oxd-primary-one-alpha-10-color: rgba(249, 115, 22, 0.14);
+  --oxd-secondary-four-color: #0a84ff;
+
+  /* As telas BR (var(--br-*, <cor do claro>)). Mesmos valores de cima. */
+  --br-chao: #0a0a0f;
+  --br-mesa: #1c1c1f;
+  --br-btn: rgba(255, 255, 255, 0.06);
+  --br-campo: rgba(255, 255, 255, 0.08);
+  --br-recuo: rgba(255, 255, 255, 0.05);
+  --br-trilho: rgba(118, 118, 128, 0.24);
+  --br-texto: #ffffff;
+  --br-texto-2: rgba(235, 235, 245, 0.64);
+  --br-texto-3: rgba(235, 235, 245, 0.5);
+  --br-fio: rgba(255, 255, 255, 0.08);
+  --br-fio-forte: rgba(255, 255, 255, 0.16);
+  --br-acc: #f97316;
+  --br-acc-2: #ea580c;
+  --br-acc-tx: #f97316;
+  --br-acc-tinta: rgba(249, 115, 22, 0.14);
+  --br-acc-halo: rgba(249, 115, 22, 0.22);
+  --br-verde: #30d158;
+  --br-verde-tinta: rgba(48, 209, 88, 0.14);
+  --br-vermelho: #ff453a;
+  --br-vermelho-tinta: rgba(255, 69, 58, 0.14);
+  --br-ambar: #ff9f0a;
+  --br-ambar-tx: #ffb340;
+  --br-ambar-tinta: rgba(255, 159, 10, 0.14);
+  --br-azul: #0a84ff;
+  --br-azul-tinta: rgba(10, 132, 255, 0.14);
+}
+/* Dentro do ERP o chao das telas BR e' a janela, como o resto. */
+html:root.sp-no-erp[data-sp-tema="escuro"] {
+  --br-chao: #141418;
+}
+
+html[data-sp-tema="escuro"] body,
+html[data-sp-tema="escuro"] .orangehrm-login-layout {
+  background-image:
+    radial-gradient(1100px 700px at 100% 110%, rgba(249, 115, 22, 0.08), transparent 62%),
+    radial-gradient(900px 520px at -10% -20%, rgba(255, 126, 39, 0.05), transparent 60%),
+    linear-gradient(180deg, #101016 0%, #0a0a0f 55%) !important;
+}
+
+/* Cromo: o fio de luz no lugar do branco. */
+html[data-sp-tema="escuro"] .oxd-topbar-header {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+html[data-sp-tema="escuro"] .oxd-userdropdown-tab {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+html[data-sp-tema="escuro"] .oxd-topbar-body-nav-tab.--active,
+html[data-sp-tema="escuro"] .oxd-topbar-body-nav-tab.--visited {
+  background-color: rgba(255, 255, 255, 0.17) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+html[data-sp-tema="escuro"] .oxd-topbar-body-nav-tab-link {
+  background-color: transparent;
+}
+html[data-sp-tema="escuro"] .oxd-topbar-body-nav-tab-link:hover {
+  background-color: var(--sp-hover) !important;
+}
+html[data-sp-tema="escuro"] .oxd-topbar-body-nav-tab .oxd-dropdown-menu,
+html[data-sp-tema="escuro"] .oxd-topbar-body-nav .oxd-dropdown-menu {
+  background: var(--sp-balao) !important;
+}
+html[data-sp-tema="escuro"] .oxd-sidepanel {
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06), var(--sp-queda) !important;
+}
+html[data-sp-tema="escuro"] .oxd-sidepanel,
+html[data-sp-tema="escuro"] .oxd-sidepanel-body,
+html[data-sp-tema="escuro"] .oxd-main-menu {
+  background-color: transparent;
+}
+html[data-sp-tema="escuro"] .oxd-sidepanel {
+  background-color: rgba(30, 30, 34, 0.56) !important;
+}
+
+/* Campos: mais claros que o fundo, com o fio especular em cima (a .campo). */
+html[data-sp-tema="escuro"] .oxd-input,
+html[data-sp-tema="escuro"] .oxd-select-text,
+html[data-sp-tema="escuro"] .oxd-autocomplete-text-input,
+html[data-sp-tema="escuro"] .oxd-file-div,
+html[data-sp-tema="escuro"] .oxd-textarea {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(10, 8, 14, 0.32) !important;
+}
+html[data-sp-tema="escuro"] .oxd-input:hover,
+html[data-sp-tema="escuro"] .oxd-textarea:hover,
+html[data-sp-tema="escuro"] .oxd-select-text:hover,
+html[data-sp-tema="escuro"] .oxd-autocomplete-text-input:hover {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+html[data-sp-tema="escuro"] .oxd-input:focus,
+html[data-sp-tema="escuro"] .oxd-input--focus,
+html[data-sp-tema="escuro"] .oxd-textarea:focus,
+html[data-sp-tema="escuro"] .oxd-select-text--focus,
+html[data-sp-tema="escuro"] .oxd-autocomplete-text-input--focus {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: var(--sp-acc) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 3px var(--sp-acc-halo) !important;
+}
+html[data-sp-tema="escuro"] .oxd-input:read-only,
+html[data-sp-tema="escuro"] .oxd-input:disabled,
+html[data-sp-tema="escuro"] .oxd-textarea:disabled,
+html[data-sp-tema="escuro"] .oxd-select-text--disabled,
+html[data-sp-tema="escuro"] .oxd-select-text--readonly {
+  background: var(--sp-leitura) !important;
+  border-color: var(--sp-borda) !important;
+  box-shadow: none !important;
+}
+html[data-sp-tema="escuro"] .oxd-input--error,
+html[data-sp-tema="escuro"] .oxd-select-text--error,
+html[data-sp-tema="escuro"] .oxd-autocomplete-text-input--error {
+  box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.24) !important;
+}
+/* O campo de data nativo e o calendario do sistema no escuro. */
+html[data-sp-tema="escuro"] input,
+html[data-sp-tema="escuro"] select,
+html[data-sp-tema="escuro"] textarea {
+  color-scheme: dark;
+}
+
+/* Listas que se abrem, calendario, relogio. */
+html[data-sp-tema="escuro"] .oxd-select-dropdown,
+html[data-sp-tema="escuro"] .oxd-autocomplete-dropdown,
+html[data-sp-tema="escuro"] .oxd-dropdown-menu,
+html[data-sp-tema="escuro"] .oxd-calendar-wrapper,
+html[data-sp-tema="escuro"] .oxd-time-picker,
+html[data-sp-tema="escuro"] .oxd-dialog-sheet {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html[data-sp-tema="escuro"] .oxd-time-picker {
+  background: var(--sp-balao) !important;
+  box-shadow: var(--sp-balao-sombra) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+html[data-sp-tema="escuro"] .oxd-time-picker .oxd-input {
+  background: var(--sp-campo) !important;
+}
+html[data-sp-tema="escuro"] .oxd-select-option.--selected,
+html[data-sp-tema="escuro"] .oxd-autocomplete-option.--selected {
+  background-color: rgba(10, 132, 255, 0.16) !important;
+}
+html[data-sp-tema="escuro"] .oxd-dropdown-menu .oxd-userdropdown-link,
+html[data-sp-tema="escuro"] .oxd-dropdown-menu li,
+html[data-sp-tema="escuro"] .oxd-dropdown-menu a {
+  color: var(--sp-texto) !important;
+}
+html[data-sp-tema="escuro"] .oxd-calendar-wrapper,
+html[data-sp-tema="escuro"] .oxd-calendar-header,
+html[data-sp-tema="escuro"] .oxd-calendar-dates-grid,
+html[data-sp-tema="escuro"] .oxd-calendar-selector {
+  color: var(--sp-texto);
+}
+html[data-sp-tema="escuro"] .oxd-calendar-date {
+  color: var(--sp-texto) !important;
+}
+html[data-sp-tema="escuro"] .oxd-calendar-date:hover {
+  background-color: var(--sp-hover) !important;
+}
+html[data-sp-tema="escuro"] .oxd-calendar-date.--today:not(.--selected) {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+html[data-sp-tema="escuro"] .oxd-calendar-selector-month,
+html[data-sp-tema="escuro"] .oxd-calendar-selector-year {
+  background-color: var(--sp-campo) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+html[data-sp-tema="escuro"] .oxd-calendar-selector-month-selected,
+html[data-sp-tema="escuro"] .oxd-calendar-selector-year-selected {
+  background-color: transparent !important;
+  color: var(--sp-texto) !important;
+}
+html[data-sp-tema="escuro"] .oxd-calendar-dropdown {
+  background: var(--sp-balao) !important;
+  box-shadow: var(--sp-balao-sombra) !important;
+  color: var(--sp-texto) !important;
+}
+html[data-sp-tema="escuro"] .oxd-calendar-dropdown--option {
+  color: var(--sp-texto) !important;
+}
+html[data-sp-tema="escuro"] .oxd-calendar-dropdown--option:hover {
+  background-color: var(--sp-hover) !important;
+}
+html[data-sp-tema="escuro"] .oxd-calendar-date-wrapper .--non-working-day,
+html[data-sp-tema="escuro"] .oxd-calendar-date.--holiday-full,
+html[data-sp-tema="escuro"] .oxd-calendar-date.--holiday-half {
+  color: var(--sp-texto-2) !important;
+}
+html[data-sp-tema="escuro"] .oxd-multiselect-chips-area,
+html[data-sp-tema="escuro"] .oxd-autocomplete-chips-area,
+html[data-sp-tema="escuro"] .oxd-autocomplete-text-input,
+html[data-sp-tema="escuro"] .oxd-radio-wrapper {
+  background-color: transparent;
+}
+
+/* Marcar, radio e interruptor. */
+html[data-sp-tema="escuro"] .oxd-checkbox-input,
+html[data-sp-tema="escuro"] .oxd-radio-input {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+html[data-sp-tema="escuro"] .oxd-checkbox-input--focus {
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.3) !important;
+}
+html[data-sp-tema="escuro"] .oxd-checkbox-wrapper label input[type="checkbox"]:checked + .oxd-checkbox-input,
+html[data-sp-tema="escuro"] .oxd-table input[type="checkbox"]:checked + .oxd-checkbox-input {
+  background-color: var(--sp-azul) !important;
+  border-color: var(--sp-azul) !important;
+}
+html[data-sp-tema="escuro"] .oxd-switch-input {
+  background-color: rgba(118, 118, 128, 0.24) !important;
+}
+html[data-sp-tema="escuro"] .oxd-switch-wrapper input:checked + .oxd-switch-input,
+html[data-sp-tema="escuro"] .oxd-switch-input--active {
+  background-color: var(--sp-verde) !important;
+}
+
+/* Botoes: o secundario e' a capsula de vidro do escuro; o principal segue
+   com o gradiente e o fio de luz (nunca chapa lisa). */
+html[data-sp-tema="escuro"] .oxd-button--ghost,
+html[data-sp-tema="escuro"] .oxd-button--text,
+html[data-sp-tema="escuro"] .oxd-button--label-danger,
+html[data-sp-tema="escuro"] .oxd-button--label-warn,
+html[data-sp-tema="escuro"] .oxd-button--label-success,
+html[data-sp-tema="escuro"] .oxd-button--label-info,
+html[data-sp-tema="escuro"] .oxd-button--ghost-danger,
+html[data-sp-tema="escuro"] .oxd-button--ghost-success,
+html[data-sp-tema="escuro"] .oxd-button--ghost-warn,
+html[data-sp-tema="escuro"] .oxd-button--ghost-info {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+}
+html[data-sp-tema="escuro"] .oxd-button--ghost:hover:not(:disabled),
+html[data-sp-tema="escuro"] .oxd-button--text:hover:not(:disabled),
+html[data-sp-tema="escuro"] [class*="oxd-button--label-"]:hover:not(:disabled),
+html[data-sp-tema="escuro"] [class*="oxd-button--ghost-"]:hover:not(:disabled) {
+  filter: none;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+html[data-sp-tema="escuro"] .oxd-button--danger { background: linear-gradient(180deg, #ff5a4f, #d70015) !important; }
+html[data-sp-tema="escuro"] .oxd-button--success { background: linear-gradient(180deg, #34a853, #1f7a35) !important; }
+html[data-sp-tema="escuro"] .oxd-icon-button:has(.bi-trash):hover,
+html[data-sp-tema="escuro"] .oxd-icon-button:has(.bi-trash-fill):hover {
+  background-color: rgba(255, 69, 58, 0.14) !important;
+}
+
+/* Listas: o cartao em relevo frio do escuro. */
+html[data-sp-tema="escuro"] .oxd-table-filter {
+  border-color: rgba(255, 255, 255, 0.04) !important;
+}
+html[data-sp-tema="escuro"] .oxd-table-card,
+html[data-sp-tema="escuro"] .oxd-table-header,
+html[data-sp-tema="escuro"] .oxd-table-loader,
+html[data-sp-tema="escuro"] .oxd-report-table,
+html[data-sp-tema="escuro"] .oxd-report-table-header {
+  background-color: transparent;
+}
+html[data-sp-tema="escuro"] .oxd-table-card:has(input[type="checkbox"]:checked),
+html[data-sp-tema="escuro"] .oxd-table-card:has(input[type="checkbox"]:checked):hover {
+  background: rgba(10, 132, 255, 0.16) !important;
+}
+html[data-sp-tema="escuro"] .oxd-table[data-sp-lista="pessoas"] .oxd-table-card [data-sp="titulo"]::before {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+html[data-sp-tema="escuro"] .oxd-table [data-sp-sit="ok"],
+html[data-sp-tema="escuro"] .oxd-table[data-sp-lista] [data-sp][data-sp-sit="ok"] {
+  border-color: rgba(48, 209, 88, 0.35);
+}
+html[data-sp-tema="escuro"] .oxd-table [data-sp-sit="info"],
+html[data-sp-tema="escuro"] .oxd-table[data-sp-lista] [data-sp][data-sp-sit="info"] {
+  border-color: rgba(10, 132, 255, 0.4);
+  background: rgba(10, 132, 255, 0.14);
+}
+html[data-sp-tema="escuro"] .oxd-table [data-sp-sit="ruim"],
+html[data-sp-tema="escuro"] .oxd-table[data-sp-lista] [data-sp][data-sp-sit="ruim"] {
+  border-color: rgba(255, 69, 58, 0.4);
+}
+html[data-sp-tema="escuro"] .oxd-pagination-page-item--current,
+html[data-sp-tema="escuro"] .oxd-pagination-page-item--page-selected {
+  background: rgba(10, 132, 255, 0.2) !important;
+}
+html[data-sp-tema="escuro"] .oxd-pagination-page-item--previous-next {
+  background: transparent !important;
+}
+
+/* Dialogo e aviso: a folha densa e a cortina mais escura. O aviso, que no
+   claro ja' e' o balao escuro, ganha o fio para descolar do chao escuro. */
+html[data-sp-tema="escuro"] .oxd-dialog-sheet {
+  background: rgba(30, 29, 34, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+html[data-sp-tema="escuro"] .oxd-dialog-close-button {
+  background: transparent;
+  color: var(--sp-texto-2);
+}
+html[data-sp-tema="escuro"] .oxd-toast {
+  background: rgba(44, 44, 48, 0.97) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.5), 0 18px 40px -16px rgba(0, 0, 0, 0.8) !important;
+}
+
+html[data-sp-tema="escuro"] .oxd-layout-context,
+html[data-sp-tema="escuro"] .orangehrm-login-container {
+  color: var(--sp-texto);
+}
+
+/* As telas BR desenhadas a mao: o campo e o botao secundario ganham o fio
+   especular do escuro (no claro elas nao tem sombra nenhuma). */
+html[data-sp-tema="escuro"] [class*="ohrm-"][class$="__input"],
+html[data-sp-tema="escuro"] [class*="ohrm-"][class*="__input "],
+html[data-sp-tema="escuro"] [class*="ohrm-"][class*="__sheet-input"],
+html[data-sp-tema="escuro"] [class*="br-"][class*="__campo"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(10, 8, 14, 0.32);
+}
+html[data-sp-tema="escuro"] [class*="ohrm-"][class*="btn--secondary"],
+html[data-sp-tema="escuro"] [class*="br-"][class*="button--ghost"],
+html[data-sp-tema="escuro"] .ohrm-builder__btn:not(.ohrm-builder__btn--primary) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* A marca do HRR e' cinza-chumbo com o arco vermelho, desenhada para fundo
+   claro. No escuro ela inverte so' a luz (o cinza vira claro, o vermelho
+   continua vermelho), sem placa branca no meio do escuro. */
+html[data-sp-tema="escuro"] .orangehrm-login-branding img,
+html[data-sp-tema="escuro"] .oxd-brand-banner img,
+html[data-sp-tema="escuro"] .oxd-brand-logo img {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* O botao do tema (no-erp.js), na barra do topo, so' fora do ERP. */
+.oxd-topbar-header-userarea:has(> .sp-tema-botao) {
+  display: flex;
+  align-items: center;
+}
+.sp-tema-botao {
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--sp-btn-borda);
+  background: var(--sp-btn);
+  color: var(--sp-texto-2);
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+html[data-sp-tema="escuro"] .sp-tema-botao {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.sp-tema-botao:hover {
+  color: var(--sp-texto);
+}
+.sp-tema-botao:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--sp-acc-halo);
 }
 
 /* ══ Dentro do ERP (html.sp-no-erp) ═══════════════════════════════════════

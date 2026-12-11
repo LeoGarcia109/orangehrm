@@ -25,7 +25,7 @@
     display: block;
     height: 0.45rem;
     border-radius: 999px;
-    background: #ececec;
+    background: var(--br-recuo, #ececec);
     overflow: hidden;
   }
 
@@ -44,17 +44,17 @@
     margin: 0;
     padding: 0.55rem 0.8rem;
     border-radius: 0.7rem;
-    background: #fff4ec;
+    background: var(--br-acc-tinta, #fff4ec);
     font-size: 0.75rem;
     font-weight: 600;
-    color: #8a4b12;
+    color: var(--br-ambar-tx, #8a4b12);
   }
 
   &__statement {
     padding: 1rem;
     border: 2px solid transparent;
     border-radius: 1rem;
-    background: #fff;
+    background: var(--br-mesa, #fff);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 
     &.is-missing {
@@ -67,7 +67,7 @@
     font-size: 0.98rem;
     font-weight: 600;
     line-height: 1.4;
-    color: #2c2c2c;
+    color: var(--br-texto, #2c2c2c);
   }
 
   &__options {
@@ -78,13 +78,13 @@
 
   &__option {
     min-height: 3rem;
-    border: 1px solid #e3e3e3;
+    border: 1px solid var(--br-fio, #e3e3e3);
     border-radius: 0.7rem;
-    background: #fff;
+    background: var(--br-btn, #fff);
     font-family: inherit;
     font-size: 1rem;
     font-weight: 700;
-    color: #4a4a4a;
+    color: var(--br-texto-2, #4a4a4a);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 
@@ -108,8 +108,8 @@
     margin: 0;
     padding: 0.7rem 0.85rem;
     border-radius: 0.7rem;
-    background: #fdecef;
-    color: #c62828;
+    background: var(--br-vermelho-tinta, #fdecef);
+    color: var(--br-vermelho, #c62828);
     font-size: 0.85rem;
     font-weight: 600;
   }
@@ -130,9 +130,9 @@
 
     &--secondary {
       flex: 0 0 35%;
-      border: 1px solid #d6d6d6;
-      background: #fff;
-      color: #4a4a4a;
+      border: 1px solid var(--br-fio-forte, #d6d6d6);
+      background: var(--br-btn, #fff);
+      color: var(--br-texto-2, #4a4a4a);
     }
 
     &--primary {

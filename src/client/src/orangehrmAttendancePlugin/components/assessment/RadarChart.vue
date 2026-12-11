@@ -172,16 +172,16 @@ export default {
 }
 .ohrm-radar__ring {
   fill: none;
-  stroke: #e3e3e3;
+  stroke: var(--br-fio, #e3e3e3);
   stroke-width: 1;
 }
 .ohrm-radar__axis {
-  stroke: #e3e3e3;
+  stroke: var(--br-fio, #e3e3e3);
   stroke-width: 1;
 }
 .ohrm-radar__shape {
-  fill: rgba(255, 123, 29, 0.22);
-  stroke: #ff7b1d;
+  fill: var(--br-acc-tinta, rgba(255, 123, 29, 0.22));
+  stroke: var(--br-acc, #ff7b1d);
   stroke-width: 2;
   stroke-linejoin: round;
 }
@@ -189,8 +189,8 @@ export default {
   stroke-dasharray: 3 3;
 }
 .ohrm-radar__band {
-  fill: rgba(250, 199, 117, 0.35);
-  stroke: #ba7517;
+  fill: var(--br-ambar-tinta, rgba(250, 199, 117, 0.35));
+  stroke: var(--br-ambar-tx, #ba7517);
   stroke-width: 1;
   stroke-dasharray: 4 2;
 }
@@ -200,15 +200,15 @@ export default {
   stroke-linejoin: round;
 }
 .ohrm-radar__dot {
-  fill: #ff7b1d;
+  fill: var(--br-acc-tx, #ff7b1d);
 }
 .ohrm-radar__label {
   font-size: 11px;
   font-weight: 700;
-  fill: #4a4a4a;
+  fill: var(--br-texto-2, #4a4a4a);
 }
 .ohrm-radar__label.is-muted {
-  fill: #9a9a9a;
+  fill: var(--br-texto-3, #9a9a9a);
   font-weight: 400;
 }
 </style>

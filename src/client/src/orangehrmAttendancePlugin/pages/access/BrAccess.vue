@@ -368,9 +368,9 @@ export default {
   &__link {
     display: inline-block;
     padding: 0.3rem 0.7rem;
-    border: 1px solid #ff7b1d;
+    border: 1px solid var(--br-acc, #ff7b1d);
     border-radius: 1rem;
-    color: #ff7b1d;
+    color: var(--br-acc-tx, #ff7b1d);
     font-size: 0.78rem;
     font-weight: 700;
     text-decoration: none;

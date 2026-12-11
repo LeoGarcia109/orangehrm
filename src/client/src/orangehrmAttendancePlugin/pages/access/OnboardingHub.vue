@@ -392,13 +392,13 @@ export default {
     font-weight: 600;
 
     &.is-ok {
-      background: #e6f4ea;
-      color: #2e7d32;
+      background: var(--br-verde-tinta, #e6f4ea);
+      color: var(--br-verde, #2e7d32);
     }
 
     &.is-warn {
-      background: #fff4e5;
-      color: #8a5300;
+      background: var(--br-ambar-tinta, #fff4e5);
+      color: var(--br-ambar-tx, #8a5300);
     }
   }
 
@@ -410,16 +410,16 @@ export default {
 
     button {
       padding: 0.5rem 0.8rem;
-      border: 1px solid #dfe2e8;
+      border: 1px solid var(--br-fio, #dfe2e8);
       border-radius: 1rem;
-      background: #fff;
+      background: var(--br-btn, #fff);
       font: inherit;
       font-size: 0.85rem;
       cursor: pointer;
 
       &.is-on {
-        border-color: #ff7b1d;
-        color: #ff7b1d;
+        border-color: var(--br-acc, #ff7b1d);
+        color: var(--br-acc-tx, #ff7b1d);
         font-weight: 700;
       }
     }
@@ -428,7 +428,7 @@ export default {
   &__group-title {
     margin: 1rem 0 0.5rem;
     font-weight: 800;
-    color: #ff7b1d;
+    color: var(--br-acc-tx, #ff7b1d);
   }
 
   &__doc {
@@ -437,12 +437,12 @@ export default {
     justify-content: space-between;
     align-items: center;
     padding: 0.7rem 0;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--br-fio, #f0f0f0);
     font-size: 0.88rem;
   }
 
   &__muted {
-    color: #64728c;
+    color: var(--br-texto-2, #64728c);
     font-size: 0.8rem;
   }
 
@@ -452,7 +452,7 @@ export default {
 
   &__desc {
     font-size: 0.8rem;
-    color: #3a3a3a;
+    color: var(--br-texto, #3a3a3a);
     margin: 0.15rem 0;
     word-break: break-word;
   }
@@ -466,9 +466,9 @@ export default {
     max-height: 12rem;
     overflow-y: auto;
     padding: 0.8rem;
-    border: 1px solid #e8eaef;
+    border: 1px solid var(--br-fio, #e8eaef);
     border-radius: 0.6rem;
-    background: #fafbfc;
+    background: var(--br-recuo, #fafbfc);
     font-size: 0.82rem;
     line-height: 1.45;
   }
@@ -484,9 +484,9 @@ export default {
   &__upload {
     flex-shrink: 0;
     padding: 0.5rem 0.8rem;
-    border: 1px solid #ff7b1d;
+    border: 1px solid var(--br-acc, #ff7b1d);
     border-radius: 0.6rem;
-    color: #ff7b1d;
+    color: var(--br-acc-tx, #ff7b1d);
     font-weight: 700;
     font-size: 0.82rem;
     cursor: pointer;
@@ -499,7 +499,7 @@ export default {
   &__submit {
     margin-top: 1.5rem;
     padding-top: 1rem;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--br-fio, #f0f0f0);
   }
 }
 </style>

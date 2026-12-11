@@ -216,7 +216,7 @@ export default {
     max-width: 26rem;
     padding: 1.25rem 1rem calc(1rem + env(safe-area-inset-bottom));
     border-radius: 1.25rem 1.25rem 0 0;
-    background: #fff;
+    background: var(--br-mesa, #fff);
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -230,13 +230,13 @@ export default {
     margin: 0;
     font-size: 1.05rem;
     font-weight: 700;
-    color: #333;
+    color: var(--br-texto, #333);
   }
 
   &__hint {
     margin: 0;
     font-size: 0.85rem;
-    color: #6c757c;
+    color: var(--br-texto-2, #6c757c);
   }
 
   &__frame {
@@ -260,7 +260,7 @@ export default {
   }
 
   &__wait {
-    color: #ddd;
+    color: var(--br-texto-3, #ddd);
     font-size: 0.9rem;
   }
 
@@ -288,7 +288,7 @@ export default {
   &__error {
     margin: 0;
     font-size: 0.85rem;
-    color: #d0453d;
+    color: var(--br-vermelho, #d0453d);
   }
 
   &__actions {
@@ -301,18 +301,18 @@ export default {
   &__button {
     min-height: 2.75rem;
     padding: 0 1rem;
-    border: 1px solid #d9d9d9;
+    border: 1px solid var(--br-fio-forte, #d9d9d9);
     border-radius: 1.5rem;
-    background: #fff;
-    color: #333;
+    background: var(--br-btn, #fff);
+    color: var(--br-texto, #333);
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
 
     &--primary {
       flex: 1;
-      border-color: #ff7b1d;
-      background: #ff7b1d;
+      border-color: var(--br-acc, #ff7b1d);
+      background: var(--br-acc, #ff7b1d);
       color: #fff;
     }
 

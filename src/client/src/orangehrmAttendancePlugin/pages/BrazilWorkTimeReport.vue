@@ -439,12 +439,12 @@ export default {
     gap: 0.25rem;
     font-size: 0.75rem;
     font-weight: 600;
-    color: #5c5c5c;
+    color: var(--br-texto-2, #5c5c5c);
     max-width: 20rem;
   }
   select {
     padding: 0.45rem 0.6rem;
-    border: 1px solid #e8eaef;
+    border: 1px solid var(--br-fio, #e8eaef);
     border-radius: 0.5rem;
     font: inherit;
     font-size: 0.85rem;
@@ -452,11 +452,11 @@ export default {
 }
 .br-report-nota {
   font-size: 0.8rem;
-  color: #64728c;
+  color: var(--br-texto-2, #64728c);
   margin: 0 0 1rem;
 }
 .br-report-muted {
-  color: #8b8b8b;
+  color: var(--br-texto-3, #8b8b8b);
   font-size: 0.75rem;
 }
 .br-report-tabela {
@@ -467,16 +467,16 @@ export default {
   th,
   td {
     padding: 0.4rem 0.6rem;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--br-fio, #f0f0f0);
     text-align: left;
     vertical-align: top;
   }
   th {
     font-weight: 600;
-    color: #5c5c5c;
+    color: var(--br-texto-2, #5c5c5c);
   }
   tr.--folga td {
-    color: #a0a0a0;
+    color: var(--br-texto-3, #a0a0a0);
   }
 }
 .br-report-card {
@@ -489,7 +489,7 @@ export default {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    color: var(--oxd-interface-gray-darken-1-color, #666);
+    color: var(--oxd-interface-gray-darken-1-color, var(--br-texto-2, #666));
   }
   &-value {
     font-size: 1.5rem;
@@ -498,17 +498,17 @@ export default {
   }
 }
 .--positive {
-  color: var(--oxd-feedback-success-color, #2ea36a);
+  color: var(--oxd-feedback-success-color, var(--br-verde, #2ea36a));
 }
 .--negative {
-  color: var(--oxd-feedback-danger-color, #d32f2f);
+  color: var(--oxd-feedback-danger-color, var(--br-vermelho, #d32f2f));
 }
 .--ok {
-  color: var(--oxd-feedback-success-color, #2ea36a);
+  color: var(--oxd-feedback-success-color, var(--br-verde, #2ea36a));
   font-weight: 600;
 }
 .--warn {
-  color: var(--oxd-feedback-warning-color, #ed6d07);
+  color: var(--oxd-feedback-warning-color, var(--br-acc-tx, #ed6d07));
   font-weight: 600;
 }
 </style>

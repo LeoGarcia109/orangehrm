@@ -29,7 +29,7 @@
   &__greeting {
     font-weight: 600;
     font-size: 1.05rem;
-    color: #333;
+    color: var(--br-texto, #333);
   }
 
   &__date {
@@ -51,8 +51,8 @@
     // The bar itself stays 4.25rem tall; the inset below it is the iPhone
     // home indicator, filled with the same background so it reads as one bar.
     padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
-    background: #fff;
-    border-top: 1px solid #ececec;
+    background: var(--br-mesa, #fff);
+    border-top: 1px solid var(--br-fio, #ececec);
     box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
   }
 
@@ -107,7 +107,7 @@
   }
 
   &__clock-card {
-    background: #fff;
+    background: var(--br-mesa, #fff);
     border-radius: 1rem;
     padding: 1.5rem 1rem;
     text-align: center;
@@ -118,7 +118,7 @@
     font-size: 3rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #2c2c2c;
+    color: var(--br-texto, #2c2c2c);
     line-height: 1.1;
   }
 
@@ -160,7 +160,7 @@
     font-weight: 500;
     padding: 0.45rem 0.8rem;
     border-radius: 2rem;
-    background: #fff;
+    background: var(--br-btn, #fff);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 
     &.is-located {
@@ -191,7 +191,7 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    background: #fdecea;
+    background: var(--br-vermelho-tinta, #fdecea);
     color: $ohrm-mobile-red;
     border-radius: 0.75rem;
     padding: 0.85rem 1rem;
@@ -217,7 +217,7 @@
     transition: transform 0.12s ease, opacity 0.12s ease;
 
     &--in {
-      background: linear-gradient(135deg, #ff920b, $ohrm-mobile-orange-dark);
+      background: linear-gradient(135deg, var(--br-acc, #ff920b), $ohrm-mobile-orange-dark);
     }
 
     &--out {
@@ -245,14 +245,14 @@
   }
 
   &__note {
-    background: #fff;
+    background: var(--br-mesa, #fff);
     border-radius: 1rem;
     padding: 1rem;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
   }
 
   &__today {
-    background: #fff;
+    background: var(--br-mesa, #fff);
     border-radius: 1rem;
     padding: 1rem;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
@@ -267,7 +267,7 @@
     display: flex;
     gap: 1.5rem;
     padding: 0.5rem 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--br-fio, #eee);
     font-variant-numeric: tabular-nums;
 
     &:last-child {
@@ -279,7 +279,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: #2c2c2c;
+    color: var(--br-texto, #2c2c2c);
   }
 
   &__history-open {
@@ -293,7 +293,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #fff;
+    background: var(--br-btn, #fff);
     border-radius: 1rem;
     padding: 0.75rem 1rem;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
@@ -302,7 +302,7 @@
   &__history-arrow {
     border: none;
     background: $ohrm-mobile-bg;
-    color: #2c2c2c;
+    color: var(--br-texto, #2c2c2c);
     width: 2.2rem;
     height: 2.2rem;
     border-radius: 50%;
@@ -326,7 +326,7 @@
 
   &__history-date-label {
     font-weight: 600;
-    color: #2c2c2c;
+    color: var(--br-texto, #2c2c2c);
   }
 
   &__history-today-link {
@@ -345,7 +345,7 @@
     margin: 0.75rem 0 5rem;
     padding: 0.8rem 1rem;
     border-radius: 0.75rem;
-    background: #fff;
+    background: var(--br-btn, #fff);
     color: $ohrm-mobile-orange;
     font-size: 0.85rem;
     font-weight: 600;
@@ -353,7 +353,7 @@
   }
 
   &__history-empty {
-    background: #fff;
+    background: var(--br-mesa, #fff);
     border-radius: 1rem;
     padding: 2rem 1rem;
     text-align: center;
@@ -368,7 +368,7 @@
   }
 
   &__history-card {
-    background: #fff;
+    background: var(--br-mesa, #fff);
     border-radius: 1rem;
     padding: 0.85rem 1rem;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
@@ -385,7 +385,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: #2c2c2c;
+    color: var(--br-texto, #2c2c2c);
   }
 
   &__history-card-duration {
@@ -400,13 +400,13 @@
   &__history-card-note {
     margin-top: 0.5rem;
     padding-top: 0.5rem;
-    border-top: 1px dashed #eee;
+    border-top: 1px dashed var(--br-fio, #eee);
     font-size: 0.85rem;
     color: $ohrm-mobile-gray;
   }
 
   &__history-total {
-    background: #fff;
+    background: var(--br-mesa, #fff);
     border-radius: 1rem;
     padding: 0.85rem 1rem;
     text-align: right;
@@ -432,8 +432,8 @@
     margin: 0 1rem 0.75rem;
     padding: 0.75rem 1rem;
     border-radius: 0.5rem;
-    background-color: #fff4e5;
-    border: 1px solid #ffb74d;
+    background-color: var(--br-ambar-tinta, #fff4e5);
+    border: 1px solid var(--br-ambar, #ffb74d);
   }
 
   &__pending-text {
@@ -441,7 +441,7 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.85rem;
-    color: #8a5300;
+    color: var(--br-ambar-tx, #8a5300);
   }
 
   &__pending-action {
@@ -450,7 +450,7 @@
     padding: 0;
     font-size: 0.85rem;
     font-weight: 600;
-    color: #8a5300;
+    color: var(--br-ambar-tx, #8a5300);
     text-decoration: underline;
     cursor: pointer;
 
@@ -464,8 +464,8 @@
     margin: 0 1rem 0.75rem;
     padding: 0.6rem 1rem;
     border-radius: 0.5rem;
-    background-color: #e8f4fd;
-    color: #10578f;
+    background-color: var(--br-azul-tinta, #e8f4fd);
+    color: var(--br-azul, #10578f);
     font-size: 0.85rem;
     text-align: center;
   }
