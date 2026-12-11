@@ -651,3 +651,26 @@ apiv2_attendance_br_access_links:
   methods: [ GET, POST, DELETE ]
   defaults:
     _api: OrangeHRM\Attendance\Api\AccessLinkAPI
+
+# BR (026): computador do posto (quiosque)
+br_kiosk_public_page:
+  path: /attendance/brQuiosque
+  controller: OrangeHRM\Attendance\Controller\PublicAccess\KioskPublicViewController::handle
+  methods: [ GET ]
+
+br_kiosk_public_api:
+  path: /attendance/brQuiosque/api
+  controller: OrangeHRM\Attendance\Controller\PublicAccess\KioskPublicRestController::handle
+  methods: [ GET, POST ]
+
+attendance_br_kiosk_devices_page:
+  path: /attendance/brKioskDevices
+  controller: OrangeHRM\Attendance\Controller\BrKioskDevicesController::handle
+  methods: [ GET ]
+
+apiv2_attendance_br_kiosk_devices:
+  path: /api/v2/attendance/br/kiosk-devices
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, POST, DELETE ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\KioskDeviceAPI

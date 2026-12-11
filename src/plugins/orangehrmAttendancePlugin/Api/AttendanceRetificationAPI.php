@@ -24,6 +24,7 @@ use DateTimeZone;
 use OrangeHRM\Attendance\Exception\PunchOwnershipException;
 use OrangeHRM\Attendance\Service\AttendanceAuditService;
 use OrangeHRM\Attendance\Service\PunchCorrectionNotifier;
+use OrangeHRM\Attendance\Service\PunchCorrectionRequestService;
 use OrangeHRM\Attendance\Service\PunchOwnershipRules;
 use OrangeHRM\Attendance\Service\PunchRuleSettings;
 use OrangeHRM\Attendance\Traits\Service\AttendanceServiceTrait;
@@ -169,66 +170,18 @@ class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
         }
 
         try {
-            $owner = $record ? $record->getEmployee()->getEmpNumber() : $authEmp;
-            PunchOwnershipRules::assertMayRequest($authEmp, $owner);
-
-            $in = $this->requestedTime(self::PARAMETER_PUNCH_IN_DATE, self::PARAMETER_PUNCH_IN_TIME, $offset);
-            $out = $this->requestedTime(self::PARAMETER_PUNCH_OUT_DATE, self::PARAMETER_PUNCH_OUT_TIME, $offset);
-            PunchOwnershipRules::assertRequestedTimes(
-                $in,
-                $out,
-                $this->now($offset),
-                $record !== null,
-                (new PunchRuleSettings())->correctionMaxDays()
+            $retification = (new PunchCorrectionRequestService())->request(
+                $authEmp,
+                $record,
+                $this->requestedTime(self::PARAMETER_PUNCH_IN_DATE, self::PARAMETER_PUNCH_IN_TIME, $offset),
+                $this->requestedTime(self::PARAMETER_PUNCH_OUT_DATE, self::PARAMETER_PUNCH_OUT_TIME, $offset),
+                $reason,
+                $offset,
+                $tzName
             );
-            if ($record !== null && $this->hasPendingFor($record)) {
-                throw PunchOwnershipException::alreadyPending();
-            }
         } catch (PunchOwnershipException $e) {
             throw $this->toApiException($e);
         }
-
-        $employee = $em->find(Employee::class, $owner);
-        $retification = new AttendanceRetification();
-        $retification->setEmployee($employee);
-        $retification->setReason($reason);
-        $retification->setRequestedByEmpNumber($authEmp);
-        $retification->setKind($record ? AttendanceRetification::KIND_FIX : AttendanceRetification::KIND_ADD);
-        if ($record) {
-            $retification->setOriginalRecord($record);
-        }
-        if ($in !== null) {
-            $retification->setRectifiedPunchInUserTime($in);
-            $retification->setRectifiedPunchInUtcTime($this->toUtc($in));
-            $retification->setRectifiedPunchInTimeOffset($this->offsetString($offset));
-            $retification->setRectifiedPunchInTimezoneName($tzName);
-        }
-        if ($out !== null) {
-            $retification->setRectifiedPunchOutUserTime($out);
-            $retification->setRectifiedPunchOutUtcTime($this->toUtc($out));
-            $retification->setRectifiedPunchOutTimeOffset($this->offsetString($offset));
-            $retification->setRectifiedPunchOutTimezoneName($tzName);
-        }
-        $em->persist($retification);
-        if ($record) {
-            $record->setIsRectified(true);
-            $em->persist($record);
-        }
-        $em->flush();
-
-        if ($record) {
-            (new AttendanceAuditService($em))->logBr(
-                $record,
-                AttendanceAuditLog::ACTION_RECTIFY,
-                null,
-                null,
-                $this->describeTimes($retification),
-                sprintf('Pedido de correcao %d do funcionario: %s', $retification->getId(), $reason)
-            );
-        }
-
-        // BR (024): aviso na caixa de entrada de quem decide (RH e Admin)
-        (new PunchCorrectionNotifier())->notifyNewRequest($retification);
 
         return new EndpointResourceResult(ArrayModel::class, $this->normalize($retification));
     }
