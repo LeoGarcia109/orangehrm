@@ -22,7 +22,10 @@ namespace OrangeHRM\Attendance\Api;
 use DateTime;
 use DateTimeZone;
 use Exception;
+use OrangeHRM\Attendance\Exception\AccessRuleException;
 use OrangeHRM\Attendance\Exception\AttendanceServiceException;
+use OrangeHRM\Attendance\Service\Access\PunchPinService;
+use OrangeHRM\Core\Api\V2\RequestParams;
 use OrangeHRM\Attendance\Service\OfflinePunchWindow;
 use OrangeHRM\Attendance\Traits\Service\AttendanceServiceTrait;
 use OrangeHRM\Core\Api\CommonParams;
@@ -66,6 +69,16 @@ class MyAttendanceRecordAPI extends EmployeeAttendanceRecordAPI
      */
     protected function assertPunchByOwnerOnly(): void
     {
+        // BR (025): PIN em toda batida, inclusive no celular ja' logado.
+        try {
+            (new PunchPinService())->verify(
+                (int)$this->getAuthUser()->getEmpNumber(),
+                $this->getRequestParams()->getStringOrNull(RequestParams::PARAM_TYPE_BODY, self::PARAMETER_PIN),
+                $this->isOfflineSync() ? 'CELULAR_SEM_SINAL' : 'APP'
+            );
+        } catch (AccessRuleException $e) {
+            throw $this->getBadRequestException($e->getMessage());
+        }
     }
 
     protected function extractPunchDateTime(string $dateTime, float $timezoneOffset): DateTime
