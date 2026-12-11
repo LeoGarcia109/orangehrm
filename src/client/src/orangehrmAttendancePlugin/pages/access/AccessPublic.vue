@@ -337,7 +337,7 @@ export default {
     margin: 0 0 0.8rem;
     font-size: 0.92rem;
     line-height: 1.5;
-    color: #3a3a3a;
+    color: var(--br-texto, #3a3a3a);
   }
 
   &__field {
@@ -347,11 +347,11 @@ export default {
     margin-bottom: 0.8rem;
     font-size: 0.8rem;
     font-weight: 700;
-    color: #5c5c5c;
+    color: var(--br-texto-2, #5c5c5c);
 
     input {
       padding: 0.7rem 0.8rem;
-      border: 1px solid #dfe2e8;
+      border: 1px solid var(--br-fio, #dfe2e8);
       border-radius: 0.6rem;
       font: inherit;
       font-size: 1rem;
@@ -361,7 +361,7 @@ export default {
 
   &__error {
     margin: 0 0 0.8rem;
-    color: #c62828;
+    color: var(--br-vermelho, #c62828);
     font-size: 0.85rem;
   }
 
@@ -373,7 +373,7 @@ export default {
     padding: 0.85rem;
     border: none;
     border-radius: 0.7rem;
-    background: #ff7b1d;
+    background: var(--br-acc, #ff7b1d);
     color: #fff;
     font: inherit;
     font-weight: 700;
@@ -386,9 +386,9 @@ export default {
     }
 
     &--ghost {
-      background: #fff;
-      color: #ff7b1d;
-      border: 1px solid #ff7b1d;
+      background: var(--br-btn, #fff);
+      color: var(--br-acc-tx, #ff7b1d);
+      border: 1px solid var(--br-acc, #ff7b1d);
     }
   }
 

@@ -116,7 +116,7 @@ export default {
   align-items: center;
   gap: 0.75rem;
   padding: 0.45rem 0;
-  border-bottom: 1px solid #f3f3f3;
+  border-bottom: 1px solid var(--br-fio, #f3f3f3);
 
   &.is-muted {
     .ohrm-jobfit__factor-label,
@@ -130,14 +130,14 @@ export default {
 .ohrm-jobfit__factor-label {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #2c2c2c;
+  color: var(--br-texto, #2c2c2c);
 }
 
 .ohrm-jobfit__track {
   position: relative;
   height: 0.7rem;
   border-radius: 999px;
-  background: #eeeeee;
+  background: var(--br-recuo, #eeeeee);
 }
 
 .ohrm-jobfit__range {
@@ -145,9 +145,9 @@ export default {
   top: -0.15rem;
   bottom: -0.15rem;
   min-width: 0.3rem;
-  border: 1.5px solid #ba7517;
+  border: 1.5px solid var(--br-ambar-tx, #ba7517);
   border-radius: 999px;
-  background: rgba(250, 199, 117, 0.6);
+  background: var(--br-ambar-tinta, rgba(250, 199, 117, 0.6));
 }
 
 .ohrm-jobfit__edges {
@@ -159,7 +159,7 @@ export default {
     align-items: center;
     gap: 0.3rem;
     font-size: 0.75rem;
-    color: #5c5c5c;
+    color: var(--br-texto-2, #5c5c5c);
   }
 
   input {

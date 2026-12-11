@@ -396,7 +396,7 @@ export default {
 .orangehrm-geofence-hint {
   margin: 0 0 1rem;
   font-size: 0.75rem;
-  color: #6c757d;
+  color: var(--br-texto-2, #6c757d);
 }
 .orangehrm-geofence-actions {
   display: flex;
@@ -407,9 +407,9 @@ export default {
 .orangehrm-geofence-warning {
   margin: 0 0 1rem;
   padding: 0.5rem 0.75rem;
-  border-left: 3px solid #ffa62f;
-  background-color: #fff6e6;
+  border-left: 3px solid var(--br-acc, #ffa62f);
+  background-color: var(--br-ambar-tinta, #fff6e6);
   font-size: 0.8rem;
-  color: #8a5300;
+  color: var(--br-ambar-tx, #8a5300);
 }
 </style>

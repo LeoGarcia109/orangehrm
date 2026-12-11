@@ -348,7 +348,7 @@ export default {
   height: 380px;
   width: 100%;
   border-radius: 6px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--br-fio, #e0e0e0);
   z-index: 0;
 }
 .orangehrm-geofence-map-search {
@@ -367,7 +367,7 @@ export default {
 .orangehrm-geofence-map-error {
   margin: 0 0 0.5rem;
   font-size: 0.75rem;
-  color: #dc3545;
+  color: var(--br-vermelho, #dc3545);
 }
 .orangehrm-geofence-map-results {
   list-style: none;
@@ -375,17 +375,17 @@ export default {
   padding: 0;
   max-height: 120px;
   overflow-y: auto;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--br-fio, #e0e0e0);
   border-radius: 6px;
 
   li {
     padding: 0.4rem 0.6rem;
     font-size: 0.8rem;
     cursor: pointer;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--br-fio, #f0f0f0);
 
     &:hover {
-      background-color: #f7f7f7;
+      background-color: var(--br-recuo, #f7f7f7);
     }
 
     &:last-child {

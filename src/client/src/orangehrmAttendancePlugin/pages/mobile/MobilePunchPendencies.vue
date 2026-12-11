@@ -204,8 +204,8 @@ export default {
     box-sizing: border-box;
     padding: 1rem;
     border-radius: 1rem;
-    border: 1px solid #f4d4a8;
-    background: #fff8ef;
+    border: 1px solid var(--br-ambar, #f4d4a8);
+    background: var(--br-ambar-tinta, #fff8ef);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -216,13 +216,13 @@ export default {
     align-items: center;
     gap: 0.5rem;
     font-weight: 700;
-    color: #8a5a00;
+    color: var(--br-ambar-tx, #8a5a00);
   }
 
   &__reasons {
     margin: 0;
     font-weight: 600;
-    color: #333;
+    color: var(--br-texto, #333);
   }
 
   &__hint {
@@ -253,9 +253,9 @@ export default {
     box-sizing: border-box;
     width: 100%;
     padding: 0.6rem 0.75rem;
-    border: 1px solid #d9d9d9;
+    border: 1px solid var(--br-fio-forte, #d9d9d9);
     border-radius: 0.6rem;
-    background: #fff;
+    background: var(--br-campo, #fff);
     // 16px: abaixo disso o iPhone da' zoom ao tocar
     font-size: 16px;
     font-family: inherit;

@@ -23,7 +23,7 @@
       gap: 0.25rem;
       font-size: 0.75rem;
       font-weight: 600;
-      color: #5c5c5c;
+      color: var(--br-texto-2, #5c5c5c);
     }
 
     .br-escala__check {
@@ -35,12 +35,12 @@
 
   &__campo {
     padding: 0.45rem 0.6rem;
-    border: 1px solid #e8eaef;
+    border: 1px solid var(--br-fio, #e8eaef);
     border-radius: 0.5rem;
     font: inherit;
     font-size: 0.85rem;
     min-width: 8rem;
-    background: #fff;
+    background: var(--br-campo, #fff);
   }
 
   &__hora {
@@ -51,13 +51,13 @@
 
   &__ajuda {
     font-size: 0.78rem;
-    color: #64728c;
+    color: var(--br-texto-2, #64728c);
     margin: 0.2rem 0 0.6rem;
     line-height: 1.35;
   }
 
   &__muted {
-    color: #8b8b8b;
+    color: var(--br-texto-3, #8b8b8b);
     font-size: 0.78rem;
   }
 
@@ -65,7 +65,7 @@
     cursor: pointer;
 
     &:hover td {
-      background: #fafafa;
+      background: var(--br-recuo, #fafafa);
     }
   }
 
@@ -77,16 +77,16 @@
   }
 
   &__chip {
-    border: 1px solid #e8eaef;
-    background: #fff;
+    border: 1px solid var(--br-fio, #e8eaef);
+    background: var(--br-btn, #fff);
     border-radius: 1rem;
     padding: 0.25rem 0.7rem;
     font-size: 0.78rem;
     cursor: pointer;
 
     &.is-ativo {
-      border-color: #ff7b1d;
-      color: #ff7b1d;
+      border-color: var(--br-acc, #ff7b1d);
+      color: var(--br-acc-tx, #ff7b1d);
       font-weight: 700;
     }
 
@@ -119,7 +119,7 @@
       gap: 0.25rem;
       font-size: 0.75rem;
       font-weight: 600;
-      color: #5c5c5c;
+      color: var(--br-texto-2, #5c5c5c);
     }
   }
 
@@ -127,7 +127,7 @@
     margin: 1.25rem 0 0.4rem;
     font-size: 0.9rem;
     font-weight: 700;
-    color: #303030;
+    color: var(--br-texto, #303030);
   }
 
   &__dialogo {
@@ -137,12 +137,12 @@
   }
 
   &__positivo {
-    color: #2e7d32;
+    color: var(--br-verde, #2e7d32);
     font-weight: 600;
   }
 
   &__negativo {
-    color: #c62828;
+    color: var(--br-vermelho, #c62828);
     font-weight: 600;
   }
 }

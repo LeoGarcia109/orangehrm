@@ -191,7 +191,7 @@ export default {
 <style src="../escala/br-escala.scss" lang="scss"></style>
 <style lang="scss" scoped>
 .br-kiosk-dev__ok {
-  background: #e6f4ea;
-  color: #2e7d32;
+  background: var(--br-verde-tinta, #e6f4ea);
+  color: var(--br-verde, #2e7d32);
 }
 </style>

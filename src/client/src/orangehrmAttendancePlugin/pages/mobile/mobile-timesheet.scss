@@ -8,7 +8,7 @@
 
 .ohrm-mobile {
   &__sheet {
-    background: #fff;
+    background: var(--br-mesa, #fff);
     border-radius: 1rem;
     padding: 1.1rem 1rem 1rem;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
@@ -35,7 +35,7 @@
     margin: 0.15rem 0 0;
     font-size: 1.15rem;
     font-weight: 700;
-    color: #2c2c2c;
+    color: var(--br-texto, #2c2c2c);
   }
 
   &__sheet-chip {
@@ -47,18 +47,18 @@
     white-space: nowrap;
 
     &.is-pending {
-      background: #fff4e5;
-      color: #8a5300;
+      background: var(--br-ambar-tinta, #fff4e5);
+      color: var(--br-ambar-tx, #8a5300);
     }
 
     &.is-signed {
-      background: #e6f4ea;
-      color: #2e7d32;
+      background: var(--br-verde-tinta, #e6f4ea);
+      color: var(--br-verde, #2e7d32);
     }
 
     &.is-broken {
-      background: #fdecef;
-      color: #c62828;
+      background: var(--br-vermelho-tinta, #fdecef);
+      color: var(--br-vermelho, #c62828);
     }
   }
 
@@ -82,7 +82,7 @@
     font-size: 1.3rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #2c2c2c;
+    color: var(--br-texto, #2c2c2c);
     line-height: 1.2;
   }
 
@@ -107,18 +107,18 @@
     }
 
     &.is-ok {
-      background: #e6f4ea;
-      color: #2e7d32;
+      background: var(--br-verde-tinta, #e6f4ea);
+      color: var(--br-verde, #2e7d32);
     }
 
     &.is-warn {
-      background: #fff4e5;
-      color: #8a5300;
+      background: var(--br-ambar-tinta, #fff4e5);
+      color: var(--br-ambar-tx, #8a5300);
     }
 
     &.is-danger {
-      background: #fdecef;
-      color: #c62828;
+      background: var(--br-vermelho-tinta, #fdecef);
+      color: var(--br-vermelho, #c62828);
       font-weight: 600;
     }
   }
@@ -149,16 +149,16 @@
   &__sheet-confirm {
     margin-top: 0.25rem;
     padding: 1rem;
-    border: 1px solid #f0e2d6;
+    border: 1px solid var(--br-fio, #f0e2d6);
     border-radius: 0.8rem;
-    background: #fffaf5;
+    background: var(--br-acc-tinta, #fffaf5);
   }
 
   &__sheet-confirm-text {
     margin: 0 0 1rem;
     font-size: 0.82rem;
     line-height: 1.5;
-    color: #4a4a4a;
+    color: var(--br-texto-2, #4a4a4a);
   }
 
   &__sheet-label {
@@ -166,7 +166,7 @@
     margin-bottom: 0.4rem;
     font-size: 0.78rem;
     font-weight: 600;
-    color: #4a4a4a;
+    color: var(--br-texto-2, #4a4a4a);
   }
 
   &__sheet-input {
@@ -175,9 +175,9 @@
     width: 100%;
     min-height: 2.9rem;
     padding: 0 0.85rem;
-    border: 1px solid #d6d6d6;
+    border: 1px solid var(--br-fio-forte, #d6d6d6);
     border-radius: 0.6rem;
-    background: #fff;
+    background: var(--br-campo, #fff);
     // 16px keeps iOS Safari from zooming the page in on focus
     font-size: 16px;
     font-family: inherit;
@@ -185,14 +185,14 @@
     &:focus {
       outline: none;
       border-color: $ohrm-mobile-orange;
-      box-shadow: 0 0 0 3px rgba(255, 123, 29, 0.18);
+      box-shadow: 0 0 0 3px var(--br-acc-halo, rgba(255, 123, 29, 0.18));
     }
   }
 
   &__sheet-error {
     margin: 0.6rem 0 0;
     font-size: 0.8rem;
-    color: #c62828;
+    color: var(--br-vermelho, #c62828);
   }
 
   &__sheet-actions {
@@ -211,9 +211,9 @@
     -webkit-tap-highlight-color: transparent;
 
     &--secondary {
-      border: 1px solid #d6d6d6;
-      background: #fff;
-      color: #4a4a4a;
+      border: 1px solid var(--br-fio-forte, #d6d6d6);
+      background: var(--br-btn, #fff);
+      color: var(--br-texto-2, #4a4a4a);
     }
 
     &--primary {

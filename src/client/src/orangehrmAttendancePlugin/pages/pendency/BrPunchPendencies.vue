@@ -381,7 +381,7 @@ export default {
   grid-template-columns: 6rem 1fr auto;
   gap: 1rem;
   padding: 1rem 0;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid var(--br-fio, #ececec);
 
   @media (max-width: 640px) {
     grid-template-columns: 5rem 1fr;
@@ -392,7 +392,7 @@ export default {
   }
 
   &__intro {
-    color: #6c757c;
+    color: var(--br-texto-2, #6c757c);
     font-size: 0.9rem;
   }
 
@@ -407,7 +407,7 @@ export default {
     aspect-ratio: 1 / 1;
     border-radius: 0.75rem;
     overflow: hidden;
-    background: #f2f2f2;
+    background: var(--br-recuo, #f2f2f2);
 
     img {
       width: 100%;
@@ -422,7 +422,7 @@ export default {
       align-items: center;
       justify-content: center;
       gap: 0.25rem;
-      color: #8a8a8a;
+      color: var(--br-texto-3, #8a8a8a);
       font-size: 0.75rem;
       text-align: center;
     }
@@ -450,11 +450,11 @@ export default {
   }
 
   &__line {
-    color: #333;
+    color: var(--br-texto, #333);
   }
 
   &__muted {
-    color: #6c757c;
+    color: var(--br-texto-2, #6c757c);
     font-size: 0.82rem;
   }
 
@@ -467,8 +467,8 @@ export default {
   &__reason {
     padding: 0.1rem 0.55rem;
     border-radius: 1rem;
-    background: #fff1dc;
-    color: #8a5a00;
+    background: var(--br-ambar-tinta, #fff1dc);
+    color: var(--br-ambar-tx, #8a5a00);
     font-size: 0.78rem;
     font-weight: 600;
   }

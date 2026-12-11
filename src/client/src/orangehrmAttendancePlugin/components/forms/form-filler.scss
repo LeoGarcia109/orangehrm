@@ -6,10 +6,10 @@
 
 @import '../../pages/mobile/mobile-tokens';
 
-$ohrm-form-ink: #2c2c2c;
-$ohrm-form-muted: #4a4a4a;
-$ohrm-form-line: #e3e3e3;
-$ohrm-form-tint: #fff4ec;
+$ohrm-form-ink: var(--br-texto, #2c2c2c);
+$ohrm-form-muted: var(--br-texto-2, #4a4a4a);
+$ohrm-form-line: var(--br-fio, #e3e3e3);
+$ohrm-form-tint: var(--br-acc-tinta, #fff4ec);
 
 .ohrm-form {
   display: flex;
@@ -20,7 +20,7 @@ $ohrm-form-tint: #fff4ec;
 
   &__head,
   &__item {
-    background: #fff;
+    background: var(--br-mesa, #fff);
     border-radius: 1rem;
     padding: 1rem;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
@@ -73,13 +73,13 @@ $ohrm-form-tint: #fff4ec;
   }
 
   &__anonymous {
-    background: #eaf1fb;
-    color: #1f4f8a;
+    background: var(--br-azul-tinta, #eaf1fb);
+    color: var(--br-azul, #1f4f8a);
   }
 
   &__restored {
-    background: #e6f4ea;
-    color: #2e7d32;
+    background: var(--br-verde-tinta, #e6f4ea);
+    color: var(--br-verde, #2e7d32);
   }
 
   &__item {
@@ -88,7 +88,7 @@ $ohrm-form-tint: #fff4ec;
     transition: border-color 0.2s;
 
     &--content {
-      background: #fafafa;
+      background: var(--br-recuo, #fafafa);
       box-shadow: none;
       border: 1px dashed $ohrm-form-line;
     }
@@ -256,9 +256,9 @@ $ohrm-form-tint: #fff4ec;
     min-height: 3rem;
     margin-top: 0.85rem;
     padding: 0.6rem 0.85rem;
-    border: 1px solid #d6d6d6;
+    border: 1px solid var(--br-fio-forte, #d6d6d6);
     border-radius: 0.7rem;
-    background: #fff;
+    background: var(--br-campo, #fff);
     // 16px keeps iOS Safari from zooming the page in on focus
     font-size: 16px;
     font-family: inherit;
@@ -267,7 +267,7 @@ $ohrm-form-tint: #fff4ec;
     &:focus {
       outline: none;
       border-color: $ohrm-mobile-orange;
-      box-shadow: 0 0 0 3px rgba(255, 123, 29, 0.18);
+      box-shadow: 0 0 0 3px var(--br-acc-halo, rgba(255, 123, 29, 0.18));
     }
   }
 
@@ -288,7 +288,7 @@ $ohrm-form-tint: #fff4ec;
     min-height: 3rem;
     border: 1px solid $ohrm-form-line;
     border-radius: 0.7rem;
-    background: #fff;
+    background: var(--br-btn, #fff);
     font-size: 0.95rem;
     font-weight: 700;
     color: $ohrm-form-muted;
@@ -306,8 +306,8 @@ $ohrm-form-tint: #fff4ec;
     margin: 0;
     padding: 0.7rem 0.85rem;
     border-radius: 0.7rem;
-    background: #fdecef;
-    color: #c62828;
+    background: var(--br-vermelho-tinta, #fdecef);
+    color: var(--br-vermelho, #c62828);
     font-size: 0.85rem;
     font-weight: 600;
     line-height: 1.45;
@@ -315,9 +315,9 @@ $ohrm-form-tint: #fff4ec;
 
   &__confirm {
     padding: 1rem;
-    border: 1px solid #f0e2d6;
+    border: 1px solid var(--br-fio, #f0e2d6);
     border-radius: 1rem;
-    background: #fffaf5;
+    background: var(--br-acc-tinta, #fffaf5);
   }
 
   &__confirm-text {
@@ -342,8 +342,8 @@ $ohrm-form-tint: #fff4ec;
     -webkit-tap-highlight-color: transparent;
 
     &--secondary {
-      border: 1px solid #d6d6d6;
-      background: #fff;
+      border: 1px solid var(--br-fio-forte, #d6d6d6);
+      background: var(--br-btn, #fff);
       color: $ohrm-form-muted;
     }
 

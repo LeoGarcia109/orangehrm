@@ -3,9 +3,9 @@
 // CSS never reaches the inside of a child component), so the colours live
 // here and every sheet imports them.
 
-$ohrm-mobile-orange: #ff7b1d;
-$ohrm-mobile-orange-dark: #f35c17;
-$ohrm-mobile-green: #46b080;
-$ohrm-mobile-red: #d0453d;
-$ohrm-mobile-gray: #6c757c;
-$ohrm-mobile-bg: #f7f7f7;
+$ohrm-mobile-orange: var(--br-acc, #ff7b1d);
+$ohrm-mobile-orange-dark: var(--br-acc-2, #f35c17);
+$ohrm-mobile-green: var(--br-verde, #46b080);
+$ohrm-mobile-red: var(--br-vermelho, #d0453d);
+$ohrm-mobile-gray: var(--br-texto-2, #6c757c);
+$ohrm-mobile-bg: var(--br-chao, #f7f7f7);

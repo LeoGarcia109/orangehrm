@@ -518,7 +518,7 @@ export default {
   gap: 1rem;
   justify-content: space-between;
   padding: 0.75rem 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--br-fio, #f0f0f0);
   font-size: 0.85rem;
 
   &__body {
@@ -551,18 +551,18 @@ export default {
     gap: 0.5rem;
     align-items: center;
     padding: 0.4rem 0.6rem;
-    border: 1px solid #e8eaef;
+    border: 1px solid var(--br-fio, #e8eaef);
     border-radius: 0.5rem;
     font-size: 0.85rem;
     cursor: pointer;
 
     &.is-selected {
-      border-color: #ff7b1d;
+      border-color: var(--br-acc, #ff7b1d);
     }
   }
 
   &__contest {
-    color: #c62828;
+    color: var(--br-vermelho, #c62828);
     font-weight: 600;
   }
 

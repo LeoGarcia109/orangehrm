@@ -9,11 +9,85 @@
  * base.html.twig): conta ao ERP o nome da pagina, para o titulo da janela
  * ("Ponto e Pessoas › Lista de funcionarios"). O alvo do postMessage e' a
  * origem do ERP.
+ *
+ * O tema claro/escuro: dentro do ERP segue a janela do ERP (pede com
+ * "orange-quer-tema", recebe "erp-tema"); direto, o sistema ou o botao da
+ * barra. Ver VISUAL-ERP.md, secao "O escuro".
  */
 (function () {
   var NO_ERP = document.documentElement.classList.contains("sp-no-erp");
   var ERP = "https://erp.seuposto.app";
   var ultimo = "";
+
+  /*
+   * O tema (tema.css bloco 14). A linha do <head> ja' pos data-sp-tema antes
+   * de pintar; aqui fica o que muda depois:
+   * - dentro do ERP: pede o tema a' janela do ERP e segue o que ela mandar
+   *   ({tipo: "erp-tema", tema: "claro"|"escuro"}), guardando o ultimo em
+   *   sp-tema-erp para a proxima pagina ja' nascer certa;
+   * - direto: segue o sistema (prefers-color-scheme) ate' a pessoa trocar no
+   *   botao da barra; a troca fica em sp-tema. Trocar de volta para o que o
+   *   sistema ja' mostra apaga a troca e volta a seguir o sistema.
+   */
+  var raiz = document.documentElement;
+  var CHAVE = NO_ERP ? "sp-tema-erp" : "sp-tema";
+  var COR_BARRA = { claro: "#F2F0EC", escuro: "#0a0a0f" };
+  function ler(chave) { try { return localStorage.getItem(chave); } catch (e) { return null; } }
+  function gravar(chave, valor) {
+    try { if (valor) localStorage.setItem(chave, valor); else localStorage.removeItem(chave); } catch (e) { /* sem armazenamento: vale so' nesta pagina */ }
+  }
+  function valido(t) { return t === "claro" || t === "escuro"; }
+  var consulta = null;
+  try { consulta = window.matchMedia("(prefers-color-scheme: dark)"); } catch (e) { consulta = null; }
+  function doSistema() { return consulta && consulta.matches ? "escuro" : "claro"; }
+  function temaAtual() { return raiz.getAttribute("data-sp-tema") === "escuro" ? "escuro" : "claro"; }
+  function aplicarTema(t) {
+    if (!valido(t)) return;
+    if (raiz.getAttribute("data-sp-tema") !== t) raiz.setAttribute("data-sp-tema", t);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", COR_BARRA[t]);
+    var botao = document.querySelector(".sp-tema-botao");
+    if (botao) desenharBotao(botao, t);
+  }
+  // O botao da barra (so' direto, onde a barra existe): o rotulo diz para onde vai.
+  function desenharBotao(botao, t) {
+    var vai = t === "escuro" ? "claro" : "escuro";
+    var rotulo = vai === "escuro" ? "Tema escuro" : "Tema claro";
+    botao.setAttribute("aria-label", rotulo);
+    botao.setAttribute("title", rotulo);
+    botao.innerHTML = '<i class="oxd-icon bi-' + (vai === "escuro" ? "moon" : "sun") + '" aria-hidden="true"></i>';
+  }
+  function porBotao() {
+    if (NO_ERP || document.querySelector(".sp-tema-botao")) return;
+    var area = document.querySelector(".oxd-topbar-header-userarea");
+    if (!area) return;
+    var botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "sp-tema-botao";
+    desenharBotao(botao, temaAtual());
+    botao.addEventListener("click", function () {
+      var novo = temaAtual() === "escuro" ? "claro" : "escuro";
+      gravar(CHAVE, novo === doSistema() ? null : novo);
+      aplicarTema(novo);
+    });
+    area.insertBefore(botao, area.firstChild);
+  }
+  if (NO_ERP) {
+    window.addEventListener("message", function (evento) {
+      if (evento.origin !== ERP || evento.source !== window.parent) return;
+      var dados = evento.data;
+      if (!dados || dados.tipo !== "erp-tema" || !valido(dados.tema)) return;
+      gravar(CHAVE, dados.tema);
+      aplicarTema(dados.tema);
+    });
+    try { window.parent.postMessage({ tipo: "orange-quer-tema" }, ERP); } catch (e) { /* sem ERP: fica o guardado */ }
+  } else if (consulta) {
+    var seguirSistema = function () { if (!valido(ler(CHAVE))) aplicarTema(doSistema()); };
+    if (consulta.addEventListener) consulta.addEventListener("change", seguirSistema);
+    else if (consulta.addListener) consulta.addListener(seguirSistema);
+  }
+  aplicarTema(temaAtual());
+
   function nome() {
     var trilha = document.querySelector(".oxd-topbar-header-breadcrumb");
     if (!trilha) return "";
@@ -157,6 +231,7 @@
   var pedido = false;
   function aoMudar() {
     avisar();
+    porBotao();
     if (pedido) return;
     pedido = true;
     requestAnimationFrame(function () { pedido = false; rotular(); });

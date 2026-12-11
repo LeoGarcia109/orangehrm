@@ -393,7 +393,7 @@ export default {
   box-sizing: border-box;
   min-height: 100vh;
   padding: 1.5rem 1rem;
-  background: #f6f7fb;
+  background: var(--br-chao, #f6f7fb);
   font-family: 'Nunito Sans', sans-serif;
 
   &__banner {
@@ -406,9 +406,9 @@ export default {
     max-width: 460px;
     margin: 0 auto;
     padding: 2rem 1.5rem;
-    border-top: 4px solid #ff7b1d;
+    border-top: 4px solid var(--br-acc, #ff7b1d);
     border-radius: 1rem;
-    background: #fff;
+    background: var(--br-mesa, #fff);
     text-align: center;
 
     &--wide {
@@ -421,7 +421,7 @@ export default {
     margin: 0;
     font-weight: 800;
     font-size: 1.2rem;
-    color: #ff7b1d;
+    color: var(--br-acc-tx, #ff7b1d);
   }
 
   &__clock {
@@ -437,24 +437,24 @@ export default {
   }
 
   &__muted {
-    color: #64728c;
+    color: var(--br-texto-2, #64728c);
     text-transform: capitalize;
   }
 
   &__ok {
     font-size: 3.5rem;
-    color: #2e7d32;
+    color: var(--br-verde, #2e7d32);
   }
 
   &__error {
-    color: #c62828;
+    color: var(--br-vermelho, #c62828);
   }
 
   &__input {
     width: 100%;
     box-sizing: border-box;
     padding: 0.9rem;
-    border: 1px solid #dfe2e8;
+    border: 1px solid var(--br-fio, #dfe2e8);
     border-radius: 0.7rem;
     font-size: 1.6rem;
     text-align: center;
@@ -474,12 +474,12 @@ export default {
     margin-bottom: 0.8rem;
     font-size: 0.8rem;
     font-weight: 700;
-    color: #5c5c5c;
+    color: var(--br-texto-2, #5c5c5c);
 
     input,
     select {
       padding: 0.6rem;
-      border: 1px solid #dfe2e8;
+      border: 1px solid var(--br-fio, #dfe2e8);
       border-radius: 0.6rem;
       font: inherit;
       font-weight: 400;
@@ -493,7 +493,7 @@ export default {
     padding: 1rem;
     border: none;
     border-radius: 0.8rem;
-    background: #ff7b1d;
+    background: var(--br-acc, #ff7b1d);
     color: #fff;
     font: inherit;
     font-size: 1.1rem;
@@ -501,9 +501,9 @@ export default {
     cursor: pointer;
 
     &--ghost {
-      background: #fff;
-      border: 1px solid #ff7b1d;
-      color: #ff7b1d;
+      background: var(--br-btn, #fff);
+      border: 1px solid var(--br-acc, #ff7b1d);
+      color: var(--br-acc-tx, #ff7b1d);
     }
   }
 }
