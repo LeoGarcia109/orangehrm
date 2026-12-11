@@ -91,6 +91,16 @@
                 :disabled="!hasUpdatePermissions"
               />
             </oxd-grid-item>
+            <oxd-grid-item>
+              <oxd-input-field
+                v-model="job.modalidade"
+                type="select"
+                label="Modalidade"
+                :options="modalidades"
+                :show-empty-selector="false"
+                :disabled="!hasUpdatePermissions"
+              />
+            </oxd-grid-item>
           </oxd-grid>
         </oxd-form-row>
         <oxd-divider />
@@ -215,7 +225,14 @@ const jobDetailsModel = {
   jobCategoryId: [],
   subunitId: [],
   locationId: [],
+  modalidade: null,
 };
+
+// BR (030): integral (padrao) ou horista, no lugar dos cargos "... HORISTA"
+const MODALIDADES = [
+  {id: 'INTEGRAL', label: 'Integral'},
+  {id: 'HORISTA', label: 'Horista'},
+];
 
 const contractDetailsModel = {
   startDate: '',
@@ -298,6 +315,7 @@ export default {
       contract: {...contractDetailsModel},
       termination: null,
       showTerminateModal: false,
+      modalidades: MODALIDADES,
       rules: {
         joinedDate: [validDateFormat(this.userDateFormat)],
         startDate: [validDateFormat(this.userDateFormat)],
@@ -392,6 +410,7 @@ export default {
             subunitId: this.job.subunitId?.id,
             empStatusId: this.job.empStatusId?.id,
             locationId: this.job.locationId?.id,
+            modalidade: this.job.modalidade?.id ?? 'INTEGRAL',
           },
         })
         .then((response) => {
@@ -486,6 +505,9 @@ export default {
       this.job.locationId = this.locations.find(
         (item) => item.id === data.location?.id,
       );
+      this.job.modalidade =
+        MODALIDADES.find((item) => item.id === data.modalidade) ??
+        MODALIDADES[0];
       this.termination = data.employeeTerminationRecord;
     },
   },

@@ -50,6 +50,7 @@ import BrProfileCompare from './pages/jobfit/BrProfileCompare.vue';
 import BrEscalas from './pages/escala/BrEscalas.vue';
 import BrRegraPonto from './pages/escala/BrRegraPonto.vue';
 import BrInconsistencias from './pages/escala/BrInconsistencias.vue';
+import BrBancoHoras from './pages/escala/BrBancoHoras.vue';
 
 export default {
   'attendance-punch-in': PunchIn,
@@ -76,6 +77,7 @@ export default {
   'br-escalas': BrEscalas,
   'br-regra-ponto': BrRegraPonto,
   'br-inconsistencias': BrInconsistencias,
+  'br-banco-horas': BrBancoHoras,
   'br-timesheets': BrTimesheets,
   'br-my-forms': BrMyForms,
   'br-forms': BrForms,

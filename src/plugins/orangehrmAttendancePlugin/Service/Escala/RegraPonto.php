@@ -48,7 +48,21 @@ final class RegraPonto
         'alertaHeDiaMin' => 120,
         'alertaHeSemanaMin' => 600,
         'alertaSaldoNegativoMin' => 120,
+        // 030: o alerta de saldo negativo no dia foi descartado pelo RH (11/12/2026)
+        'alertaSaldoNegativoAtivo' => false,
+        // 030: o dia em que o banco de horas passa a contar no Orange (a vespera
+        // da troca da Solides). null = ainda nao definido: as telas contam do
+        // inicio do mes do ponto atual e o fechamento nao pode ser registrado.
+        'bhInicio' => null,
+        // 030: o que acontece com o credito que passou da validade.
+        //   MANTER - continua no saldo, marcado como vencido (e' o primeiro a ser
+        //            usado: compensacao ou hora extra paga). Padrao.
+        //   ZERAR  - sai do saldo no mes seguinte ao da validade (fica listado como perdido).
+        'bhVencimento' => 'MANTER',
     ];
+
+    public const VENCIMENTO_MANTER = 'MANTER';
+    public const VENCIMENTO_ZERAR = 'ZERAR';
 
     /** @var array<string, mixed> */
     private array $v;
@@ -71,6 +85,18 @@ final class RegraPonto
         }
         if ($v['bhValidadeMeses'] < 1 || $v['bhValidadeMeses'] > 24) {
             throw new InvalidArgumentException('Validade do banco de horas entre 1 e 24 meses');
+        }
+        if (!in_array($v['bhVencimento'], [self::VENCIMENTO_MANTER, self::VENCIMENTO_ZERAR], true)) {
+            throw new InvalidArgumentException('Credito vencido: MANTER ou ZERAR');
+        }
+        if ($v['bhInicio'] === '') {
+            $v['bhInicio'] = null;
+        }
+        if ($v['bhInicio'] !== null) {
+            $d = DateTimeImmutable::createFromFormat('!Y-m-d', (string)$v['bhInicio']);
+            if ($d === false || $d->format('Y-m-d') !== $v['bhInicio']) {
+                throw new InvalidArgumentException('Inicio do banco de horas: data invalida');
+            }
         }
         Jornada::minutosDoHorario($v['noturnaInicio']);
         Jornada::minutosDoHorario($v['noturnaFim']);
@@ -113,6 +139,16 @@ final class RegraPonto
     public function noturnaFicta(): bool
     {
         return (bool)$this->v['noturnaFicta'];
+    }
+
+    public function bhInicio(): ?string
+    {
+        return $this->v['bhInicio'];
+    }
+
+    public function bhVencimento(): string
+    {
+        return (string)$this->v['bhVencimento'];
     }
 
     /**

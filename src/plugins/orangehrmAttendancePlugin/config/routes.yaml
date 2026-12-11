@@ -695,3 +695,30 @@ apiv2_attendance_br_punch_pin_offline:
   methods: [ GET ]
   defaults:
     _api: OrangeHRM\Attendance\Api\PunchPinOfflineAPI
+
+# BR (030): banco de horas -- saldo por periodo, movimentos (so' de inserir) e fechamento do dia 19
+apiv2_attendance_br_banco_horas:
+  path: /api/v2/attendance/br/banco-horas
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\BancoHorasAPI
+
+apiv2_attendance_br_banco_horas_movimentos:
+  path: /api/v2/attendance/br/banco-horas/movimentos
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, POST ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\BancoHorasMovimentoAPI
+
+apiv2_attendance_br_banco_horas_fechamento:
+  path: /api/v2/attendance/br/banco-horas/fechamento
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, POST ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\BancoHorasFechamentoAPI
+
+attendance_br_banco_horas_page:
+  path: /attendance/brBancoHoras
+  controller: OrangeHRM\Attendance\Controller\BrBancoHorasController::handle
+  methods: [ GET ]

@@ -33,7 +33,12 @@ use OrangeHRM\Attendance\Service\PunchPendencyRules;
 class EscalaRepositorio
 {
     /** Motivos de falta que, aprovados, abonam o dia (os outros descontam, como "falta justificada nao abonada"). */
-    public const MOTIVOS_QUE_ABONAM = ['ATESTADO_MEDICO', 'DECLARACAO_COMPARECIMENTO'];
+    /**
+     * Regra do RH (Ruan, 11/12/2026, migracao 030): abono aprovado e' abono, nao
+     * aprovado e' falta. Toda justificativa APROVADA na caixa de faltas abona o
+     * dia, qualquer que seja o motivo; pendente ou recusada vira falta.
+     */
+    public const MOTIVOS_QUE_ABONAM = ['ATESTADO_MEDICO', 'DECLARACAO_COMPARECIMENTO', 'FALTA_JUSTIFICADA', 'OUTRO'];
 
     private Connection $db;
     /** @var array<int, Escala> */
@@ -409,6 +414,9 @@ class EscalaRepositorio
             'alerta_he_dia_min' => $v['alertaHeDiaMin'],
             'alerta_he_semana_min' => $v['alertaHeSemanaMin'],
             'alerta_saldo_negativo_min' => $v['alertaSaldoNegativoMin'],
+            'alerta_saldo_negativo_ativo' => (int)$v['alertaSaldoNegativoAtivo'],
+            'bh_inicio' => $v['bhInicio'],
+            'bh_vencimento' => $v['bhVencimento'],
             'atualizado_por' => $userId,
         ];
         $l = $this->linhaRegra();
@@ -443,6 +451,10 @@ class EscalaRepositorio
             'alertaHeDiaMin' => (int)$l['alerta_he_dia_min'],
             'alertaHeSemanaMin' => (int)$l['alerta_he_semana_min'],
             'alertaSaldoNegativoMin' => (int)$l['alerta_saldo_negativo_min'],
+            // 030 (antes dela as colunas nao existem: fica o padrao)
+            'alertaSaldoNegativoAtivo' => (bool)($l['alerta_saldo_negativo_ativo'] ?? false),
+            'bhInicio' => $l['bh_inicio'] ?? null,
+            'bhVencimento' => $l['bh_vencimento'] ?? RegraPonto::VENCIMENTO_MANTER,
         ];
     }
 
@@ -473,7 +485,7 @@ class EscalaRepositorio
     }
 
     /**
-     * Dias que nao se cobram: atestado (ou declaracao) aprovado pelo RH, e
+     * Dias que nao se cobram: justificativa aprovada pelo RH (qualquer motivo, 030), e
      * ferias/folga lancadas no modulo de Folgas do Orange (agendadas ou gozadas).
      *
      * @return array<string, true>
@@ -481,9 +493,10 @@ class EscalaRepositorio
     public function abonos(int $empNumber, DateTimeInterface $inicio, DateTimeInterface $fim): array
     {
         $out = [];
+        $motivos = implode(', ', array_fill(0, count(self::MOTIVOS_QUE_ABONAM), '?'));
         $linhas = $this->db->fetchAllAssociative(
             "SELECT from_date, to_date FROM ohrm_br_absence_justification
-              WHERE employee_id = ? AND status = 'APPROVED' AND reason_type IN (?, ?)
+              WHERE employee_id = ? AND status = 'APPROVED' AND reason_type IN ($motivos)
                 AND to_date >= ? AND from_date <= ?",
             array_merge([$empNumber], self::MOTIVOS_QUE_ABONAM, [$inicio->format('Y-m-d'), $fim->format('Y-m-d')])
         );

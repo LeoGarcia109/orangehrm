@@ -156,7 +156,33 @@
         <p class="br-escala__ajuda">
           O saldo de cada mês civil (1 a 30/31 — não o mês do ponto) vale por
           {{ regra.bhValidadeMeses }} meses: o de novembro vale até o fim de
-          {{ validadeExemplo }}. Faltas descontam do banco.
+          {{ validadeExemplo }}. Faltas descontam do banco. Hora extra paga sai
+          do banco, e o negativo que sobra no fechamento é descontado na folha
+          (Ponto › Frequência › Banco de horas).
+        </p>
+        <div class="br-escala__form">
+          <label>
+            Começa no Orange em
+            <input
+              v-model="regra.bhInicio"
+              type="date"
+              class="br-escala__campo"
+            />
+          </label>
+          <label>
+            Crédito vencido
+            <select v-model="regra.bhVencimento" class="br-escala__campo">
+              <option value="MANTER">
+                Fica no saldo, marcado (é o primeiro a ser usado)
+              </option>
+              <option value="ZERAR">Sai do saldo (perdido)</option>
+            </select>
+          </label>
+        </div>
+        <p class="br-escala__ajuda">
+          "Começa no Orange em" é o dia em que o banco passa a contar aqui (a
+          troca da Sólides). Sem ele, a tela do banco conta do início do mês do
+          ponto atual e o fechamento não pode ser registrado.
         </p>
 
         <div class="br-escala__secao">Hora extra</div>
@@ -211,11 +237,16 @@
               class="br-escala__campo br-escala__hora"
             />
           </label>
+          <label class="br-escala__check">
+            <input v-model="regra.alertaSaldoNegativoAtivo" type="checkbox" />
+            Alertar saldo negativo no dia (descartado pelo RH)
+          </label>
           <label>
             Saldo negativo no dia acima de
             <input
               v-model="hora.alertaSaldoNegativoMin"
               class="br-escala__campo br-escala__hora"
+              :disabled="!regra.alertaSaldoNegativoAtivo"
             />
           </label>
         </div>
@@ -309,6 +340,7 @@ export default {
     },
     salvar() {
       const corpo = {...this.regra};
+      corpo.bhInicio = corpo.bhInicio || null;
       delete corpo.vigenteDesde;
       delete corpo.atualizadoEm;
       for (const c of EM_HORAS) {

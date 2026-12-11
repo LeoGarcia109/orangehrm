@@ -70,6 +70,8 @@ class ErpPessoasController extends AbstractController implements PublicControlle
             'nome' => trim(preg_replace('/\s+/', ' ', $p['emp_firstname'] . ' ' . $p['emp_middle_name'] . ' ' . $p['emp_lastname'])),
             'cpf' => $p['emp_ssn_num'] !== null && $p['emp_ssn_num'] !== '' ? preg_replace('/\D/', '', $p['emp_ssn_num']) : null,
             'cargo' => $p['cargo'],
+            // 030: INTEGRAL ou HORISTA (o ERP ainda nao le; campo a mais nao quebra a leitura)
+            'modalidade' => $p['modalidade'],
             'unidadeId' => $p['work_station'] !== null ? (int)$p['work_station'] : null,
             'admissao' => $p['joined_date'],
             'desligamento' => $p['termination_date'] !== null
@@ -79,7 +81,7 @@ class ErpPessoasController extends AbstractController implements PublicControlle
             'erpIds' => $vinculos['FUNCIONARIO'][(int)$p['emp_number']] ?? [],
         ], $con->fetchAllAssociative(
             'SELECT e.emp_number, e.emp_firstname, e.emp_middle_name, e.emp_lastname, e.emp_ssn_num, e.work_station,
-                    e.joined_date, e.purged_at, j.job_title AS cargo, t.termination_date, t.note, r.name AS motivo
+                    e.joined_date, e.purged_at, e.modalidade, j.job_title AS cargo, t.termination_date, t.note, r.name AS motivo
              FROM hs_hr_employee e
              LEFT JOIN ohrm_job_title j ON j.id = e.job_title_code
              LEFT JOIN ohrm_emp_termination t ON t.id = e.termination_id
