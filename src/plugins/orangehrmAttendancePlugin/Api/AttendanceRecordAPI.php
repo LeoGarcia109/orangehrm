@@ -24,6 +24,9 @@ use DateTimeZone;
 use OrangeHRM\Attendance\Api\Model\AttendanceRecordModel;
 use OrangeHRM\Attendance\Api\Model\DetailedAttendanceRecordModel;
 use OrangeHRM\Attendance\Exception\AttendanceServiceException;
+use OrangeHRM\Attendance\Exception\PunchOwnershipException;
+use OrangeHRM\Attendance\Service\AttendanceAuditService;
+use OrangeHRM\Attendance\Service\PunchOwnershipRules;
 use OrangeHRM\Attendance\Traits\Service\AttendanceServiceTrait;
 use OrangeHRM\Core\Api\CommonParams;
 use OrangeHRM\Core\Api\V2\Endpoint;
@@ -38,8 +41,10 @@ use OrangeHRM\Core\Api\V2\Validator\Rule;
 use OrangeHRM\Core\Api\V2\Validator\Rules;
 use OrangeHRM\Core\Service\DateTimeHelperService;
 use OrangeHRM\Core\Traits\Auth\AuthUserTrait;
+use OrangeHRM\Core\Traits\ORM\EntityManagerHelperTrait;
 use OrangeHRM\Core\Traits\Service\DateTimeHelperTrait;
 use OrangeHRM\Core\Traits\UserRoleManagerTrait;
+use OrangeHRM\Entity\AttendanceAuditLog;
 use OrangeHRM\Entity\AttendanceRecord;
 use OrangeHRM\Entity\Employee;
 use OrangeHRM\Entity\WorkflowStateMachine;
@@ -50,6 +55,7 @@ class AttendanceRecordAPI extends Endpoint implements ResourceEndpoint
     use AuthUserTrait;
     use UserRoleManagerTrait;
     use DateTimeHelperTrait;
+    use EntityManagerHelperTrait;
 
     public const PARAMETER_PUNCH_IN_DATE = 'punchInDate';
     public const PARAMETER_PUNCH_IN_TIME = 'punchInTime';
@@ -193,6 +199,21 @@ class AttendanceRecordAPI extends Endpoint implements ResourceEndpoint
         );
         $attendanceRecord = $this->getAttendanceService()->getAttendanceDao()->getAttendanceRecordById($recordId);
         $this->throwRecordNotFoundExceptionIfNotExist($attendanceRecord, AttendanceRecord::class);
+        // BR (023): so' o proprio funcionario mexe na batida dele; a tentativa fica na trilha.
+        if (!PunchOwnershipRules::isOwner(
+            $this->getAuthUser()->getEmpNumber(),
+            $attendanceRecord->getEmployee()->getEmpNumber()
+        )) {
+            (new AttendanceAuditService($this->getEntityManager()))->logBr(
+                $attendanceRecord,
+                AttendanceAuditLog::ACTION_BLOCKED,
+                null,
+                null,
+                null,
+                'Tentativa de mudar horario de batida de outra pessoa'
+            );
+            throw $this->getForbiddenException(PunchOwnershipException::notTheOwner()->getMessage());
+        }
         if (!$this->isAuthUserAllowedToPerformTheActions($attendanceRecord)) {
             throw $this->getForbiddenException();
         }

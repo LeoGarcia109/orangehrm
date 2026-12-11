@@ -37,6 +37,8 @@ use OrangeHRM\Attendance\Service\PunchPhotoRules;
 use OrangeHRM\Attendance\Service\PunchPhotoService;
 use OrangeHRM\Attendance\Service\PunchRuleSettings;
 use OrangeHRM\Attendance\Service\ProxyPunchGuard;
+use OrangeHRM\Attendance\Service\PunchOwnershipRules;
+use OrangeHRM\Attendance\Exception\PunchOwnershipException;
 use OrangeHRM\Attendance\Traits\Service\AttendanceServiceTrait;
 use OrangeHRM\Core\Api\CommonParams;
 use OrangeHRM\Core\Api\V2\CrudEndpoint;
@@ -58,6 +60,7 @@ use OrangeHRM\Core\Traits\ORM\EntityManagerHelperTrait;
 use OrangeHRM\Core\Traits\Service\DateTimeHelperTrait;
 use OrangeHRM\Core\Traits\Service\NumberHelperTrait;
 use OrangeHRM\Core\Traits\UserRoleManagerTrait;
+use OrangeHRM\Entity\AttendanceAuditLog;
 use OrangeHRM\Entity\AttendanceRecord;
 use OrangeHRM\Entity\Employee;
 use OrangeHRM\Entity\WorkflowStateMachine;
@@ -317,6 +320,7 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
      */
     public function create(): EndpointResourceResult
     {
+        $this->assertPunchByOwnerOnly();
         $this->beginTransaction();
         try {
             list(
@@ -605,6 +609,11 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
                 CommonParams::PARAMETER_EMP_NUMBER,
                 $this->getAuthUser()->getEmpNumber()
             );
+            // BR (023): ninguem apaga a batida de outra pessoa; a tentativa fica na trilha.
+            if (!PunchOwnershipRules::isOwner($this->getAuthUser()->getEmpNumber(), $attendanceRecordOwnedEmpNumber)) {
+                $this->logBlockedAttempt($attendanceRecordIds, 'Tentativa de apagar batida de outra pessoa');
+                throw $this->getForbiddenException(PunchOwnershipException::notTheOwner()->getMessage());
+            }
             if (!$this->isAuthUserAllowedToPerformDeleteActions($attendanceRecordOwnedEmpNumber)) {
                 throw $this->getForbiddenException();
             }
@@ -729,6 +738,7 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
      */
     public function update(): EndpointResult
     {
+        $this->assertPunchByOwnerOnly();
         try {
             list(
                 $empNumber,
@@ -855,6 +865,33 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
      *
      * @return bool
      */
+    /**
+     * BR (023, regra do HRR de 10/12/2026): batida so' o proprio funcionario,
+     * pela tela de ponto (/api/v2/attendance/records, MyAttendanceRecordAPI).
+     * Esta rota (/employees/{empNumber}/records) era a batida em nome de outro
+     * (procuracao) -- e, para a propria pessoa, pulava a conferencia do
+     * relogio. Fechada para criar e fechar batida; corrigir e' pedido de
+     * correcao (AttendanceRetificationAPI).
+     */
+    protected function assertPunchByOwnerOnly(): void
+    {
+        throw $this->getForbiddenException(PunchOwnershipException::notTheOwner()->getMessage());
+    }
+
+    /**
+     * @param array $recordIds
+     */
+    protected function logBlockedAttempt(array $recordIds, string $note): void
+    {
+        $audit = new AttendanceAuditService($this->getEntityManager());
+        foreach ($recordIds as $id) {
+            $record = $this->getAttendanceService()->getAttendanceDao()->getAttendanceRecordById((int)$id);
+            if ($record instanceof AttendanceRecord) {
+                $audit->logBr($record, AttendanceAuditLog::ACTION_BLOCKED, null, null, null, $note);
+            }
+        }
+    }
+
     protected function isGeofenceApplicable(): bool
     {
         return $this->getAuthUser()->getEmpNumber() === $this->getEmpNumber();

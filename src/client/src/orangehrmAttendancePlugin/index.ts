@@ -27,6 +27,7 @@ import BrazilWorkTimeReport from './pages/BrazilWorkTimeReport.vue';
 import MobileAttendance from './pages/mobile/MobileAttendance.vue';
 import GeofenceLocations from './pages/geofence/GeofenceLocations.vue';
 import BrPunchPendencies from './pages/pendency/BrPunchPendencies.vue';
+import BrPunchCorrections from './pages/pendency/BrPunchCorrections.vue';
 import BrEmployeeGeofence from './pages/pendency/BrEmployeeGeofence.vue';
 import BrAnnouncements from './pages/inbox/BrAnnouncements.vue';
 import BrAbsences from './pages/inbox/BrAbsences.vue';
@@ -58,6 +59,7 @@ export default {
   'mobile-attendance': MobileAttendance,
   'geofence-locations': GeofenceLocations,
   'br-punch-pendencies': BrPunchPendencies,
+  'br-punch-corrections': BrPunchCorrections,
   'br-employee-geofence': BrEmployeeGeofence,
   'br-announcements': BrAnnouncements,
   'br-absences': BrAbsences,

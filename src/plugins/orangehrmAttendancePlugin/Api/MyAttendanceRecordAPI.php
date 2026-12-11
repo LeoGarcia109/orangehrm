@@ -60,6 +60,14 @@ class MyAttendanceRecordAPI extends EmployeeAttendanceRecordAPI
     /**
      * @inheritDoc
      */
+    /**
+     * BR (023): aqui a batida e' sempre do proprio usuario (o empNumber vem do
+     * login), com a conferencia do relogio. E' o unico caminho de bater.
+     */
+    protected function assertPunchByOwnerOnly(): void
+    {
+    }
+
     protected function extractPunchDateTime(string $dateTime, float $timezoneOffset): DateTime
     {
         $timezone = $this->getDateTimeHelper()->getTimezoneByTimezoneOffset($timezoneOffset);

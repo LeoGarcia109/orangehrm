@@ -48,6 +48,12 @@ por pessoa > Regras da batida. Ver [FOTO-E-CERCA.md](FOTO-E-CERCA.md).
 O calculo de jornada so' conta registro com `br_pendency_status` NULL ou
 APPROVED (`PunchPendencyRules::DQL_COUNTS_FOR_CALCULATION`).
 
+## A batida e' so' do funcionario (2026-12-10, migracao 023)
+
+Ninguem alem do proprio funcionario cria, muda ou apaga batida dele (nem RH,
+nem Admin, nem gestor). Corrigir e' pedido do funcionario que so' o RH decide.
+Ver [BATIDA-SO-DO-FUNCIONARIO.md](BATIDA-SO-DO-FUNCIONARIO.md).
+
 ## Migracoes SQL
 
 ```bash

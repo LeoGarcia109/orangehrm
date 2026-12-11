@@ -46,6 +46,11 @@ class AttendanceAuditLog
     public const ACTION_PENDENCY_REJECT = 'PENDENCY_REJECT';
     // BR (022): foto guardada junto com a batida
     public const ACTION_PHOTO = 'PHOTO';
+    // BR (023): tentativa de mexer na batida de outra pessoa, recusada
+    public const ACTION_BLOCKED = 'BLOCKED';
+    // BR (023): pedido de correcao do funcionario e a decisao do RH
+    public const ACTION_RECTIFY_APPROVE = 'RECTIFY_APPROVE';
+    public const ACTION_RECTIFY_REJECT = 'RECTIFY_REJECT';
 
     /**
      * @var int

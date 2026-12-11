@@ -24,8 +24,9 @@ isso tudo liga e desliga sem mexer em código.
 5. No histórico do celular, o registro mostra "Pendente", "Aprovada" ou
    "Recusada".
 
-Batida feita pelo gestor em nome de alguém (procuração) continua como antes:
-não pede foto, e no posto com cerca exige o motivo escrito.
+Batida feita por outra pessoa em nome do funcionário (procuração) **acabou na
+migração 023**: só o próprio funcionário bate e corrige o ponto dele (ver
+[BATIDA-SO-DO-FUNCIONARIO.md](BATIDA-SO-DO-FUNCIONARIO.md)).
 
 ## O que o gestor e o RH veem
 
@@ -108,7 +109,8 @@ menos (coordenada digitada); ou deslocamento de mais de 5 km a mais de 200 km/h
 desde a batida anterior.
 
 Uma batida recusada pelo gestor derruba o registro inteiro (entrada e saída
-ficam de fora do cálculo). Para acertar, o RH usa a retificação de sempre.
+ficam de fora do cálculo). Para acertar, o funcionário pede a correção
+(migração 023); o RH não lança por ele.
 
 ### Para o cálculo de jornada e banco de horas (escala, migração 021)
 

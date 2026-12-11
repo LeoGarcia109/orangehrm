@@ -75,7 +75,9 @@ class ViewEmployeeAttendanceController extends AbstractVueController
                 $rolesToInclude,
                 [Employee::class => $empNumber]
             );
-            if (in_array(WorkflowStateMachine::ATTENDANCE_ACTION_DELETE, array_keys($allowedWorkflowItems))) {
+            // BR (023): batida de outra pessoa nunca e' editavel (regra do HRR, 10/12/2026).
+            if ($empNumber === $loggedInUserEmpNumber
+                && in_array(WorkflowStateMachine::ATTENDANCE_ACTION_DELETE, array_keys($allowedWorkflowItems))) {
                 $component->addProp(new Prop('is-editable', Prop::TYPE_BOOLEAN, true));
             }
         } else {

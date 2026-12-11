@@ -36,6 +36,9 @@ class AttendanceRetification
     public const STATUS_APPROVED = 'APPROVED';
     public const STATUS_REJECTED = 'REJECTED';
 
+    public const KIND_FIX = 'CORRIGIR';
+    public const KIND_ADD = 'INCLUIR';
+
     /**
      * @var int
      *
@@ -46,12 +49,29 @@ class AttendanceRetification
     private int $id;
 
     /**
-     * @var AttendanceRecord
+     * BR (023): nulo enquanto o pedido e' de uma batida que faltou inteira;
+     * aprovado, aponta para a batida incluida.
+     *
+     * @var AttendanceRecord|null
      *
      * @ORM\ManyToOne(targetEntity="OrangeHRM\Entity\AttendanceRecord")
-     * @ORM\JoinColumn(name="original_record_id", referencedColumnName="id", nullable=false, onDelete="CASCADE")
+     * @ORM\JoinColumn(name="original_record_id", referencedColumnName="id", nullable=true, onDelete="CASCADE")
      */
-    private AttendanceRecord $originalRecord;
+    private ?AttendanceRecord $originalRecord = null;
+
+    /**
+     * BR (023): CORRIGIR (batida que existe) ou INCLUIR (batida que faltou).
+     *
+     * @ORM\Column(name="br_kind", type="string", length=10, nullable=false)
+     */
+    private string $kind = self::KIND_FIX;
+
+    /**
+     * BR (023): o que o RH escreveu ao decidir (obrigatorio ao recusar).
+     *
+     * @ORM\Column(name="decision_note", type="string", length=255, nullable=true)
+     */
+    private ?string $decisionNote = null;
 
     /**
      * @var Employee
@@ -183,9 +203,29 @@ class AttendanceRetification
         return $this->id;
     }
 
-    public function getOriginalRecord(): AttendanceRecord
+    public function getOriginalRecord(): ?AttendanceRecord
     {
         return $this->originalRecord;
+    }
+
+    public function getKind(): string
+    {
+        return $this->kind;
+    }
+
+    public function setKind(string $kind): void
+    {
+        $this->kind = $kind;
+    }
+
+    public function getDecisionNote(): ?string
+    {
+        return $this->decisionNote;
+    }
+
+    public function setDecisionNote(?string $decisionNote): void
+    {
+        $this->decisionNote = $decisionNote;
     }
 
     public function setOriginalRecord(AttendanceRecord $originalRecord): void

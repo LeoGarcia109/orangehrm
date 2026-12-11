@@ -338,6 +338,20 @@
     cursor: pointer;
   }
 
+  &__correction-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.75rem 0 5rem;
+    padding: 0.8rem 1rem;
+    border-radius: 0.75rem;
+    background: #fff;
+    color: $ohrm-mobile-orange;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
   &__history-empty {
     background: #fff;
     border-radius: 1rem;

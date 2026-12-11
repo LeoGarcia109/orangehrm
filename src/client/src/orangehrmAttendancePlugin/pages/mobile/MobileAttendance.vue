@@ -216,6 +216,12 @@
           {{ $t('general.total') }}: {{ historyTotalLabel }}
         </div>
       </section>
+
+      <!-- BR (023): so' o proprio funcionario corrige a batida dele -->
+      <a class="ohrm-mobile__correction-link" :href="correctionUrl">
+        <i class="oxd-icon bi-pencil-square"></i>
+        Bateu errado ou esqueceu de bater? Pedir correção
+      </a>
     </template>
 
     <!-- BR (022): a foto e' tirada na hora de bater, dentro da pagina -->
@@ -403,6 +409,9 @@ export default {
     };
   },
   computed: {
+    correctionUrl() {
+      return `${window.appGlobal.baseUrl}/attendance/brPunchCorrections`;
+    },
     formattedDate() {
       return formatDate(new Date(), this.jsDateFormat, {locale: this.locale});
     },
