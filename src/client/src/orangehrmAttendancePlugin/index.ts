@@ -32,6 +32,7 @@ import BrAccess from './pages/access/BrAccess.vue';
 import AccessPublic from './pages/access/AccessPublic.vue';
 import BrKiosk from './pages/access/BrKiosk.vue';
 import BrKioskDevices from './pages/access/BrKioskDevices.vue';
+import BrOnboarding from './pages/access/BrOnboarding.vue';
 import BrEmployeeGeofence from './pages/pendency/BrEmployeeGeofence.vue';
 import BrAnnouncements from './pages/inbox/BrAnnouncements.vue';
 import BrAbsences from './pages/inbox/BrAbsences.vue';
@@ -68,6 +69,7 @@ export default {
   'br-access-public': AccessPublic,
   'br-kiosk': BrKiosk,
   'br-kiosk-devices': BrKioskDevices,
+  'br-onboarding': BrOnboarding,
   'br-employee-geofence': BrEmployeeGeofence,
   'br-announcements': BrAnnouncements,
   'br-absences': BrAbsences,

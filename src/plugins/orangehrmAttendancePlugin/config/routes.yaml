@@ -674,3 +674,16 @@ apiv2_attendance_br_kiosk_devices:
   methods: [ GET, POST, DELETE ]
   defaults:
     _api: OrangeHRM\Attendance\Api\KioskDeviceAPI
+
+# BR (027): admissao pelo link
+attendance_br_onboarding_page:
+  path: /attendance/brOnboarding
+  controller: OrangeHRM\Attendance\Controller\BrOnboardingController::handle
+  methods: [ GET ]
+
+apiv2_attendance_br_onboardings:
+  path: /api/v2/attendance/br/onboardings
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET, PUT ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\OnboardingAPI

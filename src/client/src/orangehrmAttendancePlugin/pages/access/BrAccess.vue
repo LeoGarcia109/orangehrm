@@ -178,6 +178,13 @@
                 @click="generate([p.empNumber])"
               />
               <oxd-button
+                v-if="p.missing !== 'CPF' && p.status !== 'CADASTRADO'"
+                size="small"
+                display-type="ghost"
+                label="Link de admissão"
+                @click="generate([p.empNumber], true)"
+              />
+              <oxd-button
                 v-if="p.status === 'LINK_ENVIADO'"
                 size="small"
                 display-type="ghost"
@@ -285,10 +292,10 @@ export default {
           this.isLoading = false;
         });
     },
-    generate(empNumbers) {
+    generate(empNumbers, onboarding = false) {
       this.error = null;
       return this.http
-        .request({method: 'POST', data: {empNumbers}})
+        .request({method: 'POST', data: {empNumbers, onboarding}})
         .then((r) => {
           this.generated = [...r.data.data, ...this.generated];
           return this.load();

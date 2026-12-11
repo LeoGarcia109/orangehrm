@@ -29,6 +29,7 @@ final class AccessRules
 {
     public const PURPOSE_SIGNUP = 'CADASTRO';
     public const PURPOSE_RESET = 'REDEFINIR';
+    public const PURPOSE_ONBOARDING = 'ONBOARDING';
 
     public const STATUS_NO_LINK = 'SEM_LINK';
     public const STATUS_LINK_SENT = 'LINK_ENVIADO';
@@ -59,12 +60,13 @@ final class AccessRules
     /**
      * O que falta na ficha para a pessoa conseguir se identificar pelo link.
      */
-    public static function missingForLink(?string $cpf, ?DateTimeInterface $birthday): ?string
+    public static function missingForLink(?string $cpf, ?DateTimeInterface $birthday, bool $onboarding = false): ?string
     {
         if (strlen(self::digits($cpf)) !== 11) {
             return 'CPF';
         }
-        if ($birthday === null) {
+        // admitido novo: a data de nascimento ele mesmo preenche no onboarding
+        if ($birthday === null && !$onboarding) {
             return 'data de nascimento';
         }
         return null;
@@ -114,15 +116,17 @@ final class AccessRules
 
     public static function message(string $firstName, string $url, int $days, string $purpose): string
     {
-        $what = $purpose === self::PURPOSE_RESET
-            ? 'refazer a sua senha e o seu PIN do ponto'
-            : 'criar o seu acesso ao app de ponto do Grupo HRR (senha e PIN)';
+        $what = [
+            self::PURPOSE_RESET => 'refazer a sua senha e o seu PIN do ponto',
+            self::PURPOSE_ONBOARDING => 'fazer a sua admissao no Grupo HRR: preencher a ficha, mandar os documentos e criar o acesso ao app de ponto',
+        ][$purpose] ?? 'criar o seu acesso ao app de ponto do Grupo HRR (senha e PIN)';
         return sprintf(
-            "Ola, %s! Use este link para %s: %s\nO link vale %d dias e so pode ser usado uma vez. Nao passe para ninguem.",
+            "Ola, %s! Use este link para %s: %s\nO link vale %d dias%s. Nao passe para ninguem.",
             $firstName,
             $what,
             $url,
-            $days
+            $days,
+            $purpose === self::PURPOSE_ONBOARDING ? ' (ate o RH aprovar a sua ficha)' : ' e so pode ser usado uma vez'
         );
     }
 }

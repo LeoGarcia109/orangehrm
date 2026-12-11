@@ -91,6 +91,8 @@ class AccessLinkAPI extends Endpoint implements CollectionEndpoint
         $empNumbers = $p->getArrayOrNull(RequestParams::PARAM_TYPE_BODY, 'empNumbers') ?? [];
         $subunitId = $p->getIntOrNull(RequestParams::PARAM_TYPE_BODY, 'subunitId');
         $onlyWithout = $p->getBooleanOrNull(RequestParams::PARAM_TYPE_BODY, 'onlyWithoutAccess') ?? true;
+        // BR (027): link de admissao (ficha + documentos + senha e PIN)
+        $onboarding = $p->getBooleanOrNull(RequestParams::PARAM_TYPE_BODY, 'onboarding') === true;
         if ($subunitId !== null) {
             $empNumbers = $service->activeInUnit($subunitId);
         }
@@ -108,7 +110,7 @@ class AccessLinkAPI extends Endpoint implements CollectionEndpoint
         foreach ($empNumbers as $empNumber) {
             $contact = $service->contactFor($empNumber);
             try {
-                $link = $service->issueLink($empNumber, $me);
+                $link = $service->issueLink($empNumber, $me, $onboarding);
                 $out[] = $contact + [
                     'empNumber' => $empNumber,
                     'url' => $link['url'],
@@ -131,6 +133,9 @@ class AccessLinkAPI extends Endpoint implements CollectionEndpoint
             $this->getValidationDecorator()->notRequiredParamRule(new ParamRule('subunitId', new Rule(Rules::POSITIVE))),
             $this->getValidationDecorator()->notRequiredParamRule(
                 new ParamRule('onlyWithoutAccess', new Rule(Rules::BOOL_TYPE))
+            ),
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule('onboarding', new Rule(Rules::BOOL_TYPE))
             ),
         );
     }

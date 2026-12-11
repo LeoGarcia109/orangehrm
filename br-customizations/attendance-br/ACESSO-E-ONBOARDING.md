@@ -68,3 +68,128 @@ nada pode permitir que a empresa bata o ponto pelo funcionário (ver também
   - `attendance.br.pin.lock_minutes` (15)
   - `attendance.br.access.link_days` (7)
   - `attendance.br.access.auto_send` (desligado)
+
+## O que foi construído (publicado em 10/12/2026)
+
+### Fase 1: acesso e PIN (migração 025)
+
+- **Ponto › Acesso ao app** (`/attendance/brAccess`, só para Admin e RH):
+  - lista os ativos com a situação, com filtro por posto, nome e situação;
+  - "Gerar link" para uma pessoa, ou "Gerar links do posto" para quem ainda não tem acesso nem link ativo;
+  - "Link para refazer" para quem já tem acesso;
+  - "Cancelar link".
+- **O link aparece só na hora em que é gerado**, porque o banco guarda só o hash. Junto vêm "Copiar link", "WhatsApp" (`wa.me` com a mensagem pronta) e "E-mail" (`mailto:`). Para mandar de novo, gera-se outro.
+- **Página do link** (`/attendance/brAcesso/{token}`, pública), em quatro passos:
+  1. CPF + nascimento;
+  2. senha, conferida pela política do Orange no servidor;
+  3. PIN, conferido pelas regras de `PinRules`;
+  4. selfie pela câmera.
+
+  O usuário é criado como ESS com o CPF de nome; quem já tem usuário só troca a senha. A selfie vai para a foto da ficha.
+- **PIN em toda batida:**
+  - celular e computador pedem o PIN antes da foto;
+  - o servidor confere em `MyAttendanceRecordAPI`;
+  - na batida offline, o PIN digitado fica na fila do aparelho até sincronizar.
+- **Peças:** `AccessService`, `PunchPinService`, `PinRules`, `AccessRules`, `AccessLinkAPI`, `AccessPublic*Controller`, `PunchPinPad.vue`, `BrAccess.vue`, `AccessPublic.vue`.
+
+### Fase 2: ponto do posto (migração 026)
+
+- **Ponto › Ponto do posto** (`/attendance/brKioskDevices`, Admin e RH):
+  - no computador do posto, escolher o posto e "Registrar este computador";
+  - o token fica no `localStorage` do navegador;
+  - a lista de aparelhos mostra o último uso e tem "Revogar".
+- **Quiosque** (`/attendance/brQuiosque`, público):
+  - o aparelho se identifica pelo cabeçalho `X-Br-Kiosk`;
+  - para bater: CPF → PIN → webcam → batida;
+  - a hora é a do servidor, e a batida é entrada ou saída conforme a última batida aberta;
+  - a batida passa pela regra da cerca com as coordenadas da cerca do posto do aparelho;
+  - quem bate em outro posto cai em pendência "Fora da cerca", como na 022;
+  - a trilha registra `KIOSK` com o aparelho e o posto;
+  - a tela volta ao início em 6 s depois da batida e em 45 s sem uso.
+- **Pedido de correção no quiosque:** CPF → PIN → escolher uma das 10 últimas batidas ou "esqueci de bater" → horário e motivo. Usa o mesmo serviço do app (`PunchCorrectionRequestService`) e avisa o RH.
+- CPF inexistente responde "CPF ou PIN errado", igual a PIN errado. Assim o quiosque não serve para consultar CPF.
+
+### Fase 3: admissão (migração 027)
+
+- **Link de admissão:** botão "Link de admissão" em Acesso ao app.
+  - Basta o CPF na ficha.
+  - Se a ficha não tem nascimento, a pessoa se identifica só pelo CPF.
+  - O link vale até o RH aprovar a ficha ou até vencer.
+- **Página do link**, com boas-vindas e três abas:
+  1. **Ficha:** os campos da seção B da Sólides, com os obrigatórios marcados.
+  2. **Documentos:** foto ou PDF, até 8 MB, gravados em `hs_hr_emp_attachment` com a descrição "Admissão: … (aguardando RH)".
+  3. **Senha e PIN:** o mesmo fluxo da fase 1; a selfie vira a foto da ficha.
+
+  "Enviar tudo para o RH" confere os campos obrigatórios, os documentos obrigatórios e se a senha e o PIN foram criados, e avisa RH e Admin.
+- **Ponto › Admissões** (`/attendance/brOnboarding`, Admin e RH):
+  - lista as admissões;
+  - abre a ficha e os documentos ("Ver" abre o anexo da ficha);
+  - aprova ou recusa cada documento, e a recusa pede motivo;
+  - "Devolver para corrigir" pede motivo, e a pessoa corrige pelo mesmo link;
+  - "Aprovar a ficha" só fica liberado com todos os documentos obrigatórios aprovados.
+  - A aba "Documentos e textos" define quais documentos são obrigatórios e os textos de boas-vindas e final.
+- **Na aprovação:**
+  - vão para a ficha do Orange: nascimento, gênero, estado civil, endereço, RG, PIS, CNH, reservista, celular, telefone e e-mail;
+  - o contato de emergência entra nos contatos da ficha;
+  - o restante (pai e mãe, escolaridade, título, CTPS, banco, filhos, raça/etnia, PcD) fica na admissão aprovada (`ohrm_br_onboarding.data`);
+  - o link morre;
+  - a pessoa recebe aviso na caixa de avisos.
+- Ninguém aprova a própria admissão.
+- **Textos:** provisórios até o agente local mandar os textos do Onboard da Sólides. Trocar em Admissões › Documentos e textos, sem código.
+
+## Testes da publicação (10/12/2026, dados de teste apagados depois)
+
+Todos pela API real, com funcionários de teste.
+
+| Fase | Teste | Resultado |
+|---|---|---|
+| 1 | Link sem CPF ou sem nascimento na ficha | recusado com o que falta |
+| 1 | Gerar o link duas vezes | o primeiro passa a dar 404 |
+| 1 | CPF errado | 400; a trilha registra `CONFERENCIA_ERRADA` |
+| 1 | Senha fraca | 400 com as regras do Orange |
+| 1 | PIN `123456` ou o nascimento | 400 |
+| 1 | Sem selfie | 400 |
+| 1 | Cadastro completo | usuário = CPF, foto na ficha, link morto |
+| 1 | Login com CPF + senha | entra |
+| 1 | Batida sem PIN | 400 |
+| 1 | 5 PINs errados | trava por 15 min, com trilha |
+| 1 | PIN certo durante a trava | recusado |
+| 1 | PIN certo depois da trava | bate e zera os erros |
+| 1 | Link de redefinir | a senha antiga deixa de entrar e a nova entra |
+| 1 | ESS na tela e na API de acesso | 403 |
+| 2 | Quiosque sem token ou com aparelho revogado | 404 |
+| 2 | CPF inexistente | "CPF ou PIN errado" |
+| 2 | PIN errado | conta erro |
+| 2 | Entrada no posto da pessoa | normal |
+| 2 | Saída no computador de outro posto | pendência `FORA_DA_CERCA` |
+| 2 | Pedido de correção pelo quiosque | criado |
+| 2 | Trilha da batida | `KIOSK` com a foto |
+| 3 | Link de admissão sem nascimento | aceito; conferência só pelo CPF |
+| 3 | Enviar sem documentos ou sem senha | recusado com o que falta |
+| 3 | Arquivo `.txt` | recusado |
+| 3 | Editar depois de enviar | recusado |
+| 3 | RH recusa um documento sem motivo | 400 |
+| 3 | Recusa com motivo e devolve | a pessoa vê o motivo e reenvia |
+| 3 | Envio novo do mesmo documento | o anterior fica "substituído por envio novo" |
+| 3 | Aprovar a ficha com documento pendente | 400 |
+| 3 | Aprovar com tudo aprovado | campos na ficha, contato de emergência, link morto, aviso |
+| 3 | O RH abre o anexo | `application/pdf` |
+
+Os 573 testes BR do PHP passaram, 29 deles de `PinRules`, `AccessRules` e `OnboardingRules`.
+
+## Desfazer
+
+Rodar `027_admissao_desfaz.sql`, depois `026_ponto_do_posto_desfaz.sql`, depois `025_acesso_pin_desfaz.sql`, sempre depois de voltar o código.
+
+Para só desligar o PIN: `attendance.br.pin.required = false`.
+
+Backups das publicações em `~/orangehrm/backups/*antes_02{5,6,7}*`.
+
+## Decisões que são do Leandro
+
+1. **Política de senha:** a política atual (8+ caracteres, maiúscula, minúscula, número e símbolo) é pesada para frentista. Afrouxar é em Admin › Configuração › Política de senha do Orange.
+2. **PIN na batida sem sinal:** fica guardado no celular até sincronizar. A alternativa é pedir o PIN de novo na hora de sincronizar.
+3. **Quem não tem e-mail nem celular na ficha** (221 dos 263 ativos não têm celular): o RH copia o link e manda por outro canal. O envio automático (SMTP ou WhatsApp da empresa) está desligado e depende de um serviço configurado.
+4. **Admitido bate ponto antes de a ficha ser aprovada?** Hoje sim: o usuário nasce quando ele cria senha e PIN. Bloquear até a aprovação é simples.
+5. **Quiosque em outro posto:** hoje a batida vira pendência para o RH, como a batida fora da cerca. A alternativa é aceitar direto.
+6. **Textos e documentos obrigatórios da admissão:** provisórios até chegarem os textos da Sólides. O RH ajusta na tela.

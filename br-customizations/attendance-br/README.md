@@ -54,6 +54,12 @@ Ninguem alem do proprio funcionario cria, muda ou apaga batida dele (nem RH,
 nem Admin, nem gestor). Corrigir e' pedido do funcionario que so' o RH decide.
 Ver [BATIDA-SO-DO-FUNCIONARIO.md](BATIDA-SO-DO-FUNCIONARIO.md).
 
+## Acesso, PIN, ponto do posto e admissao (2026-12-10, migracoes 025-027)
+
+Link de cadastro (senha + PIN + selfie; o RH nunca ve), PIN em toda batida
+com trava, computador do posto (quiosque CPF + PIN + webcam) e admissao pelo
+link com aprovacao do RH. Ver [ACESSO-E-ONBOARDING.md](ACESSO-E-ONBOARDING.md).
+
 ## Migracoes SQL
 
 ```bash

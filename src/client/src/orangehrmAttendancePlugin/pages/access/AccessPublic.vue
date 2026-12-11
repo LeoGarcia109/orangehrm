@@ -41,7 +41,11 @@
     <div v-else-if="view === 'check'" class="ohrm-assessment-public__card">
       <h1 class="ohrm-assessment-public__title">Olá, {{ state.firstName }}!</h1>
       <p class="br-access__text">
-        <template v-if="state.purpose === 'REDEFINIR'">
+        <template v-if="state.purpose === 'ONBOARDING'">
+          Aqui você faz a sua admissão: preenche a ficha, manda os documentos e
+          cria a senha e o PIN do app de ponto.
+        </template>
+        <template v-else-if="state.purpose === 'REDEFINIR'">
           Aqui você cria uma senha nova e um PIN novo para o app de ponto.
         </template>
         <template v-else>
@@ -61,7 +65,7 @@
           maxlength="14"
         />
       </label>
-      <label class="br-access__field">
+      <label v-if="state.asksBirthday" class="br-access__field">
         Data de nascimento
         <input v-model="birthday" type="date" />
       </label>
@@ -70,6 +74,14 @@
         Continuar
       </button>
     </div>
+
+    <onboarding-hub
+      v-else-if="view === 'onboarding'"
+      :call="onboardingCall"
+      :first-name="state.firstName"
+      @secrets="view = 'secrets'"
+      @inactive="view = 'inactive'"
+    />
 
     <div v-else-if="view === 'secrets'" class="ohrm-assessment-public__card">
       <h1 class="ohrm-assessment-public__title">Senha e PIN</h1>
@@ -166,6 +178,7 @@
 
 <script>
 import PunchCamera from '@/orangehrmAttendancePlugin/components/PunchCamera.vue';
+import OnboardingHub from '@/orangehrmAttendancePlugin/pages/access/OnboardingHub.vue';
 
 /**
  * Fetch puro em vez do APIService: link morto responde 404, que aqui e'
@@ -173,7 +186,7 @@ import PunchCamera from '@/orangehrmAttendancePlugin/components/PunchCamera.vue'
  */
 export default {
   name: 'AccessPublic',
-  components: {'punch-camera': PunchCamera},
+  components: {'punch-camera': PunchCamera, 'onboarding-hub': OnboardingHub},
   props: {
     token: {type: String, required: true},
     bannerSrc: {type: String, default: null},
@@ -241,12 +254,21 @@ export default {
       }
       this.error = e?.data?.error?.message || fallback;
     },
+    onboardingCall(step, extra = {}) {
+      return this.call('POST', {
+        step,
+        cpf: this.cpf,
+        birthday: this.birthday,
+        ...extra,
+      });
+    },
     onCheck() {
       this.error = null;
       this.busy = true;
       this.call('POST', {step: 'check', cpf: this.cpf, birthday: this.birthday})
         .then(() => {
-          this.view = 'secrets';
+          this.view =
+            this.state.purpose === 'ONBOARDING' ? 'onboarding' : 'secrets';
         })
         .catch((e) => this.fail(e, 'Não foi possível conferir. Tente de novo.'))
         .finally(() => {
@@ -289,7 +311,9 @@ export default {
         .then((result) => {
           this.result = result;
           this.password = this.passwordAgain = this.pin = this.pinAgain = '';
-          this.view = 'done';
+          // na admissao, volta para a lista de passos
+          this.view =
+            this.state.purpose === 'ONBOARDING' ? 'onboarding' : 'done';
         })
         .catch((e) => {
           this.fail(e, 'Não foi possível concluir. Tente de novo.');
@@ -307,7 +331,7 @@ export default {
 </script>
 
 <style src="../assessment/assessment-public.scss" lang="scss"></style>
-<style lang="scss" scoped>
+<style lang="scss">
 .br-access {
   &__text {
     margin: 0 0 0.8rem;

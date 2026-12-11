@@ -55,13 +55,13 @@ class AccessService
     /**
      * @return array{token: string, url: string, expiresAt: string, purpose: string}
      */
-    public function issueLink(int $empNumber, ?int $byEmpNumber): array
+    public function issueLink(int $empNumber, ?int $byEmpNumber, bool $onboarding = false): array
     {
         $employee = $this->employee($empNumber);
         if ($employee === null || $employee->getEmployeeTerminationRecord() !== null) {
             throw AccessRuleException::terminated();
         }
-        $missing = AccessRules::missingForLink($employee->getSsnNumber(), $employee->getBirthday());
+        $missing = AccessRules::missingForLink($employee->getSsnNumber(), $employee->getBirthday(), $onboarding);
         if ($missing !== null) {
             throw AccessRuleException::incompleteRecord($missing);
         }
@@ -72,7 +72,9 @@ class AccessService
             'UPDATE ohrm_br_access_link SET revoked_at = ? WHERE emp_number = ? AND used_at IS NULL AND revoked_at IS NULL',
             [$now->format('Y-m-d H:i:s'), $empNumber]
         );
-        $purpose = $this->userFor($empNumber) !== null ? AccessRules::PURPOSE_RESET : AccessRules::PURPOSE_SIGNUP;
+        $purpose = $onboarding
+            ? AccessRules::PURPOSE_ONBOARDING
+            : ($this->userFor($empNumber) !== null ? AccessRules::PURPOSE_RESET : AccessRules::PURPOSE_SIGNUP);
         $token = AssessmentToken::generate();
         $expires = (clone $now)->modify('+' . $this->settings()->linkDays() . ' days');
         $conn->insert('ohrm_br_access_link', [
@@ -129,6 +131,8 @@ class AccessService
         return [
             'firstName' => $employee ? $employee->getFirstName() : '',
             'purpose' => $link['purpose'],
+            'asksBirthday' => !($link['purpose'] === AccessRules::PURPOSE_ONBOARDING
+                && $employee !== null && $employee->getBirthday() === null),
             'expiresAt' => $this->local(new DateTime($link['expires_at'], new DateTimeZone('UTC'))),
             'passwordRules' => $this->passwordRulesText(),
         ];
@@ -140,10 +144,12 @@ class AccessService
     public function checkIdentity(array $link, ?string $cpf, ?string $birthday): Employee
     {
         $employee = $this->employee((int)$link['emp_number']);
-        if ($employee !== null
-            && AccessRules::sameCpf($cpf, $employee->getSsnNumber())
-            && AccessRules::sameDate($birthday, $employee->getBirthday())
-        ) {
+        $birthdayOk = $employee !== null && (
+            AccessRules::sameDate($birthday, $employee->getBirthday())
+            // admitido novo sem nascimento na ficha: so' o CPF
+            || ($link['purpose'] === AccessRules::PURPOSE_ONBOARDING && $employee->getBirthday() === null)
+        );
+        if ($employee !== null && AccessRules::sameCpf($cpf, $employee->getSsnNumber()) && $birthdayOk) {
             return $employee;
         }
         $failed = (int)$link['failed_checks'] + 1;
@@ -217,10 +223,13 @@ class AccessService
                 $this->savePicture($employee, $selfie);
             }
 
-            $conn->executeStatement(
-                'UPDATE ohrm_br_access_link SET used_at = ? WHERE id = ?',
-                [$this->nowUtc()->format('Y-m-d H:i:s'), $link['id']]
-            );
+            // no onboarding o link segue valendo ate' o RH aprovar a ficha
+            if ($link['purpose'] !== AccessRules::PURPOSE_ONBOARDING) {
+                $conn->executeStatement(
+                    'UPDATE ohrm_br_access_link SET used_at = ? WHERE id = ?',
+                    [$this->nowUtc()->format('Y-m-d H:i:s'), $link['id']]
+                );
+            }
             $this->event(
                 $empNumber,
                 'CADASTRO_CONCLUIDO',
@@ -357,6 +366,14 @@ class AccessService
     // Trilha
     // ------------------------------------------------------------------
 
+    public function markLinksUsed(int $empNumber): void
+    {
+        $this->conn()->executeStatement(
+            'UPDATE ohrm_br_access_link SET used_at = ? WHERE emp_number = ? AND used_at IS NULL AND revoked_at IS NULL',
+            [$this->nowUtc()->format('Y-m-d H:i:s'), $empNumber]
+        );
+    }
+
     public function event(int $empNumber, string $event, ?string $detail, ?int $byEmpNumber): void
     {
         $this->conn()->insert('ohrm_br_access_event', [
@@ -428,7 +445,7 @@ class AccessService
         $em->flush();
     }
 
-    private function userFor(int $empNumber): ?User
+    public function userFor(int $empNumber): ?User
     {
         $user = $this->getEntityManager()->getRepository(User::class)
             ->findOneBy(['employee' => $empNumber, 'deleted' => false]);

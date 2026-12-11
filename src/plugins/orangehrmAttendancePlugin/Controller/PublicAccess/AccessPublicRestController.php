@@ -20,7 +20,9 @@
 namespace OrangeHRM\Attendance\Controller\PublicAccess;
 
 use OrangeHRM\Attendance\Exception\AccessRuleException;
+use OrangeHRM\Attendance\Service\Access\AccessRules;
 use OrangeHRM\Attendance\Service\Access\AccessService;
+use OrangeHRM\Attendance\Service\Access\OnboardingService;
 use OrangeHRM\Core\Api\V2\Exception\BadRequestException;
 use OrangeHRM\Core\Api\V2\Exception\NotImplementedException;
 use OrangeHRM\Core\Api\V2\Exception\RecordNotFoundException;
@@ -50,12 +52,50 @@ class AccessPublicRestController extends AbstractRestController implements Publi
         return new Response($this->service()->publicState($this->openLink($request)));
     }
 
+    /**
+     * BR (027): admissao. Cada passo confere de novo CPF (+ nascimento, se a
+     * ficha tiver) -- o link sozinho nao basta.
+     */
+    private function onboarding(array $link, $body, callable $str): ?Response
+    {
+        $step = $body->get('step');
+        if (!in_array($step, ['onboarding_state', 'onboarding_save', 'onboarding_doc', 'onboarding_submit'], true)) {
+            return null;
+        }
+        if ($link['purpose'] !== AccessRules::PURPOSE_ONBOARDING) {
+            throw new BadRequestException('Pedido invalido.');
+        }
+        $employee = $this->service()->checkIdentity($link, $str($body->get('cpf')), $str($body->get('birthday')));
+        $onboarding = new OnboardingService();
+        $empNumber = $employee->getEmpNumber();
+        switch ($step) {
+            case 'onboarding_save':
+                $data = $body->get('data');
+                return new Response($onboarding->saveDraft($empNumber, is_array($data) ? $data : []));
+            case 'onboarding_doc':
+                return new Response($onboarding->uploadDoc(
+                    $empNumber,
+                    (string)$str($body->get('code')),
+                    $str($body->get('filename')),
+                    $str($body->get('content'))
+                ));
+            case 'onboarding_submit':
+                return new Response($onboarding->submit($empNumber));
+            default:
+                return new Response($onboarding->stateFor($empNumber));
+        }
+    }
+
     protected function handlePostRequest(Request $request): Response
     {
         $link = $this->openLink($request);
         $body = $request->getBody();
         $str = static fn ($v) => is_string($v) ? $v : null;
         try {
+            $onboarding = $this->onboarding($link, $body, $str);
+            if ($onboarding !== null) {
+                return $onboarding;
+            }
             if ($body->get('step') === 'check') {
                 $this->service()->checkIdentity($link, $str($body->get('cpf')), $str($body->get('birthday')));
                 return new Response(['ok' => true]);
