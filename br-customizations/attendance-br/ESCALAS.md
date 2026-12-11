@@ -177,7 +177,7 @@ de segunda a sexta).
 
 Não se cobra:
 - dia que ainda não chegou (e hoje, antes da primeira batida) — fica "a apurar";
-- atestado ou declaração de comparecimento **aprovados** na caixa de faltas;
+- justificativa **aprovada** na caixa de faltas (até a 029 só atestado e declaração; desde a 030, qualquer motivo);
 - férias e folgas agendadas ou gozadas no módulo de Folgas do Orange;
 - feriado, para quem trabalha por dia da semana.
 
@@ -217,7 +217,7 @@ Orange precisa:
 | **Falta de intervalo** | Trabalhou mais de 6h e o maior intervalo foi menor que 1h (ou mais de 4h sem 15 min) |
 | **Hora extra acima de 2h no dia** | Trabalhou mais de 2h além do previsto no dia (fora a ficta) |
 | **Hora extra acima de 10h na semana** | A soma do que passou do previsto, de segunda a domingo, passou de 10h |
-| **Saldo negativo acima de 2h no dia** | Trabalhou mais de 2h a menos que o previsto num dia em que bateu ponto |
+| ~~Saldo negativo acima de 2h no dia~~ | **Descartado pelo RH em 11/12/2026 (030)**: desligado na Regra de ponto; o negativo é descontado na folha no fechamento |
 | **Interjornada menor que 11h** | Da última saída de um dia à primeira entrada do dia seguinte, menos de 11h de descanso |
 | Jornada acima de 12h *(Orange)* | Trabalhou mais que a jornada máxima |
 | Entrada sem saída *(Orange)* | Ficou uma batida sem par |
@@ -314,11 +314,11 @@ Sólides é exatamente *diferença com tolerância de 5 min + minutos noturnos �
 
 | Assunto | Sólides | Orange |
 |---|---|---|
-| Ajustes (atestado, abono, folga, compensação, falta justificada) | 11 motivos de ajuste, cada um abona ou não | Só atestado e declaração **aprovados** na caixa de faltas abonam; férias e folgas do módulo Folgas também. Os outros motivos ainda não existem |
+| Ajustes (atestado, abono, folga, compensação, falta justificada) | 11 motivos de ajuste, cada um abona ou não | Desde a 030, **toda justificativa aprovada** na caixa de faltas abona (abono aprovado = abono; não aprovado = falta); férias e folgas do módulo Folgas também |
 | Feriado municipal/estadual | Ajuste "FERIADO" lançado à mão | Lançar o feriado em Folgas › Feriados |
 | Horário por pessoa | A escala é por pessoa (o espelho mostra o quadro de cada um) | A escala é compartilhada; horário diferente = outra escala |
 | Troca de plantão | Ajuste no dia | Troca de escala com nova data de referência |
-| Saldo vencido | Some do saldo "não vencido" | Marcado como vencido no relatório; nada é zerado ou pago |
+| Saldo vencido | Some do saldo "não vencido" | Configurável desde a 030: fica no saldo marcado (padrão) ou sai do saldo. Ver MODALIDADE-E-BANCO-DE-HORAS.md |
 | Fechamento automático a cada 90 dias | Existe | Não existe |
 | Alerta diário por e-mail | Existe | **Pendente** — por enquanto, a tela Inconsistências |
 | Saldos anteriores do banco | Desde o início da vigência | **Não importados** (decisão: entram na véspera da troca) |
@@ -336,6 +336,11 @@ Sólides é exatamente *diferença com tolerância de 5 min + minutos noturnos �
 - As 13 pessoas da Sólides que não casaram por CPF e as 6 do Orange sem escala.
 
 ## 9. Perguntas que só o RH responde
+
+> **Respondidas em 11/12/2026 (migração 030, ver `MODALIDADE-E-BANCO-DE-HORAS.md`):**
+> 1 (vencido: configurável, padrão fica no saldo marcado — decisão final em aberto),
+> 2 (alerta de negativo > 2h no dia: **descartado**), 3 (abono aprovado = abono,
+> não aprovado = falta), 4 (12x36 trabalha normal no feriado e não recebe por feriado).
 
 1. **Saldo vencido**: quando uma competência passa de 6 meses, o saldo é pago
    como hora extra, zerado ou compensado? E o negativo vencido?
