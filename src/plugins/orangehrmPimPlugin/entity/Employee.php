@@ -169,6 +169,16 @@ class Employee
     private ?string $pisNumber = null;
 
     /**
+     * BR (030): modalidade do contrato - INTEGRAL (padrao) ou HORISTA. Substitui
+     * os cargos duplicados "... HORISTA".
+     *
+     * @var string
+     *
+     * @ORM\Column(name="modalidade", type="string", length=10, nullable=false, options={"default" : "INTEGRAL"})
+     */
+    private string $modalidade = 'INTEGRAL';
+
+    /**
      * @var string|null
      *
      * @ORM\Column(name="emp_dri_lice_num", type="string", length=100, nullable=true, options={"default" : ""})
@@ -836,6 +846,16 @@ class Employee
     public function setPisNumber(?string $pisNumber): void
     {
         $this->pisNumber = $pisNumber;
+    }
+
+    public function getModalidade(): string
+    {
+        return $this->modalidade;
+    }
+
+    public function setModalidade(string $modalidade): void
+    {
+        $this->modalidade = $modalidade;
     }
 
     /**

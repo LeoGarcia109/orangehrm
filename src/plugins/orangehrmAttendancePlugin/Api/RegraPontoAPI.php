@@ -55,7 +55,7 @@ class RegraPontoAPI extends Endpoint implements ResourceEndpoint
         'heFase1Pct' => [0, 300], 'heFase2Pct' => [0, 300], 'heExcedentePct' => [0, 300],
         'alertaHeDiaMin' => [0, 1440], 'alertaHeSemanaMin' => [0, 10080], 'alertaSaldoNegativoMin' => [0, 1440],
     ];
-    private const BOOLEANOS = ['noturnaFicta', 'heAtiva'];
+    private const BOOLEANOS = ['noturnaFicta', 'heAtiva', 'alertaSaldoNegativoAtivo'];
     private const HORARIOS = ['noturnaInicio', 'noturnaFim'];
 
     private function repo(): EscalaRepositorio
@@ -117,6 +117,11 @@ class RegraPontoAPI extends Endpoint implements ResourceEndpoint
         foreach (self::HORARIOS as $c) {
             $valores[$c] = $p->getString(RequestParams::PARAM_TYPE_BODY, $c, $antes[$c]);
         }
+        // 030: banco de horas
+        $valores['bhVencimento'] = $p->getString(RequestParams::PARAM_TYPE_BODY, 'bhVencimento', $antes['bhVencimento']);
+        if ($p->has(RequestParams::PARAM_TYPE_BODY, 'bhInicio')) {
+            $valores['bhInicio'] = $p->getStringOrNull(RequestParams::PARAM_TYPE_BODY, 'bhInicio');
+        }
         try {
             $repo->salvarRegra($valores, $this->getAuthUser()->getUserId());
         } catch (InvalidArgumentException $e) {
@@ -143,6 +148,8 @@ class RegraPontoAPI extends Endpoint implements ResourceEndpoint
         foreach (self::HORARIOS as $c) {
             $regras[] = $opcional(new ParamRule($c, new Rule(Rules::REGEX, ['/^([01]\d|2[0-3]):[0-5]\d$/'])));
         }
+        $regras[] = $opcional(new ParamRule('bhVencimento', new Rule(Rules::IN, [[RegraPonto::VENCIMENTO_MANTER, RegraPonto::VENCIMENTO_ZERAR]])));
+        $regras[] = $opcional(new ParamRule('bhInicio', new Rule(Rules::API_DATE)));
         $r = new ParamRuleCollection(...$regras);
         $r->addExcludedParamKey(CommonParams::PARAMETER_ID);
         return $r;

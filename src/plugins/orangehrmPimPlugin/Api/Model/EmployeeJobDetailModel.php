@@ -55,6 +55,7 @@ use OrangeHRM\Entity\Employee;
  *         @OA\Property(property="id", type="integer"),
  *         @OA\Property(property="name", type="string")
  *     ),
+ *     @OA\Property(property="modalidade", type="string", enum={"INTEGRAL", "HORISTA"}),
  *     @OA\Property(property="employeeTerminationRecord", type="object",
  *         @OA\Property(property="id", type="integer"),
  *         @OA\Property(property="date", type="string", format="date")
@@ -86,6 +87,7 @@ class EmployeeJobDetailModel implements Normalizable
                 ['getSubDivision', 'getUnitId'],
                 ['getDecorator', 'getLocation', 'getId'],
                 ['getDecorator', 'getLocation', 'getName'],
+                'modalidade',
                 ['getEmployeeTerminationRecord', 'getId'],
                 ['getEmployeeTerminationRecord', 'getDecorator', 'getDate'],
             ]
@@ -108,6 +110,7 @@ class EmployeeJobDetailModel implements Normalizable
                 ['subunit', 'unitId'],
                 ['location', 'id'],
                 ['location', 'name'],
+                'modalidade',
                 ['employeeTerminationRecord', 'id'],
                 ['employeeTerminationRecord', 'date'],
             ]

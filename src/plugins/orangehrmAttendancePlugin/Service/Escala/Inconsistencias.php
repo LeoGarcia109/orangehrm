@@ -67,6 +67,8 @@ final class Inconsistencias
         $heDia = (int)$this->regra->get('alertaHeDiaMin');
         $heSemana = (int)$this->regra->get('alertaHeSemanaMin');
         $negativo = (int)$this->regra->get('alertaSaldoNegativoMin');
+        // Descartado pelo RH em 11/12/2026 (030): o negativo e' descontado na folha.
+        $alertaNegativo = (bool)$this->regra->get('alertaSaldoNegativoAtivo');
         $interjornada = (int)$this->regra->get('interjornadaMin');
         $maxima = (int)$this->regra->get('jornadaMaximaMin');
 
@@ -90,7 +92,7 @@ final class Inconsistencias
             if ($d['extraMin'] > $heDia) {
                 $achados[] = $this->item($data, self::HE_DIA, 'Extra de ' . self::hm($d['extraMin']) . ' (limite ' . self::hm($heDia) . ')');
             }
-            if ($d['situacao'] !== ApuracaoDia::FALTA && $d['saldoMin'] < -$negativo) {
+            if ($alertaNegativo && $d['situacao'] !== ApuracaoDia::FALTA && $d['saldoMin'] < -$negativo) {
                 $achados[] = $this->item($data, self::SALDO_NEGATIVO, 'Saldo do dia ' . self::hm($d['saldoMin']));
             }
             if ($d['trabalhadasMin'] > $maxima) {

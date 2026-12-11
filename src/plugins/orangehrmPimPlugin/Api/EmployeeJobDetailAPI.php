@@ -28,6 +28,8 @@ use OrangeHRM\Core\Api\V2\Validator\ParamRule;
 use OrangeHRM\Core\Api\V2\Validator\ParamRuleCollection;
 use OrangeHRM\Core\Api\V2\Validator\Rule;
 use OrangeHRM\Core\Api\V2\Validator\Rules;
+use OrangeHRM\Core\Traits\Auth\AuthUserTrait;
+use OrangeHRM\Core\Traits\ORM\EntityManagerHelperTrait;
 use OrangeHRM\Core\Traits\Service\DateTimeHelperTrait;
 use OrangeHRM\Entity\Employee;
 use OrangeHRM\Pim\Api\Model\EmployeeJobDetailModel;
@@ -37,6 +39,8 @@ class EmployeeJobDetailAPI extends Endpoint implements ResourceEndpoint
 {
     use EmployeeServiceTrait;
     use DateTimeHelperTrait;
+    use EntityManagerHelperTrait;
+    use AuthUserTrait;
 
     public const PARAMETER_JOINED_DATE = 'joinedDate';
     public const PARAMETER_JOB_TITLE_ID = 'jobTitleId';
@@ -44,6 +48,9 @@ class EmployeeJobDetailAPI extends Endpoint implements ResourceEndpoint
     public const PARAMETER_JOB_CATEGORY_ID = 'jobCategoryId';
     public const PARAMETER_SUBUNIT_ID = 'subunitId';
     public const PARAMETER_LOCATION_ID = 'locationId';
+    // BR (030): INTEGRAL ou HORISTA; sem o parametro, fica como esta'
+    public const PARAMETER_MODALIDADE = 'modalidade';
+    public const MODALIDADES = ['INTEGRAL', 'HORISTA'];
 
     /**
      * @OA\Get(
@@ -163,6 +170,15 @@ class EmployeeJobDetailAPI extends Endpoint implements ResourceEndpoint
             self::PARAMETER_LOCATION_ID
         );
 
+        $modalidade = $this->getRequestParams()->getStringOrNull(
+            RequestParams::PARAM_TYPE_BODY,
+            self::PARAMETER_MODALIDADE
+        );
+        $modalidadeAntes = $employee->getModalidade();
+        if ($modalidade !== null) {
+            $employee->setModalidade($modalidade);
+        }
+
         $currentJoinedDate = $employee->getJoinedDate();
         $employee->setJoinedDate($joinedDate);
         $employee->getDecorator()->setJobTitleById($jobTitleId);
@@ -172,6 +188,17 @@ class EmployeeJobDetailAPI extends Endpoint implements ResourceEndpoint
         $employee->getDecorator()->setLocationById($locationId);
 
         $this->getEmployeeService()->updateEmployeeJobDetails($employee);
+
+        if ($modalidade !== null && $modalidade !== $modalidadeAntes) {
+            // historico (so' de inserir): quem mudou, de que para que, quando
+            $this->getEntityManager()->getConnection()->insert('ohrm_br_modalidade_historico', [
+                'emp_number' => $empNumber,
+                'antes' => $modalidadeAntes,
+                'depois' => $modalidade,
+                'origem' => 'TELA',
+                'user_id' => $this->getAuthUser()->getUserId(),
+            ]);
+        }
 
         if (!$this->getDateTimeHelper()->isDatesEqual($currentJoinedDate, $employee->getJoinedDate(), true)) {
             $this->getEmployeeService()->dispatchJoinedDateChangedEvent($employee, $currentJoinedDate);
@@ -225,6 +252,13 @@ class EmployeeJobDetailAPI extends Endpoint implements ResourceEndpoint
                     self::PARAMETER_LOCATION_ID,
                     new Rule(Rules::POSITIVE)
                 )
+            ),
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule(
+                    self::PARAMETER_MODALIDADE,
+                    new Rule(Rules::IN, [self::MODALIDADES])
+                ),
+                true
             ),
         );
     }

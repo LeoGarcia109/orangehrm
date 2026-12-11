@@ -197,7 +197,8 @@ class ApuracaoPeriodoTest extends TestCase
             // sab 12/12: 4h normais
             $this->b('2026-12-12 08:00', '2026-12-12 12:00'),
         ];
-        $regra = new RegraPonto();
+        // o alerta de saldo negativo no dia foi descartado (030); aqui ligado para testar
+        $regra = new RegraPonto(['alertaSaldoNegativoAtivo' => true]);
         $r = (new ApuracaoPeriodo($regra))->apurar(
             new DateTimeImmutable('2026-12-07'),
             new DateTimeImmutable('2026-12-13'),
@@ -208,6 +209,8 @@ class ApuracaoPeriodoTest extends TestCase
             new DateTimeImmutable('2027-01-31')
         );
         $achados = (new Inconsistencias($regra))->verificar($r['dias']);
+        $semAlerta = (new Inconsistencias(new RegraPonto()))->verificar($r['dias']);
+        $this->assertNotContains(Inconsistencias::SALDO_NEGATIVO, array_column($semAlerta, 'tipo'), 'descartado por padrao');
         $tipos = array_map(fn ($a) => $a['data'] . ' ' . $a['tipo'], $achados);
 
         $this->assertContains('2026-12-07 ' . Inconsistencias::SEM_INTERVALO, $tipos);

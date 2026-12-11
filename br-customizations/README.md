@@ -501,6 +501,19 @@ Frequência: Escalas, Inconsistências e Regra de ponto (Admin e RH).
 - Carga e conferência: `attendance-br/carga/carga_escalas.py`,
   `attendance-br/carga/confere_espelho.py` (leem `~/solides-exportacao`, fora do git)
 
+## Modalidade e banco de horas (2026-12-11, migração 030)
+
+Modalidade **Integral/Horista** na ficha (PIM › Trabalho), no lugar dos cargos
+"... HORISTA". Banco de horas em Ponto › Frequência › Banco de horas: saldo por
+pessoa e período, hora extra paga (sai do banco), estorno e o fechamento do dia
+19 (negativo a descontar na folha). Movimentos só de inserir.
+
+- Explicação, como conferir e o que fazer quando quebra:
+  [`attendance-br/MODALIDADE-E-BANCO-DE-HORAS.md`](attendance-br/MODALIDADE-E-BANCO-DE-HORAS.md)
+- Migração: [`attendance-br/migrations/030_modalidade_banco_horas.sql`](attendance-br/migrations/030_modalidade_banco_horas.sql)
+  (desfazer: `030_modalidade_banco_horas_desfaz.sql`)
+- Teste contra banco descartável: `tests/integracao/banco_horas_030.php`
+
 ## Próximas customizações planejadas
 
 - [ ] Integração com e-Social
