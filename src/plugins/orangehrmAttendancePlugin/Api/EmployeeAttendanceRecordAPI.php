@@ -90,6 +90,8 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
     // BR (022): precisao do GPS em metros e foto da batida (data URI)
     public const PARAMETER_ACCURACY = 'accuracy';
     public const PARAMETER_PHOTO = 'photo';
+    // BR (025): PIN de 6 numeros, em toda batida
+    public const PARAMETER_PIN = 'pin';
 
     public const PARAMETER_RULE_NOTE_MAX_LENGTH = 250;
 
@@ -565,6 +567,14 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
                 new ParamRule(
                     self::PARAMETER_PHOTO,
                     new Rule(Rules::STRING_TYPE)
+                )
+            ),
+            // BR (025): PIN da batida
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule(
+                    self::PARAMETER_PIN,
+                    new Rule(Rules::STRING_TYPE),
+                    new Rule(Rules::LENGTH, [0, 12])
                 )
             ),
             // BR: punch replayed from the offline queue.

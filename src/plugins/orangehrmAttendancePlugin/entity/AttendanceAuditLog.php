@@ -51,6 +51,8 @@ class AttendanceAuditLog
     // BR (023): pedido de correcao do funcionario e a decisao do RH
     public const ACTION_RECTIFY_APPROVE = 'RECTIFY_APPROVE';
     public const ACTION_RECTIFY_REJECT = 'RECTIFY_REJECT';
+    // BR (026): batida feita no computador do posto (quiosque)
+    public const ACTION_KIOSK = 'KIOSK';
 
     /**
      * @var int
