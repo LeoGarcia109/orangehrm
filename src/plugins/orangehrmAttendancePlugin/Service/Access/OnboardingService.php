@@ -45,13 +45,34 @@ class OnboardingService
     public const KEY_DOCS = 'attendance.br.onboarding.docs';
     public const KEY_WELCOME = 'attendance.br.onboarding.welcome';
     public const KEY_FAREWELL = 'attendance.br.onboarding.farewell';
+    public const KEY_PRIVACY = 'attendance.br.onboarding.privacy';
     public const RH_LINK = '/attendance/brOnboarding';
 
-    public const DEFAULT_WELCOME = 'Seja bem-vindo(a) ao Grupo HRR! Aqui voce faz a sua admissao pelo celular: '
-        . 'confere os seus dados, preenche a ficha, manda fotos ou PDFs dos documentos e cria a senha e o PIN do '
-        . 'app de ponto. Tenha os documentos em maos. O RH confere tudo e avisa pela caixa de avisos do app.';
-    public const DEFAULT_FAREWELL = 'Pronto! A sua ficha foi para o RH. Assim que for aprovada, voce recebe o aviso '
-        . 'no app. Depois, siga para o treinamento do seu cargo.';
+    /** Textos do Onboard da Solides (onboard-solides.md secao 1), com o link da PF explicado. */
+    public const DEFAULT_WELCOME = "Seja muito bem vindo ao grupo HRR.\n\n"
+        . "Veja os documentos necessário para o processo de OnBoard. Você deve anexá-los em seguida aqui no próprio aplicativo.\n\n"
+        . "* EXTRATO EM PDF DA CARTEIRA DE TRABALHO DIGITAL\n\n"
+        . "* PDF DO MEU INSS COM A INFORMAÇÃO DO PIS;\n\n"
+        . "* COMPROVANTE DE RESIDÊNCIA;\n\n"
+        . "* UMA FOTO 3X4;\n\n"
+        . "* CÓPIA DE CÉDULA DE IDENTIDADE (RG COM CPF);\n\n"
+        . "* CÓPIA DO TÍTULO DE ELEITOR;\n\n"
+        . "* COMPROVANTE DE NÍVEL DE ESCOLARIDADE OU HISTÓRICO ESCOLAR;\n\n"
+        . "* Certidão de antecedentes criminais (emitir em: https://servicos.pf.gov.br/epol-sinic-publico/)\n\n"
+        . "* ATESTADO DO EXAME MÉDICO ADMISSIONAL (SERÁ AGENDADO PELA EMPRESA);\n\n"
+        . "* CARTEIRA NACIONAL DE HABILITAÇÃO (PARA QUEM EXERCE FUNÇÃO DE MOTORISTA);\n\n"
+        . "* CÓPIA DE CERTIDÃO DE NASCIMENTO (COM CPF) DOS FILHOS E DEPENDENTES;\n\n"
+        . "Qualquer dúvida entre em contato com o RH ou o seu Líder.";
+    public const DEFAULT_FAREWELL = "Parabéns! Você finalizou com sucesso todas as etapas do seu Onboard!\n\n"
+        . "Agora você será direcionado a fazer o treinamento necessário para o cargo.\n\n"
+        . "Mais uma vez, SEJA MUITO BEM VINDO AO GRUPO HRR!";
+    /** Provisorio (o texto da Solides nao ficou visivel); o RH edita na tela. */
+    public const DEFAULT_PRIVACY = "Termo de privacidade\n\n"
+        . "Os dados e documentos que você informa aqui são usados pelo Grupo HRR somente para a sua relação de "
+        . "trabalho: admissão, folha de pagamento, ponto, benefícios e obrigações legais (eSocial, INSS, FGTS e "
+        . "Receita Federal). Eles ficam guardados pelo tempo que a lei exige e não são vendidos nem cedidos a "
+        . "terceiros, exceto quando a lei obriga. Você pode pedir ao RH para ver ou corrigir os seus dados a "
+        . "qualquer momento (Lei Geral de Proteção de Dados, Lei 13.709/2018).";
 
     // ------------------------------------------------------------------
     // Configuracao
@@ -70,10 +91,11 @@ class OnboardingService
         return [
             'welcome' => $dao->getValue(self::KEY_WELCOME) ?: self::DEFAULT_WELCOME,
             'farewell' => $dao->getValue(self::KEY_FAREWELL) ?: self::DEFAULT_FAREWELL,
+            'privacy' => $dao->getValue(self::KEY_PRIVACY) ?: self::DEFAULT_PRIVACY,
         ];
     }
 
-    public function saveConfig(?array $docs, ?string $welcome, ?string $farewell): array
+    public function saveConfig(?array $docs, ?string $welcome, ?string $farewell, ?string $privacy = null): array
     {
         $dao = $this->getConfigService()->getConfigDao();
         if ($docs !== null) {
@@ -89,6 +111,9 @@ class OnboardingService
         if ($farewell !== null) {
             $dao->setValue(self::KEY_FAREWELL, mb_substr(trim($farewell), 0, 2000));
         }
+        if ($privacy !== null) {
+            $dao->setValue(self::KEY_PRIVACY, mb_substr(trim($privacy), 0, 5000));
+        }
         return ['docs' => $this->docsConfig()] + $this->texts();
     }
 
@@ -101,6 +126,18 @@ class OnboardingService
         $row = $this->row($empNumber, true);
         $docs = $this->docsWithStatus((int)$row['id']);
         $data = json_decode($row['data'] ?: '{}', true) ?: [];
+        // comeca com o que a ficha ja' tem
+        $emp = $this->conn()->fetchAssociative(
+            "SELECT CONCAT_WS(' ', emp_firstname, emp_lastname) AS nome,
+                    COALESCE(NULLIF(emp_oth_email, ''), NULLIF(emp_work_email, '')) AS email, emp_birthday
+               FROM hs_hr_employee WHERE emp_number = ?",
+            [$empNumber]
+        ) ?: [];
+        foreach (['nome' => 'nome', 'email' => 'email', 'nascimento' => 'emp_birthday'] as $key => $col) {
+            if (empty($data[$key]) && !empty($emp[$col])) {
+                $data[$key] = trim($emp[$col]);
+            }
+        }
         $hasUser = (new AccessService())->userFor($empNumber) !== null;
         $hasPin = (new PunchPinService())->hasPin($empNumber);
         return [
@@ -111,8 +148,10 @@ class OnboardingService
                 array_keys(OnboardingRules::FIELDS),
                 OnboardingRules::FIELDS
             ),
+            'options' => OnboardingRules::OPTIONS,
             'docs' => $docs,
             'secretsSet' => $hasUser && $hasPin,
+            'privacyAcceptedAt' => $this->local($row['privacy_accepted_at'] ?? null),
             'decisionNote' => $row['decision_note'],
         ] + $this->texts();
     }
@@ -200,10 +239,13 @@ class OnboardingService
         return $this->stateFor($empNumber);
     }
 
-    public function submit(int $empNumber): array
+    public function submit(int $empNumber, bool $privacyAccepted): array
     {
         $row = $this->row($empNumber, true);
         $this->assertEditable($row);
+        if (!$privacyAccepted) {
+            throw new AccessRuleException('Leia o termo de privacidade e marque "Aceito" para enviar.');
+        }
         $data = json_decode($row['data'] ?: '{}', true) ?: [];
         $missing = OnboardingRules::missingFields($data);
         if ($missing) {
@@ -220,8 +262,11 @@ class OnboardingService
             'status' => OnboardingRules::STATUS_SUBMITTED,
             'submitted_at' => $this->now(),
             'updated_at' => $this->now(),
+            // o aceite do termo: quando e qual texto (hash do texto mostrado)
+            'privacy_accepted_at' => $this->now(),
+            'privacy_sha256' => hash('sha256', $this->texts()['privacy']),
         ], ['id' => $row['id']]);
-        (new AccessService())->event($empNumber, 'ADMISSAO_ENVIADA', null, null);
+        (new AccessService())->event($empNumber, 'ADMISSAO_ENVIADA', 'termo de privacidade aceito', null);
         $name = $this->name($empNumber);
         foreach ((new \OrangeHRM\Attendance\Service\PunchCorrectionNotifier())->approverEmpNumbers() as $to) {
             $this->notify(
@@ -295,6 +340,7 @@ class OnboardingService
             'pendingForApproval' => OnboardingRules::readyToApprove($this->docsConfig(), $this->docStatusMap($id)),
             'decisionNote' => $row['decision_note'],
             'submittedAt' => $this->local($row['submitted_at']),
+            'privacyAcceptedAt' => $this->local($row['privacy_accepted_at'] ?? null),
         ];
     }
 
@@ -351,6 +397,16 @@ class OnboardingService
         $conn->beginTransaction();
         try {
             $cols = OnboardingRules::employeeColumns($data);
+            // nome: so' troca se a pessoa corrigiu (primeira palavra / resto)
+            if (!empty($data['nome'])) {
+                $current = mb_strtolower(trim($this->name($empNumber)));
+                $typed = preg_replace('/\s+/', ' ', trim($data['nome']));
+                if (mb_strtolower($typed) !== $current && str_contains($typed, ' ')) {
+                    [$first, $last] = explode(' ', $typed, 2);
+                    $cols['emp_firstname'] = mb_substr($first, 0, 100);
+                    $cols['emp_lastname'] = mb_substr($last, 0, 100);
+                }
+            }
             if ($cols) {
                 $conn->update('hs_hr_employee', $cols, ['emp_number' => $empNumber]);
             }

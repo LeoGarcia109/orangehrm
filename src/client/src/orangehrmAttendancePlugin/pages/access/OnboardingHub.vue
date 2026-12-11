@@ -23,7 +23,10 @@
     <template v-else>
       <h1 class="ohrm-assessment-public__title">Admissão — {{ firstName }}</h1>
 
-      <p v-if="state.status === 'ENVIADO'" class="br-onb__banner is-ok">
+      <p
+        v-if="state.status === 'ENVIADO'"
+        class="br-onb__banner is-ok br-onb__pre"
+      >
         {{ state.farewell }}
       </p>
       <p v-else-if="state.status === 'APROVADO'" class="br-onb__banner is-ok">
@@ -33,7 +36,18 @@
         <p v-if="state.status === 'DEVOLVIDO'" class="br-onb__banner is-warn">
           O RH pediu correção: {{ state.decisionNote }}
         </p>
-        <p class="br-onb__text">{{ state.welcome }}</p>
+        <p class="br-onb__text br-onb__pre">
+          <template v-for="(part, i) in linkify(state.welcome)" :key="i">
+            <a
+              v-if="part.url"
+              :href="part.url"
+              target="_blank"
+              rel="noopener"
+              >{{ part.text }}</a
+            >
+            <template v-else>{{ part.text }}</template>
+          </template>
+        </p>
 
         <nav class="br-onb__steps">
           <button :class="{'is-on': tab === 'ficha'}" @click="tab = 'ficha'">
@@ -51,17 +65,24 @@
           <div v-for="group in groups" :key="group.title" class="br-onb__group">
             <p class="br-onb__group-title">{{ group.title }}</p>
             <label
-              v-for="f in group.fields"
+              v-for="f in visibleFields(group)"
               :key="f.key"
               class="br-access__field"
             >
               {{ label(f) }}<span v-if="required(f)"> *</span>
-              <select v-if="f.options" v-model="data[f.key]">
+              <select v-if="optionsFor(f)" v-model="data[f.key]">
                 <option value=""></option>
-                <option v-for="o in f.options" :key="o" :value="o">
+                <option v-for="o in optionsFor(f)" :key="o" :value="o">
                   {{ o }}
                 </option>
               </select>
+              <input
+                v-else-if="f.type === 'checkbox'"
+                type="checkbox"
+                class="br-onb__check"
+                :checked="data[f.key] === 'Sim'"
+                @change="(e) => (data[f.key] = e.target.checked ? 'Sim' : '')"
+              />
               <input
                 v-else
                 v-model="data[f.key]"
@@ -86,6 +107,18 @@
             <div>
               <strong>{{ d.label }}</strong
               ><span v-if="d.required"> *</span>
+              <div v-if="d.description" class="br-onb__desc">
+                <template v-for="(part, i) in linkify(d.description)" :key="i">
+                  <a
+                    v-if="part.url"
+                    :href="part.url"
+                    target="_blank"
+                    rel="noopener"
+                    >{{ part.text }}</a
+                  >
+                  <template v-else>{{ part.text }}</template>
+                </template>
+              </div>
               <div class="br-onb__muted">
                 <template v-if="!d.status">ainda não mandou</template>
                 <template v-else-if="d.status === 'ENVIADO'"
@@ -127,6 +160,11 @@
         </section>
 
         <div class="br-onb__submit">
+          <div class="br-onb__privacy br-onb__pre">{{ state.privacy }}</div>
+          <label class="br-onb__accept">
+            <input v-model="acceptPrivacy" type="checkbox" />
+            Aceito o termo de privacidade
+          </label>
           <p v-if="submitError" class="br-access__error">{{ submitError }}</p>
           <button class="br-access__button" :disabled="busy" @click="submit">
             Enviar tudo para o RH
@@ -143,81 +181,41 @@ const UF =
     ' ',
   );
 
+// Ordem do formulario da Solides (docs/rh/onboard-solides.md secao 3). As
+// listas vem do servidor (OnboardingRules::OPTIONS); departamento e cargo nao
+// sao escolhidos aqui: vem da ficha.
 const GROUPS = [
   {
     title: 'Dados pessoais',
     fields: [
+      {key: 'nome'},
+      {key: 'email', type: 'email'},
+      {key: 'saudacao'},
       {key: 'nascimento', type: 'date'},
-      {key: 'genero', options: ['Masculino', 'Feminino', 'Outro']},
-      {
-        key: 'estadoCivil',
-        options: [
-          'Solteiro(a)',
-          'Casado(a)',
-          'União estável',
-          'Divorciado(a)',
-          'Viúvo(a)',
-        ],
-      },
-      {
-        key: 'escolaridade',
-        options: [
-          'Fundamental incompleto',
-          'Fundamental completo',
-          'Médio incompleto',
-          'Médio completo',
-          'Superior incompleto',
-          'Superior completo',
-          'Pós-graduação',
-        ],
-      },
+      {key: 'genero'},
+      {key: 'estadoCivil'},
+      {key: 'escolaridade'},
       {key: 'curso'},
+      {key: 'pcd', type: 'checkbox'},
+      {key: 'pcdTipo', showIf: 'pcd'},
       {key: 'nacionalidade'},
+      {key: 'racaEtnia'},
       {key: 'naturalidade'},
-      {key: 'nomeMae'},
       {key: 'nomePai'},
-      {
-        key: 'racaEtnia',
-        options: [
-          'Branca',
-          'Preta',
-          'Parda',
-          'Amarela',
-          'Indígena',
-          'Prefiro não informar',
-        ],
-      },
-      {key: 'pcd', options: ['Não', 'Sim']},
-      {key: 'filhos', numeric: true},
+      {key: 'nomeMae'},
     ],
   },
   {
     title: 'Endereço',
     fields: [
+      {key: 'pais'},
       {key: 'cep', numeric: true},
       {key: 'logradouro'},
       {key: 'numero'},
-      {key: 'complemento'},
       {key: 'bairro'},
-      {key: 'cidade'},
       {key: 'uf', options: UF},
-    ],
-  },
-  {
-    title: 'Documentos',
-    fields: [
-      {key: 'rg'},
-      {key: 'rgOrgao'},
-      {key: 'rgData', type: 'date'},
-      {key: 'pis', numeric: true},
-      {key: 'titulo', numeric: true},
-      {key: 'tituloZona', numeric: true},
-      {key: 'tituloSecao', numeric: true},
-      {key: 'ctps', numeric: true},
-      {key: 'ctpsSerie'},
-      {key: 'cnh', numeric: true},
-      {key: 'cnhValidade', type: 'date'},
-      {key: 'reservista'},
+      {key: 'cidade'},
+      {key: 'complemento'},
     ],
   },
   {
@@ -225,15 +223,32 @@ const GROUPS = [
     fields: [
       {key: 'celular', type: 'tel'},
       {key: 'telefone', type: 'tel'},
-      {key: 'email', type: 'email'},
       {key: 'emergenciaNome'},
       {key: 'emergenciaParentesco'},
       {key: 'emergenciaTelefone', type: 'tel'},
+      {key: 'emailCorporativo', type: 'email'},
     ],
   },
   {
-    title: 'Conta para o salário',
-    fields: [{key: 'banco'}, {key: 'agencia', numeric: true}, {key: 'conta'}],
+    title: 'Documentos',
+    fields: [
+      {key: 'cnpj', numeric: true},
+      {key: 'estrangeiro', type: 'checkbox'},
+      {key: 'rg'},
+      {key: 'rgData', type: 'date'},
+      {key: 'rgOrgao'},
+      {key: 'cnh', numeric: true},
+      {key: 'reservista'},
+      {key: 'titulo', numeric: true},
+      {key: 'tituloZona', numeric: true},
+      {key: 'tituloSecao', numeric: true},
+      {key: 'pis', numeric: true},
+      {key: 'ctps', numeric: true},
+      {key: 'ctpsSerie'},
+      {key: 'banco'},
+      {key: 'agencia', numeric: true},
+      {key: 'conta'},
+    ],
   },
 ];
 
@@ -254,6 +269,7 @@ export default {
       busy: false,
       error: null,
       submitError: null,
+      acceptPrivacy: false,
       groups: GROUPS,
     };
   },
@@ -280,6 +296,20 @@ export default {
     this.run('onboarding_state');
   },
   methods: {
+    optionsFor(f) {
+      return f.options || this.state?.options?.[f.key] || null;
+    },
+    visibleFields(group) {
+      return group.fields.filter(
+        (f) => !f.showIf || this.data[f.showIf] === 'Sim',
+      );
+    },
+    linkify(text) {
+      return String(text || '')
+        .split(/(https?:\/\/\S+)/)
+        .filter((t) => t !== '')
+        .map((t) => (/^https?:\/\//.test(t) ? {text: t, url: t} : {text: t}));
+    },
     label(f) {
       return this.fieldMeta[f.key]?.label || f.key;
     },
@@ -337,7 +367,9 @@ export default {
       this.submitError = null;
       // salva a ficha antes de enviar
       this.run('onboarding_save', {data: this.data})
-        .then(() => this.run('onboarding_submit'))
+        .then(() =>
+          this.run('onboarding_submit', {acceptPrivacy: this.acceptPrivacy}),
+        )
         .catch((e) => {
           this.submitError =
             e?.data?.error?.message || 'Não foi possível enviar.';
@@ -412,6 +444,41 @@ export default {
   &__muted {
     color: #64728c;
     font-size: 0.8rem;
+  }
+
+  &__pre {
+    white-space: pre-line;
+  }
+
+  &__desc {
+    font-size: 0.8rem;
+    color: #3a3a3a;
+    margin: 0.15rem 0;
+    word-break: break-word;
+  }
+
+  &__check {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  &__privacy {
+    max-height: 12rem;
+    overflow-y: auto;
+    padding: 0.8rem;
+    border: 1px solid #e8eaef;
+    border-radius: 0.6rem;
+    background: #fafbfc;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  &__accept {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0.7rem 0;
+    font-weight: 700;
   }
 
   &__upload {

@@ -105,6 +105,11 @@
                   v-model="d.label"
                   class="br-escala__campo br-onb-rh__wide"
                 />
+                <input
+                  v-model="d.description"
+                  class="br-escala__campo br-onb-rh__wide br-onb-rh__desc"
+                  placeholder="Descrição curta (o que mandar, onde tirar)"
+                />
               </td>
               <td><input v-model="d.required" type="checkbox" /></td>
               <td>
@@ -128,7 +133,7 @@
           Texto de boas-vindas
           <textarea
             v-model="config.welcome"
-            rows="4"
+            rows="10"
             class="br-escala__campo"
           ></textarea>
         </label>
@@ -137,6 +142,14 @@
           <textarea
             v-model="config.farewell"
             rows="3"
+            class="br-escala__campo"
+          ></textarea>
+        </label>
+        <label class="br-onb-rh__text">
+          Termo de privacidade (a pessoa marca "Aceito" antes de enviar)
+          <textarea
+            v-model="config.privacy"
+            rows="6"
             class="br-escala__campo"
           ></textarea>
         </label>
@@ -161,6 +174,9 @@
         Última decisão: {{ detail.decisionNote }}
       </p>
 
+      <p v-if="detail.privacyAcceptedAt" class="br-escala__muted">
+        Termo de privacidade aceito em {{ detail.privacyAcceptedAt }}
+      </p>
       <p class="br-onb-rh__h">Documentos</p>
       <table class="ohrm-br-table">
         <tbody>
@@ -346,6 +362,7 @@ export default {
     },
     addDoc() {
       this.config.docs.push({
+        description: '',
         code: `doc${Date.now() % 100000}`,
         label: '',
         required: false,
@@ -358,6 +375,7 @@ export default {
         docs,
         welcome: this.config.welcome,
         farewell: this.config.farewell,
+        privacy: this.config.privacy,
       })
         .then((r) => {
           this.config = r.data.data;
@@ -377,6 +395,11 @@ export default {
   &__h {
     margin: 1rem 0 0.4rem;
     font-weight: 800;
+  }
+
+  &__desc {
+    margin-top: 0.3rem;
+    font-size: 0.78rem;
   }
 
   &__wide {

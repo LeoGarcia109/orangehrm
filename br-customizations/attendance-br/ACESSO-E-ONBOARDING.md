@@ -137,6 +137,38 @@ nada pode permitir que a empresa bata o ponto pelo funcionário (ver também
 - Ninguém aprova a própria admissão.
 - **Textos:** provisórios até o agente local mandar os textos do Onboard da Sólides. Trocar em Admissões › Documentos e textos, sem código.
 
+### Ajuste com o Onboard da Sólides (migração 028, 10/12/2026)
+
+Fonte: `docs/rh/onboard-solides.md` no ERP.
+
+- **Textos de boas-vindas e final:** os exatos da Sólides. A linha solta do link da PF virou "Certidão de antecedentes criminais (emitir em: https://servicos.pf.gov.br/epol-sinic-publico/)". O RH continua editando na tela.
+- **Documentos:** os 7 da Sólides com títulos legíveis (sem ";" e com acentos), mais a certidão de antecedentes (com o link) e "CNH (motorista)" como item opcional.
+  - **Nenhum é obrigatório**, como na Sólides; o RH muda em Admissões › Documentos e textos.
+  - Cada documento tem uma descrição curta (o que mandar, onde tirar), também editável.
+  - A foto 3x4 é a selfie do cadastro.
+- **Formulário:** os campos e as listas da seção 3, na mesma ordem:
+  - **Listas:** saudação, gênero (7 opções), estado civil (6), escolaridade (21), raça/etnia (6).
+  - **Caixas de marcar:** PcD, com o tipo de deficiência; estrangeiro.
+  - **Endereço** com país.
+  - **Contatos:** e-mail corporativo; o contato de emergência tem nome, parentesco e telefone.
+  - **Documentos:** CNPJ, RG com expedição e órgão, título com zona e seção, CTPS com número e série, banco, agência e conta.
+  - **Obrigatórios como na Sólides:** nome, e-mail, nascimento, gênero e escolaridade; o CPF vem da ficha.
+  - **Departamento e cargo** não aparecem para a pessoa: vêm da ficha.
+  - **Nome, e-mail e nascimento** chegam preenchidos com o que a ficha já tem.
+  - **Na aprovação**, o nome só muda na ficha se a pessoa o corrigiu.
+  - **E-mail corporativo** vai para `emp_work_email`.
+  - **Gênero:** só Masculino e Feminino viram o gênero do Orange; as outras opções ficam na admissão.
+- **Termo de privacidade:** texto provisório sobre a LGPD, editável pelo RH. Enviar sem marcar "Aceito" é recusado. A admissão guarda quando foi o aceite (`privacy_accepted_at`) e o SHA-256 do texto aceito, e a tela do RH mostra "Termo de privacidade aceito em …".
+- **Escolaridade:** a transcrição confirma 14 das 21 opções. As outras 7 (Tecnólogo, MBA cursando, Mestrado cursando e incompleto, Doutorado cursando e incompleto, Pós-doutorado) completam a lista e precisam ser conferidas com a Sólides.
+- **Fora desta fase** (estão com o Leandro): link genérico por posto, documentos para assinar, checklist de contratação e aprovação campo a campo de alteração cadastral.
+- **Teste na API real** (dados apagados depois):
+  - o estado traz os textos novos, os 9 documentos não obrigatórios, a descrição com o link da PF, os 5 obrigatórios e as 21 opções de escolaridade;
+  - enviar sem aceite é recusado, e com aceite e a ficha vazia lista os 5 campos que faltam;
+  - preencher, criar senha e PIN e enviar grava o aceite com o hash;
+  - a aprovação do RH grava nome corrigido, nascimento, gênero, estado civil, e-mail e e-mail corporativo na ficha;
+  - salvar a configuração com descrição e termo funciona;
+  - apagar a configuração volta ao padrão.
+
 ## Testes da publicação (10/12/2026, dados de teste apagados depois)
 
 Todos pela API real, com funcionários de teste.
@@ -192,4 +224,5 @@ Backups das publicações em `~/orangehrm/backups/*antes_02{5,6,7}*`.
 3. **Quem não tem e-mail nem celular na ficha** (221 dos 263 ativos não têm celular): o RH copia o link e manda por outro canal. O envio automático (SMTP ou WhatsApp da empresa) está desligado e depende de um serviço configurado.
 4. **Admitido bate ponto antes de a ficha ser aprovada?** Hoje sim: o usuário nasce quando ele cria senha e PIN. Bloquear até a aprovação é simples.
 5. **Quiosque em outro posto:** hoje a batida vira pendência para o RH, como a batida fora da cerca. A alternativa é aceitar direto.
-6. **Textos e documentos obrigatórios da admissão:** provisórios até chegarem os textos da Sólides. O RH ajusta na tela.
+6. **Documentos obrigatórios da admissão:** hoje nenhum, como na Sólides. O RH marca na tela.
+7. **Termo de privacidade:** o texto é provisório até o Leandro ou o RH aprovarem.

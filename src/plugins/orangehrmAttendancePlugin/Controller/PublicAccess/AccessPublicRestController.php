@@ -80,7 +80,7 @@ class AccessPublicRestController extends AbstractRestController implements Publi
                     $str($body->get('content'))
                 ));
             case 'onboarding_submit':
-                return new Response($onboarding->submit($empNumber));
+                return new Response($onboarding->submit($empNumber, $body->get('acceptPrivacy') === true));
             default:
                 return new Response($onboarding->stateFor($empNumber));
         }
