@@ -26,6 +26,7 @@ use OrangeHRM\Authentication\Exception\PasswordEnforceException;
 use OrangeHRM\Authentication\Service\AuthenticationService;
 use OrangeHRM\Authentication\Traits\Service\PasswordStrengthServiceTrait;
 use OrangeHRM\Authentication\Utility\PasswordStrengthValidation;
+use OrangeHRM\Attendance\Service\Access\AppPasswordRules;
 use OrangeHRM\Core\Service\ConfigService;
 use OrangeHRM\Core\Traits\Service\ConfigServiceTrait;
 use OrangeHRM\Framework\Services;
@@ -60,6 +61,22 @@ class LocalAuthProvider extends AbstractAuthProvider
         }
         $success = $this->getAuthenticationService()->setCredentials($authParams->getCredential());
         if ($success) {
+            // BR (029): funcionario que se cadastrou pelo link (ESS) segue a regra do
+            // app -- 8+ caracteres com letra e numero -- e nao a politica do Orange.
+            $credential = $authParams->getCredential();
+            $em = $this->getContainer()->get(Services::DOCTRINE);
+            if (AppPasswordRules::isAppUser($em->getConnection(), (string)$credential->getUsername())) {
+                if (!AppPasswordRules::isAcceptable((string)$credential->getPassword())) {
+                    $e = new PasswordEnforceException(
+                        AuthenticationException::PASSWORD_NOT_STRONG,
+                        $this->getI18NHelper()->trans('password_not_strong'),
+                    );
+                    $e->generateResetCode();
+                    $this->getContainer()->get(Services::SESSION)->invalidate();
+                    throw $e;
+                }
+                return $success;
+            }
             if ($this->getConfigService()->getConfigDao()
                     ->getValue(ConfigService::KEY_ENFORCE_PASSWORD_STRENGTH) === 'on') {
                 $passwordStrengthValidation = new PasswordStrengthValidation();

@@ -57,10 +57,12 @@ use OrangeHRM\Entity\Employee;
  * e ninguem decide o proprio pedido. Aprovar aplica exatamente o que o funcionario pediu --
  * o RH nao escolhe horario. Tudo fica na trilha do ponto.
  *
+ * Desde a 029 a correcao entra na hora (como na Solides); o RH/Admin contesta.
+ *
  * GET    /api/v2/attendance/br/retification          RH/Admin: todos; os demais: os proprios
- * POST   /api/v2/attendance/br/retification          o funcionario pede
- * PUT    /api/v2/attendance/br/retification/{id}     o RH aprova ou recusa
- * DELETE /api/v2/attendance/br/retification          o funcionario desiste do proprio pedido pendente
+ *        ?status=CONTESTED                           so' as "em desacordo"
+ * POST   /api/v2/attendance/br/retification          o funcionario corrige (vale na hora)
+ * PUT    /api/v2/attendance/br/retification/{id}     RH/Admin: {retificationAction: CONTEST, note}
  */
 class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
 {
@@ -107,7 +109,9 @@ class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
         if ($empNumber !== null) {
             $qb->andWhere('r.employee = :empNumber')->setParameter('empNumber', $empNumber);
         }
-        if ($status !== null) {
+        if ($status !== null && strtoupper($status) === 'CONTESTED') {
+            $qb->andWhere('r.contestedAt IS NOT NULL');
+        } elseif ($status !== null) {
             $qb->andWhere('r.status = :status')->setParameter('status', strtoupper($status));
         }
         $total = (int)(clone $qb)->select('COUNT(r.id)')->resetDQLPart('orderBy')->getQuery()->getSingleScalarResult();
@@ -134,7 +138,7 @@ class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
                 new ParamRule(self::PARAMETER_EMP_NUMBER, new Rule(Rules::POSITIVE))
             ),
             $this->getValidationDecorator()->notRequiredParamRule(
-                new ParamRule(self::PARAMETER_STATUS, new Rule(Rules::IN, [['PENDING', 'APPROVED', 'REJECTED']]))
+                new ParamRule(self::PARAMETER_STATUS, new Rule(Rules::IN, [['PENDING', 'APPROVED', 'REJECTED', 'CONTESTED']]))
             ),
             $this->getValidationDecorator()->notRequiredParamRule(
                 new ParamRule(CommonParams::PARAMETER_LIMIT, new Rule(Rules::ZERO_OR_POSITIVE))
@@ -223,80 +227,23 @@ class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
      */
     public function update(): EndpointResult
     {
+        // BR (029): a correcao ja' vale; o RH/Admin so' contesta ("em desacordo").
         $id = $this->getRequestParams()->getInt(RequestParams::PARAM_TYPE_ATTRIBUTE, CommonParams::PARAMETER_ID);
-        $action = strtoupper($this->getRequestParams()->getString(RequestParams::PARAM_TYPE_BODY, self::PARAMETER_ACTION));
         $note = $this->getRequestParams()->getStringOrNull(RequestParams::PARAM_TYPE_BODY, self::PARAMETER_NOTE);
-        $note = $note !== null && trim($note) !== '' ? mb_substr(trim($note), 0, 255) : null;
-
-        $em = $this->getEntityManager();
-        $retification = $em->find(AttendanceRetification::class, $id);
+        $retification = $this->getEntityManager()->find(AttendanceRetification::class, $id);
         if (!$retification instanceof AttendanceRetification) {
             throw $this->getRecordNotFoundException();
         }
-        $authEmp = (int)$this->getAuthUser()->getEmpNumber();
-
-        $this->beginTransaction();
         try {
-            PunchOwnershipRules::assertMayDecide(
+            (new PunchCorrectionRequestService())->contest(
+                $retification,
                 (string)$this->getAuthUser()->getUserRoleName(),
-                $authEmp,
-                $retification->getEmployee()->getEmpNumber()
+                (int)$this->getAuthUser()->getEmpNumber(),
+                $note
             );
-            if ($retification->getStatus() !== AttendanceRetification::STATUS_PENDING) {
-                throw PunchOwnershipException::alreadyDecided($retification->getStatus());
-            }
-            $audit = new AttendanceAuditService($em);
-            if ($action === 'APPROVE') {
-                $record = $this->apply($retification);
-                $retification->approve($authEmp);
-                $retification->setDecisionNote($note);
-                $audit->logBr(
-                    $record,
-                    AttendanceAuditLog::ACTION_RECTIFY_APPROVE,
-                    null,
-                    null,
-                    $this->describeTimes($retification),
-                    sprintf(
-                        'Pedido %d do funcionario aprovado pelo RH%s',
-                        $retification->getId(),
-                        $note ? ': ' . $note : ''
-                    )
-                );
-            } else {
-                PunchOwnershipRules::assertRejectNote($note);
-                $retification->reject($authEmp);
-                $retification->setDecisionNote($note);
-                $record = $retification->getOriginalRecord();
-                if ($record !== null) {
-                    $em->persist($retification);
-                    $em->flush();
-                    if (!$this->hasPendingFor($record)) {
-                        $record->setIsRectified(false);
-                        $em->persist($record);
-                    }
-                    $audit->logBr(
-                        $record,
-                        AttendanceAuditLog::ACTION_RECTIFY_REJECT,
-                        null,
-                        null,
-                        null,
-                        sprintf('Pedido %d recusado pelo RH: %s', $retification->getId(), $note)
-                    );
-                }
-            }
-            $em->persist($retification);
-            $em->flush();
-            $this->commitTransaction();
-            // BR (024): o funcionario fica sabendo pela caixa de entrada
-            (new PunchCorrectionNotifier())->notifyDecision($retification);
         } catch (PunchOwnershipException $e) {
-            $this->rollBackTransaction();
             throw $this->toApiException($e);
-        } catch (\Throwable $e) {
-            $this->rollBackTransaction();
-            throw $e;
         }
-
         return new EndpointResourceResult(ArrayModel::class, $this->normalize($retification));
     }
 
@@ -304,7 +251,7 @@ class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
     {
         return new ParamRuleCollection(
             new ParamRule(CommonParams::PARAMETER_ID, new Rule(Rules::POSITIVE)),
-            new ParamRule(self::PARAMETER_ACTION, new Rule(Rules::IN, [['APPROVE', 'REJECT', 'approve', 'reject']])),
+            new ParamRule(self::PARAMETER_ACTION, new Rule(Rules::IN, [['CONTEST', 'contest']])),
             $this->getValidationDecorator()->notRequiredParamRule(
                 new ParamRule(self::PARAMETER_NOTE, new Rule(Rules::STRING_TYPE), new Rule(Rules::LENGTH, [0, 255])),
                 true
@@ -360,92 +307,6 @@ class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
     public function getValidationRuleForGetOne(): ParamRuleCollection
     {
         throw $this->getNotImplementedException();
-    }
-
-    /**
-     * Aplica o pedido. Corrigir: troca so' os horarios pedidos na batida.
-     * Incluir: cria a batida que faltou. Nos dois casos pelo savePunchRecord
-     * (NSR, trilha UPDATE/CREATE e assinatura do registro).
-     */
-    private function apply(AttendanceRetification $r): AttendanceRecord
-    {
-        $dao = $this->getAttendanceService()->getAttendanceDao();
-        $record = $r->getOriginalRecord();
-        $empNumber = $r->getEmployee()->getEmpNumber();
-        $isNew = $record === null;
-        if ($isNew) {
-            $record = new AttendanceRecord();
-            $record->setEmployee($r->getEmployee());
-            $record->setPunchInNote(sprintf('Incluida a pedido do funcionario (pedido %d)', $r->getId()));
-        }
-
-        $in = $r->getRectifiedPunchInUtcTime() ?? $record->getPunchInUtcTime();
-        $out = $r->getRectifiedPunchOutUtcTime() ?? $record->getPunchOutUtcTime();
-        if ($in !== null && $out !== null && $out <= $in) {
-            throw PunchOwnershipException::outBeforeIn();
-        }
-        if ($this->overlaps($empNumber, $in, $out, $isNew ? null : $record->getId())) {
-            throw PunchOwnershipException::overlaps();
-        }
-
-        if ($r->getRectifiedPunchInUtcTime() !== null) {
-            $record->setPunchInUtcTime($r->getRectifiedPunchInUtcTime());
-            $record->setPunchInUserTime($r->getRectifiedPunchInUserTime());
-            $record->setPunchInTimeOffset($r->getRectifiedPunchInTimeOffset());
-            $record->setPunchInTimezoneName($r->getRectifiedPunchInTimezoneName());
-        }
-        if ($r->getRectifiedPunchOutUtcTime() !== null) {
-            $record->setPunchOutUtcTime($r->getRectifiedPunchOutUtcTime());
-            $record->setPunchOutUserTime($r->getRectifiedPunchOutUserTime());
-            $record->setPunchOutTimeOffset($r->getRectifiedPunchOutTimeOffset());
-            $record->setPunchOutTimezoneName($r->getRectifiedPunchOutTimezoneName());
-            if ($isNew) {
-                $record->setPunchOutNote(sprintf('Incluida a pedido do funcionario (pedido %d)', $r->getId()));
-            }
-        }
-        $record->setState(
-            $record->getPunchOutUtcTime() !== null ? AttendanceRecord::STATE_PUNCHED_OUT : AttendanceRecord::STATE_PUNCHED_IN
-        );
-        $record->setIsRectified(true);
-        $record = $dao->savePunchRecord($record);
-        if ($isNew) {
-            $r->setOriginalRecord($record);
-        }
-        return $record;
-    }
-
-    /**
-     * Outra batida da pessoa cruza o intervalo pedido? Batida sem saida conta
-     * como aberta; pedido so' com entrada vale como aberto.
-     */
-    private function overlaps(int $empNumber, DateTime $in, ?DateTime $out, ?int $exceptId): bool
-    {
-        $qb = $this->getEntityManager()->createQueryBuilder()
-            ->select('COUNT(a.id)')
-            ->from(AttendanceRecord::class, 'a')
-            ->andWhere('a.employee = :emp')
-            ->andWhere('(a.punchOutUtcTime IS NULL OR a.punchOutUtcTime > :in)')
-            ->setParameter('emp', $empNumber)
-            ->setParameter('in', $in);
-        if ($out !== null) {
-            $qb->andWhere('a.punchInUtcTime < :out')->setParameter('out', $out);
-        }
-        if ($exceptId !== null) {
-            $qb->andWhere('a.id <> :except')->setParameter('except', $exceptId);
-        }
-        return (int)$qb->getQuery()->getSingleScalarResult() > 0;
-    }
-
-    private function hasPendingFor(AttendanceRecord $record): bool
-    {
-        return (int)$this->getEntityManager()->createQueryBuilder()
-            ->select('COUNT(r.id)')
-            ->from(AttendanceRetification::class, 'r')
-            ->andWhere('r.originalRecord = :rec')
-            ->andWhere('r.status = :pending')
-            ->setParameter('rec', $record->getId())
-            ->setParameter('pending', AttendanceRetification::STATUS_PENDING)
-            ->getQuery()->getSingleScalarResult() > 0;
     }
 
     private function requestedTime(string $dateKey, string $timeKey, float $offset): ?DateTime
@@ -537,6 +398,15 @@ class AttendanceRetificationAPI extends Endpoint implements CrudEndpoint
                 'punchIn' => $r->getRectifiedPunchInUserTime()?->format('Y-m-d H:i'),
                 'punchOut' => $r->getRectifiedPunchOutUserTime()?->format('Y-m-d H:i'),
             ],
+            'previous' => [
+                'punchIn' => $r->getPreviousPunchInUserTime()?->format('Y-m-d H:i'),
+                'punchOut' => $r->getPreviousPunchOutUserTime()?->format('Y-m-d H:i'),
+            ],
+            'contest' => $r->getContestedAt() ? [
+                'note' => $r->getContestNote(),
+                'by' => $this->name($r->getContestedByEmpNumber()),
+                'at' => $this->local($r->getContestedAt()),
+            ] : null,
             'requestedBy' => $this->name($r->getRequestedByEmpNumber()),
             'decidedBy' => $this->name($r->getApprovedByEmpNumber()),
             'decisionNote' => $r->getDecisionNote(),

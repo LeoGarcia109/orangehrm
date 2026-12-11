@@ -67,6 +67,35 @@ class AttendanceRetification
     private string $kind = self::KIND_FIX;
 
     /**
+     * BR (029): o horario que a batida tinha antes da correcao do funcionario.
+     *
+     * @ORM\Column(name="previous_punch_in_user_time", type="datetime", nullable=true)
+     */
+    private ?DateTime $previousPunchInUserTime = null;
+
+    /**
+     * @ORM\Column(name="previous_punch_out_user_time", type="datetime", nullable=true)
+     */
+    private ?DateTime $previousPunchOutUserTime = null;
+
+    /**
+     * BR (029): o RH/Admin marcou "em desacordo" (nao muda a batida).
+     *
+     * @ORM\Column(name="contest_note", type="string", length=255, nullable=true)
+     */
+    private ?string $contestNote = null;
+
+    /**
+     * @ORM\Column(name="contested_by_emp_number", type="integer", nullable=true)
+     */
+    private ?int $contestedByEmpNumber = null;
+
+    /**
+     * @ORM\Column(name="contested_at", type="datetime", nullable=true)
+     */
+    private ?DateTime $contestedAt = null;
+
+    /**
      * BR (023): o que o RH escreveu ao decidir (obrigatorio ao recusar).
      *
      * @ORM\Column(name="decision_note", type="string", length=255, nullable=true)
@@ -415,5 +444,47 @@ class AttendanceRetification
         $this->status = self::STATUS_REJECTED;
         $this->approvedByEmpNumber = $approvedByEmpNumber;
         $this->decidedAt = new DateTime();
+    }
+
+    public function getPreviousPunchInUserTime(): ?DateTime
+    {
+        return $this->previousPunchInUserTime;
+    }
+
+    public function setPreviousPunchInUserTime(?DateTime $t): void
+    {
+        $this->previousPunchInUserTime = $t;
+    }
+
+    public function getPreviousPunchOutUserTime(): ?DateTime
+    {
+        return $this->previousPunchOutUserTime;
+    }
+
+    public function setPreviousPunchOutUserTime(?DateTime $t): void
+    {
+        $this->previousPunchOutUserTime = $t;
+    }
+
+    public function getContestNote(): ?string
+    {
+        return $this->contestNote;
+    }
+
+    public function getContestedByEmpNumber(): ?int
+    {
+        return $this->contestedByEmpNumber;
+    }
+
+    public function getContestedAt(): ?DateTime
+    {
+        return $this->contestedAt;
+    }
+
+    public function contest(int $byEmpNumber, string $note): void
+    {
+        $this->contestNote = $note;
+        $this->contestedByEmpNumber = $byEmpNumber;
+        $this->contestedAt = new DateTime();
     }
 }

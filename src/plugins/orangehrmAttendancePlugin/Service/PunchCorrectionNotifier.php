@@ -20,6 +20,7 @@
 namespace OrangeHRM\Attendance\Service;
 
 use DateTime;
+use DateTimeZone;
 use OrangeHRM\Core\Traits\ORM\EntityManagerHelperTrait;
 use OrangeHRM\Entity\Announcement;
 use OrangeHRM\Entity\AttendanceRetification;
@@ -44,26 +45,49 @@ class PunchCorrectionNotifier
     public const LINK = '/attendance/brPunchCorrections';
     private const EXPIRES_DAYS = 30;
 
+    /**
+     * BR (029): correcao nova entra na hora; RH e Admin recebem UM aviso por
+     * dia (resumo), atualizado a cada correcao e de novo "nao lido".
+     */
     public function notifyNewRequest(AttendanceRetification $r): int
     {
         try {
             $name = $this->fullName($r->getEmployee());
-            $title = 'Ponto: pedido de correcao de ' . $name;
-            $body = sprintf(
-                "%s pediu %s.\n%s\nMotivo: %s\n\nAbra Ponto > Pedidos de correcao para aprovar ou recusar.",
+            $local = new DateTime('now', new DateTimeZone('America/Bahia'));
+            $prefix = 'Ponto: correcoes feitas pelos funcionarios em ' . $local->format('d/m');
+            $line = sprintf(
+                '- %s %s: %s %s (%s)',
+                $local->format('H:i'),
                 $name,
-                $r->getKind() === AttendanceRetification::KIND_ADD
-                    ? 'para incluir uma batida que faltou'
-                    : 'para corrigir uma batida',
+                $r->getKind() === AttendanceRetification::KIND_ADD ? 'incluiu' : 'corrigiu',
                 $this->describe($r),
-                $r->getReason()
+                mb_substr($r->getReason(), 0, 80)
             );
+            $conn = $this->getEntityManager()->getConnection();
             $sent = 0;
             foreach ($this->approverEmpNumbers() as $empNumber) {
                 if ($empNumber === $r->getEmployee()->getEmpNumber()) {
                     continue;
                 }
-                $this->send($empNumber, $title, $body);
+                $row = $conn->fetchAssociative(
+                    'SELECT id, body FROM ohrm_br_announcement
+                      WHERE scope = ? AND employee_id = ? AND br_link = ? AND title LIKE ?
+                      ORDER BY id DESC LIMIT 1',
+                    [AnnouncementAudience::SCOPE_EMPLOYEE, $empNumber, self::LINK, $prefix . '%']
+                );
+                if ($row) {
+                    $lines = array_values(array_filter(explode("\n", (string)$row['body']), static fn ($l) => str_starts_with($l, '- ')));
+                    $lines[] = $line;
+                    $count = count($lines);
+                    $conn->update('ohrm_br_announcement', [
+                        'title' => mb_substr(sprintf('%s (%d)', $prefix, $count), 0, 150),
+                        'body' => $this->summaryBody(array_slice($lines, -30), $count),
+                    ], ['id' => $row['id']]);
+                    // volta a aparecer como nao lido
+                    $conn->delete('ohrm_br_announcement_receipt', ['announcement_id' => $row['id'], 'employee_id' => $empNumber]);
+                } else {
+                    $this->send($empNumber, $prefix . ' (1)', $this->summaryBody([$line], 1));
+                }
                 $sent++;
             }
             $this->getEntityManager()->flush();
@@ -71,6 +95,32 @@ class PunchCorrectionNotifier
         } catch (Throwable $e) {
             return 0;
         }
+    }
+
+    /**
+     * BR (029): o RH/Admin contestou -- avisa o funcionario.
+     */
+    public function notifyContest(AttendanceRetification $r): bool
+    {
+        try {
+            $this->send(
+                $r->getEmployee()->getEmpNumber(),
+                'Ponto: o RH esta em desacordo com uma correcao sua',
+                $this->describe($r) . "\nMotivo: " . $r->getContestNote()
+                    . "\n\nA batida continua como voce deixou. Se estiver errada, corrija de novo em Ponto > Pedidos de correcao."
+            );
+            $this->getEntityManager()->flush();
+            return true;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    private function summaryBody(array $lines, int $count): string
+    {
+        return sprintf("%d correcao(oes) de ponto feitas hoje pelos proprios funcionarios (ja valem):\n", $count)
+            . implode("\n", $lines)
+            . "\n\nSe discordar de alguma, abra Ponto > Pedidos de correcao e marque \"Em desacordo\".";
     }
 
     public function notifyDecision(AttendanceRetification $r): bool
@@ -142,7 +192,7 @@ class PunchCorrectionNotifier
         if ($r->getRectifiedPunchOutUserTime()) {
             $parts[] = 'saida ' . $fmt($r->getRectifiedPunchOutUserTime());
         }
-        return sprintf('Pedido %d: %s.', $r->getId(), implode(', ', $parts));
+        return sprintf('Correcao %d: %s.', $r->getId(), implode(', ', $parts));
     }
 
     private function fullName(Employee $e): string

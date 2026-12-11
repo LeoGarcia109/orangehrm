@@ -206,3 +206,35 @@ Backups das publicações em `~/orangehrm/backups/`:
   trilha e o pedido.
 - Os avisos automáticos aparecem também na lista de Comunicados do RH
   (Ponto › Avisos), misturados aos comunicados escritos à mão.
+
+## Desde a 029 (decisões do Leandro de 11/12/2026): a correção entra na hora
+
+- **A correção do funcionário vale na hora**, como na Sólides: não espera mais o RH.
+  - A batida fica marcada na nota como "Incluída/Alterada pelo funcionário (correção N): justificativa", com a nota anterior depois de "antes:".
+  - A trilha registra `RECTIFY` com o horário de antes e o de depois.
+  - A correção guarda o horário anterior (`previous_punch_*`).
+- **Ponto › Pedidos de correção virou o histórico:**
+  - o RH e o Admin veem todas as correções, cada uma com antes, depois e justificativa;
+  - o filtro "Em desacordo" mostra só as contestadas.
+- **"Em desacordo":**
+  - quem marca é o RH ou o Admin, com motivo obrigatório, e nunca na própria correção;
+  - a trilha registra `RECTIFY_CONTEST`;
+  - o funcionário recebe aviso na caixa;
+  - **quem contesta não muda nem apaga a batida**: o funcionário corrige de novo, se for o caso.
+- **Prazo para trás:** configurável, padrão 60 dias. A Sólides usa 90; ficou 60 por decisão do Leandro.
+- **Limite por mês:** "Correções por mês por pessoa" em Regras da batida (`attendance.br.correction.max_per_month`). O padrão é 0, sem limite. Conta as correções feitas no mês civil.
+- **Aviso ao RH:** virou resumo. Cada RH e Admin recebe **um aviso por dia**, "Ponto: correções feitas pelos funcionários em DD/MM (N)", com uma linha por correção. Cada correção nova atualiza o mesmo aviso e o faz voltar a aparecer como não lido. Sem serviço agendado: o resumo é montado na hora da correção.
+- O computador do posto também corrige na hora, pelo mesmo serviço (`PunchCorrectionRequestService`).
+- **Teste na API real** (dados apagados depois):
+  - uma correção que entra na hora, com a nota e a trilha;
+  - uma inclusão;
+  - o resumo "(2)" para os RH e Admin;
+  - contestar sem motivo dá 400; com motivo, a batida fica igual, a trilha e o aviso ao funcionário aparecem, e o ESS que tenta contestar recebe 403;
+  - o filtro "Em desacordo" funciona;
+  - com o limite em 2, a terceira correção é recusada; com 0, passa.
+
+### Pendências (para confirmar)
+
+- **Fora da cerca segue indo para aprovação.** Confirmar com o Léo e o Ruan.
+- **Tempo de guarda das fotos:** decisão do Léo.
+- **Liderança sem foto:** o Leandro confirma.

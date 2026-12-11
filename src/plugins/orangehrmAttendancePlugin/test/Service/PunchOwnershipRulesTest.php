@@ -187,4 +187,12 @@ class PunchOwnershipRulesTest extends TestCase
         $this->expectException(PunchOwnershipException::class);
         PunchOwnershipRules::assertRejectNote('  ');
     }
+
+    public function testMonthlyLimit(): void
+    {
+        PunchOwnershipRules::assertMonthlyLimit(50, 0);
+        PunchOwnershipRules::assertMonthlyLimit(2, 3);
+        $this->expectException(PunchOwnershipException::class);
+        PunchOwnershipRules::assertMonthlyLimit(3, 3);
+    }
 }

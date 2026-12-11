@@ -209,9 +209,37 @@ Todos pela API real, com funcionários de teste.
 
 Os 573 testes BR do PHP passaram, 29 deles de `PinRules`, `AccessRules` e `OnboardingRules`.
 
+## Decisões do Leandro de 11/12/2026 (migração 029)
+
+- **Senha do app:** mínimo de 8 caracteres, com pelo menos uma letra e um número, sem exigir maiúscula nem símbolo (`AppPasswordRules`).
+  - Vale **só para os funcionários (ESS) que se cadastraram pelo link**.
+  - O login confere isso em `LocalAuthProvider`: usuário ESS com o evento `CADASTRO_CONCLUIDO` usa a regra do app.
+  - RH e Admin seguem a política do Orange, inclusive quando refazem a senha pelo link.
+  - Se um desses funcionários trocar a senha pela tela do próprio Orange (Meu perfil › Alterar senha), essa tela ainda pede a política completa. Ficou pendente.
+- **Batida sem internet:**
+  - Ao criar o PIN, o servidor guarda K = PBKDF2(PIN). O celular recebe só o sal e o SHA-256 de K.
+  - Sem sinal, o celular deriva K do PIN digitado, confere, e manda HMAC(K, "pessoa|data hora|fuso|entrada ou saída") no lugar do PIN. O servidor refaz o cálculo.
+  - O celular nunca guarda o PIN nem K.
+  - No celular, 5 erros travam por 15 minutos.
+  - Quem nunca abriu o app com internet depois de criar o PIN não consegue bater sem sinal; a mensagem pede para conectar uma vez.
+- **Computador de outro posto:** a batida vai direto se o posto do computador estiver entre as cercas da pessoa (o posto dela ou uma cerca extra por pessoa); se não, vai para aprovação. Já era assim pela regra da cerca. O teste confirmou: sem cerca extra, "Fora da cerca"; com a cerca extra do posto, direto.
+- **Teste na API real** (dados apagados depois):
+  - a regra de senha mostrada na página e recusando "abcdefgh";
+  - cadastro com "posto2026" e login sem a troca forçada de senha;
+  - o verificador conferindo com o cálculo do celular;
+  - a batida offline com prova certa entrando e a errada recusada;
+  - a prova da entrada não servindo para a saída;
+  - o quiosque em outro posto com e sem cerca extra.
+
+### Pendências (para confirmar)
+
+- **Admitido bate antes da aprovação?** Hoje sim. Ver com o Ruan.
+- **Aviso pelo WhatsApp em vez de e-mail:** depende de ligar o WhatsApp da empresa (não há SMTP).
+- **Trocar a senha pela tela do Orange:** ainda exige a política completa para os usuários do app.
+
 ## Desfazer
 
-Rodar `027_admissao_desfaz.sql`, depois `026_ponto_do_posto_desfaz.sql`, depois `025_acesso_pin_desfaz.sql`, sempre depois de voltar o código.
+Rodar `029_decisoes_1112_desfaz.sql`, `028_onboard_solides_desfaz.sql`, `027_admissao_desfaz.sql`, depois `026_ponto_do_posto_desfaz.sql`, depois `025_acesso_pin_desfaz.sql`, sempre depois de voltar o código.
 
 Para só desligar o PIN: `attendance.br.pin.required = false`.
 

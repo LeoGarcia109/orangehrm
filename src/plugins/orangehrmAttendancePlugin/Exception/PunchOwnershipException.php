@@ -92,7 +92,12 @@ class PunchOwnershipException extends AttendanceServiceException
 
     public static function rejectNeedsNote(): self
     {
-        return new self('Para recusar, escreva o motivo: e o que o funcionario vai ler.');
+        return new self('Escreva o motivo: e o que o funcionario vai ler.');
+    }
+
+    public static function monthlyLimit(int $max): self
+    {
+        return new self(sprintf('Voce ja fez %d correcao(oes) de ponto este mes, o limite. Fale com o RH.', $max));
     }
 
     public static function overlaps(): self

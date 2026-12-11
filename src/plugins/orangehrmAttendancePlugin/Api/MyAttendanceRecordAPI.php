@@ -24,6 +24,7 @@ use DateTimeZone;
 use Exception;
 use OrangeHRM\Attendance\Exception\AccessRuleException;
 use OrangeHRM\Attendance\Exception\AttendanceServiceException;
+use OrangeHRM\Attendance\Service\Access\OfflinePinRules;
 use OrangeHRM\Attendance\Service\Access\PunchPinService;
 use OrangeHRM\Core\Api\V2\RequestParams;
 use OrangeHRM\Attendance\Service\OfflinePunchWindow;
@@ -71,6 +72,23 @@ class MyAttendanceRecordAPI extends EmployeeAttendanceRecordAPI
     {
         // BR (025): PIN em toda batida, inclusive no celular ja' logado.
         try {
+            // BR (029): sem internet o celular conferiu o PIN e manda so' a prova
+            $proof = $this->getRequestParams()->getStringOrNull(RequestParams::PARAM_TYPE_BODY, self::PARAMETER_PIN_PROOF);
+            if ($this->isOfflineSync() && $proof !== null) {
+                $params = $this->getRequestParams();
+                (new PunchPinService())->verifyOfflineProof(
+                    (int)$this->getAuthUser()->getEmpNumber(),
+                    $proof,
+                    OfflinePinRules::message(
+                        (int)$this->getAuthUser()->getEmpNumber(),
+                        $params->getString(RequestParams::PARAM_TYPE_BODY, self::PARAMETER_DATE),
+                        $params->getString(RequestParams::PARAM_TYPE_BODY, self::PARAMETER_TIME),
+                        (string)$params->getFloat(RequestParams::PARAM_TYPE_BODY, self::PARAMETER_TIMEZONE_OFFSET),
+                        $this->currentPunch
+                    )
+                );
+                return;
+            }
             (new PunchPinService())->verify(
                 (int)$this->getAuthUser()->getEmpNumber(),
                 $this->getRequestParams()->getStringOrNull(RequestParams::PARAM_TYPE_BODY, self::PARAMETER_PIN),

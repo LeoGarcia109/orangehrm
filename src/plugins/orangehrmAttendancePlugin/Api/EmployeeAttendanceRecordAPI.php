@@ -92,6 +92,11 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
     public const PARAMETER_PHOTO = 'photo';
     // BR (025): PIN de 6 numeros, em toda batida
     public const PARAMETER_PIN = 'pin';
+    // BR (029): prova HMAC do PIN conferido no celular sem internet
+    public const PARAMETER_PIN_PROOF = 'pinProof';
+
+    /** BR (029): IN no POST, OUT no PUT -- entra na prova do PIN offline. */
+    protected string $currentPunch = 'IN';
 
     public const PARAMETER_RULE_NOTE_MAX_LENGTH = 250;
 
@@ -322,6 +327,7 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
      */
     public function create(): EndpointResourceResult
     {
+        $this->currentPunch = 'IN';
         $this->assertPunchByOwnerOnly();
         $this->beginTransaction();
         try {
@@ -577,6 +583,13 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
                     new Rule(Rules::LENGTH, [0, 12])
                 )
             ),
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule(
+                    self::PARAMETER_PIN_PROOF,
+                    new Rule(Rules::STRING_TYPE),
+                    new Rule(Rules::LENGTH, [0, 64])
+                )
+            ),
             // BR: punch replayed from the offline queue.
             // JSON body carries a real boolean: BOOL_TYPE rejects null, so only
             // NotRequired passes when the flag is absent. BOOL_VAL would accept
@@ -748,6 +761,7 @@ class EmployeeAttendanceRecordAPI extends Endpoint implements CrudEndpoint
      */
     public function update(): EndpointResult
     {
+        $this->currentPunch = 'OUT';
         $this->assertPunchByOwnerOnly();
         try {
             list(

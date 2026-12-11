@@ -100,6 +100,10 @@ class PunchRulesAPI extends Endpoint implements ResourceEndpoint
         if ($late !== null) {
             $values['lateMinutes'] = $late;
         }
+        $perMonth = $params->getIntOrNull(RequestParams::PARAM_TYPE_BODY, 'correctionMaxPerMonth');
+        if ($perMonth !== null) {
+            $values['correctionMaxPerMonth'] = $perMonth;
+        }
         $maxDays = $params->getIntOrNull(RequestParams::PARAM_TYPE_BODY, 'correctionMaxDays');
         if ($maxDays !== null) {
             $values['correctionMaxDays'] = $maxDays;
@@ -144,6 +148,9 @@ class PunchRulesAPI extends Endpoint implements ResourceEndpoint
             ),
             $this->getValidationDecorator()->notRequiredParamRule(
                 new ParamRule('lateMinutes', new Rule(Rules::INT_TYPE), new Rule(Rules::BETWEEN, [0, 1440]))
+            ),
+            $this->getValidationDecorator()->notRequiredParamRule(
+                new ParamRule('correctionMaxPerMonth', new Rule(Rules::INT_TYPE), new Rule(Rules::BETWEEN, [0, 100]))
             ),
             $this->getValidationDecorator()->notRequiredParamRule(
                 new ParamRule(

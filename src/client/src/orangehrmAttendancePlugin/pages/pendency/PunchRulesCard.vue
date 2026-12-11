@@ -53,6 +53,14 @@
             />
           </oxd-grid-item>
           <oxd-grid-item>
+            <!-- BR (029): quantas correcoes por mes (0 = sem limite) -->
+            <oxd-input-field
+              v-model="correctionMaxPerMonth"
+              label="Correções por mês por pessoa (0 = sem limite)"
+              :rules="rules.correctionMaxPerMonth"
+            />
+          </oxd-grid-item>
+          <oxd-grid-item>
             <!-- BR (024): ate quantos dias para tras o funcionario pede correcao -->
             <oxd-input-field
               v-model="correctionMaxDays"
@@ -108,8 +116,14 @@ export default {
       fakeGpsCheck: true,
       lateMinutes: '60',
       correctionMaxDays: '60',
+      correctionMaxPerMonth: '0',
       lastChange: null,
       rules: {
+        correctionMaxPerMonth: [
+          (v) =>
+            (/^\d+$/.test(String(v)) && Number(v) <= 100) ||
+            'Use um número de 0 a 100.',
+        ],
         correctionMaxDays: [
           (v) =>
             (/^\d+$/.test(String(v)) && Number(v) <= 3650) ||
@@ -149,6 +163,7 @@ export default {
       this.fakeGpsCheck = Boolean(data.fakeGpsCheck);
       this.lateMinutes = String(data.lateMinutes);
       this.correctionMaxDays = String(data.correctionMaxDays ?? 60);
+      this.correctionMaxPerMonth = String(data.correctionMaxPerMonth ?? 0);
       this.lastChange = data.lastChange;
     },
     load() {
@@ -171,6 +186,7 @@ export default {
             fakeGpsCheck: this.fakeGpsCheck,
             lateMinutes: Number(this.lateMinutes),
             correctionMaxDays: Number(this.correctionMaxDays),
+            correctionMaxPerMonth: Number(this.correctionMaxPerMonth),
           },
         })
         .then((response) => {

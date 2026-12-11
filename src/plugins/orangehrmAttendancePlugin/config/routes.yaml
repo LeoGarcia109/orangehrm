@@ -687,3 +687,11 @@ apiv2_attendance_br_onboardings:
   methods: [ GET, PUT ]
   defaults:
     _api: OrangeHRM\Attendance\Api\OnboardingAPI
+
+# BR (029): verificador do PIN para a batida sem internet
+apiv2_attendance_br_punch_pin_offline:
+  path: /api/v2/attendance/br/punch-pin-offline
+  controller: OrangeHRM\Core\Controller\Rest\V2\GenericRestController::handle
+  methods: [ GET ]
+  defaults:
+    _api: OrangeHRM\Attendance\Api\PunchPinOfflineAPI

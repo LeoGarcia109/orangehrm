@@ -17,8 +17,9 @@
 
 <!-- BR (023): pedido de correcao de ponto. So' o proprio funcionario mexe na
      batida dele (regra do HRR, 10/12/2026): ele pede aqui -- corrigir uma
-     batida ou incluir uma que faltou -- e o RH aprova ou recusa. Aprovar
-     aplica o horario que o funcionario pediu; o RH nao escolhe horario. -->
+     batida ou incluir uma que faltou. Desde a 029 a correcao ENTRA NA HORA
+     (como na Solides); o RH/Admin ve o historico e pode marcar "em
+     desacordo", sem mudar a batida. -->
 <template>
   <div class="orangehrm-background-container">
     <div class="orangehrm-card-container">
@@ -27,11 +28,11 @@
       </oxd-text>
       <p class="br-escala__ajuda">
         Só o próprio funcionário mexe na batida dele. Esqueceu de bater ou bateu
-        errado? Peça a correção aqui; o RH aprova ou recusa (e recebe aviso na
-        caixa de entrada).
+        errado? Corrija aqui: a correção vale na hora e fica marcada como feita
+        por você, com a justificativa.
         <template v-if="canDecide">
-          Aprovar aplica o horário que o funcionário pediu. Ninguém decide o
-          próprio pedido.
+          O RH e o Admin veem todas as correções e podem marcar "em desacordo"
+          (com motivo); a batida não muda — o funcionário corrige de novo.
         </template>
       </p>
 
@@ -149,7 +150,7 @@
           />
           <oxd-button
             display-type="secondary"
-            label="Enviar pedido"
+            label="Corrigir"
             :disabled="sending"
             @click="onSend"
           />
@@ -166,17 +167,15 @@
             class="br-escala__campo"
             @change="load"
           >
-            <option value="PENDING">Esperando o RH</option>
-            <option value="APPROVED">Aprovados</option>
-            <option value="REJECTED">Recusados</option>
-            <option value="ALL">Todos</option>
+            <option value="ALL">Todas</option>
+            <option value="CONTESTED">Em desacordo</option>
           </select>
         </label>
       </div>
 
       <p v-if="isLoading" class="br-escala__muted">Carregando…</p>
       <p v-else-if="!items.length" class="br-escala__muted">
-        Nenhum pedido nesta situação.
+        Nenhuma correção nesta situação.
       </p>
 
       <div v-else class="br-correction__list">
@@ -185,64 +184,50 @@
             <div>
               <strong>{{ item.employee.name }}</strong>
               <span class="br-escala__muted">
-                · pedido {{ item.id }} em {{ br(item.createdAt) }}
+                · correção {{ item.id }} em {{ br(item.createdAt) }}
               </span>
             </div>
             <div>
-              <template
-                v-if="item.kind === 'INCLUIR' && item.status !== 'APPROVED'"
-              >
-                Batida que faltou
+              <template v-if="item.kind === 'INCLUIR'">
+                Incluiu a batida que faltou
               </template>
-              <template v-else-if="item.record">
-                Batida: entrada {{ br(item.record.punchIn) }} · saída
-                {{ br(item.record.punchOut) }}
+              <template v-else-if="item.previous">
+                Antes: entrada {{ br(item.previous.punchIn) }} · saída
+                {{ br(item.previous.punchOut) }}
               </template>
             </div>
             <div>
-              Pedido: entrada
-              <strong>{{ br(item.requested.punchIn) }}</strong> · saída
-              <strong>{{ br(item.requested.punchOut) }}</strong>
+              Ficou: entrada
+              <strong>{{
+                br(item.requested.punchIn || item.previous?.punchIn)
+              }}</strong>
+              · saída
+              <strong>{{
+                br(item.requested.punchOut || item.previous?.punchOut)
+              }}</strong>
             </div>
-            <div class="br-escala__muted">Motivo: {{ item.reason }}</div>
-            <div v-if="item.status !== 'PENDING'" class="br-escala__muted">
-              {{ item.status === 'APPROVED' ? 'Aprovado' : 'Recusado' }} por
-              {{ item.decidedBy }} em {{ br(item.decidedAt) }}
-              <template v-if="item.decisionNote"
-                >— {{ item.decisionNote }}</template
-              >
+            <div class="br-escala__muted">Justificativa: {{ item.reason }}</div>
+            <div v-if="item.contest" class="br-correction__contest">
+              Em desacordo ({{ item.contest.by }}, {{ br(item.contest.at) }}):
+              {{ item.contest.note }}
             </div>
           </div>
           <div class="br-correction__side">
             <span
               class="ohrm-br-status"
-              :class="`is-${item.status.toLowerCase()}`"
+              :class="item.contest ? 'is-rejected' : 'is-approved'"
             >
-              {{ statusLabel(item.status) }}
+              {{ item.contest ? 'Em desacordo' : 'Valendo' }}
             </span>
-            <template v-if="item.status === 'PENDING'">
-              <template v-if="canDecide && item.employee.empNumber !== me">
-                <oxd-button
-                  display-type="success"
-                  size="small"
-                  label="Aprovar"
-                  @click="onOpen(item, 'APPROVE')"
-                />
-                <oxd-button
-                  display-type="danger"
-                  size="small"
-                  label="Recusar"
-                  @click="onOpen(item, 'REJECT')"
-                />
-              </template>
-              <oxd-button
-                v-if="item.employee.empNumber === me"
-                display-type="ghost"
-                size="small"
-                label="Desistir"
-                @click="onCancel(item)"
-              />
-            </template>
+            <oxd-button
+              v-if="
+                canDecide && !item.contest && item.employee.empNumber !== me
+              "
+              display-type="danger"
+              size="small"
+              label="Em desacordo"
+              @click="onOpen(item)"
+            />
           </div>
         </article>
       </div>
@@ -250,23 +235,15 @@
 
     <oxd-dialog v-if="deciding" @update:show="deciding = null">
       <oxd-text tag="p" class="orangehrm-modal-title">
-        {{ action === 'APPROVE' ? 'Aprovar' : 'Recusar' }} — pedido
-        {{ deciding.id }} de {{ deciding.employee.name }}
+        Em desacordo — correção {{ deciding.id }} de
+        {{ deciding.employee.name }}
       </oxd-text>
       <p class="br-escala__ajuda">
-        <template v-if="action === 'APPROVE'">
-          A batida passa a ter o horário que o funcionário pediu: entrada
-          {{ br(deciding.requested.punchIn) }}, saída
-          {{ br(deciding.requested.punchOut) }}.
-        </template>
-        <template v-else>
-          Escreva o motivo da recusa: é o que o funcionário vai ler.
-        </template>
+        A batida continua como o funcionário deixou. Ele recebe o aviso com o
+        motivo e corrige de novo, se for o caso.
       </p>
       <label class="br-correction__note">
-        {{
-          action === 'REJECT' ? 'Motivo (obrigatório)' : 'Observação (opcional)'
-        }}
+        Motivo (obrigatório — é o que o funcionário vai ler)
         <textarea
           v-model="note"
           rows="3"
@@ -282,8 +259,8 @@
           @click="deciding = null"
         />
         <oxd-button
-          :display-type="action === 'APPROVE' ? 'success' : 'danger'"
-          :label="action === 'APPROVE' ? 'Aprovar' : 'Recusar'"
+          display-type="danger"
+          label="Marcar em desacordo"
           @click="onDecide"
         />
       </oxd-form-actions>
@@ -343,7 +320,7 @@ export default {
       items: [],
       canDecide: false,
       me: null,
-      statusFilter: 'PENDING',
+      statusFilter: 'ALL',
       formOpen: false,
       form: emptyForm(),
       formError: null,
@@ -485,7 +462,7 @@ export default {
         .then(() => {
           this.formOpen = false;
           this.form = emptyForm();
-          this.statusFilter = 'PENDING';
+          this.statusFilter = 'ALL';
           this.$toast.saveSuccess();
           return this.load();
         })
@@ -499,21 +476,20 @@ export default {
           this.sending = false;
         });
     },
-    onOpen(item, action) {
+    onOpen(item) {
       this.deciding = item;
-      this.action = action;
       this.note = '';
       this.error = null;
     },
     onDecide() {
       this.error = null;
-      if (this.action === 'REJECT' && !this.note.trim()) {
-        this.error = 'Escreva o motivo da recusa.';
+      if (!this.note.trim()) {
+        this.error = 'Escreva o motivo.';
         return;
       }
       this.http
         .update(this.deciding.id, {
-          retificationAction: this.action,
+          retificationAction: 'CONTEST',
           note: this.note.trim() || null,
         })
         .then(() => {
@@ -522,10 +498,7 @@ export default {
           return this.load();
         })
         .catch((e) => {
-          this.error = this.errorMessage(
-            e,
-            'Não foi possível decidir o pedido.',
-          );
+          this.error = this.errorMessage(e, 'Não foi possível marcar.');
         });
     },
     onCancel(item) {
@@ -586,6 +559,11 @@ export default {
     &.is-selected {
       border-color: #ff7b1d;
     }
+  }
+
+  &__contest {
+    color: #c62828;
+    font-weight: 600;
   }
 
   &__note {

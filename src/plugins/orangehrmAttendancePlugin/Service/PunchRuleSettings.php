@@ -41,6 +41,8 @@ class PunchRuleSettings
     public const KEY_LATE_MINUTES = 'attendance.br.pendency.late_minutes';
     // BR (023): ate quantos dias para tras o funcionario pede correcao (0 = sem limite)
     public const KEY_CORRECTION_MAX_DAYS = 'attendance.br.correction.max_days';
+    // BR (029): quantas correcoes a pessoa pode fazer por mes (0 = sem limite)
+    public const KEY_CORRECTION_MAX_PER_MONTH = 'attendance.br.correction.max_per_month';
 
     public const DEFAULT_PHOTO_DIR = '/var/www/html/data/fotos-ponto';
     public const DEFAULT_PHOTO_MAX_KB = 400;
@@ -83,6 +85,11 @@ class PunchRuleSettings
         return $value === null ? self::DEFAULT_LATE_MINUTES : max(0, (int)$value);
     }
 
+    public function correctionMaxPerMonth(): int
+    {
+        return max(0, (int)($this->get(self::KEY_CORRECTION_MAX_PER_MONTH) ?? 0));
+    }
+
     public function correctionMaxDays(): int
     {
         $value = $this->get(self::KEY_CORRECTION_MAX_DAYS);
@@ -100,6 +107,7 @@ class PunchRuleSettings
             'fakeGpsCheck' => $this->fakeGpsCheck(),
             'lateMinutes' => $this->lateMinutes(),
             'correctionMaxDays' => $this->correctionMaxDays(),
+            'correctionMaxPerMonth' => $this->correctionMaxPerMonth(),
             'photoMaxKb' => (int)($this->photoMaxBytes() / 1024),
         ];
     }
@@ -149,6 +157,14 @@ class PunchRuleSettings
                 );
             }
             $dao->setValue(self::KEY_CORRECTION_MAX_DAYS, (string)$days);
+        }
+
+        if (array_key_exists('correctionMaxPerMonth', $values)) {
+            $n = (int)$values['correctionMaxPerMonth'];
+            if ($n < 0 || $n > 100) {
+                throw PunchRuleException::settingInvalid(self::KEY_CORRECTION_MAX_PER_MONTH, (string)$n);
+            }
+            $dao->setValue(self::KEY_CORRECTION_MAX_PER_MONTH, (string)$n);
         }
 
         $this->cache = null;

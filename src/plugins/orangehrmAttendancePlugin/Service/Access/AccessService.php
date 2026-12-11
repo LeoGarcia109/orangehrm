@@ -134,7 +134,7 @@ class AccessService
             'asksBirthday' => !($link['purpose'] === AccessRules::PURPOSE_ONBOARDING
                 && $employee !== null && $employee->getBirthday() === null),
             'expiresAt' => $this->local(new DateTime($link['expires_at'], new DateTimeZone('UTC'))),
-            'passwordRules' => $this->passwordRulesText(),
+            'passwordRules' => $this->passwordRulesText((int)$link['emp_number']),
         ];
     }
 
@@ -181,7 +181,16 @@ class AccessService
         if ($password !== $passwordAgain) {
             throw AccessRuleException::passwordMismatch();
         }
-        $this->assertStrongPassword($password);
+        // BR (029): funcionario (ESS) usa a regra do app; RH/Admin, a do Orange
+        $existing = $this->userFor($empNumber);
+        if ($existing === null || $existing->getUserRole()->getName() === 'ESS') {
+            $problems = AppPasswordRules::problems($password);
+            if ($problems) {
+                throw AccessRuleException::passwordWeak('use ' . implode(', ', $problems) . '.');
+            }
+        } else {
+            $this->assertStrongPassword($password);
+        }
         if ($pin !== $pinAgain) {
             throw AccessRuleException::pinMismatch();
         }
@@ -212,11 +221,23 @@ class AccessService
             $user->getDecorator()->setNonHashedPassword($password);
             (new UserService())->saveSystemUser($user);
 
+            // BR (029): chave derivada para conferir o PIN sem internet (ver OfflinePinRules)
+            $salt = OfflinePinRules::newSalt();
             $conn->executeStatement(
-                'INSERT INTO ohrm_br_punch_pin (emp_number, pin_hash, failed_count, locked_until, set_at)
-                 VALUES (?, ?, 0, NULL, ?)
-                 ON DUPLICATE KEY UPDATE pin_hash = VALUES(pin_hash), failed_count = 0, locked_until = NULL, set_at = VALUES(set_at)',
-                [$empNumber, password_hash($pin, PASSWORD_BCRYPT, ['cost' => 10]), $this->nowUtc()->format('Y-m-d H:i:s')]
+                'INSERT INTO ohrm_br_punch_pin
+                    (emp_number, pin_hash, failed_count, locked_until, set_at, offline_salt, offline_key, offline_iterations)
+                 VALUES (?, ?, 0, NULL, ?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE pin_hash = VALUES(pin_hash), failed_count = 0, locked_until = NULL,
+                    set_at = VALUES(set_at), offline_salt = VALUES(offline_salt), offline_key = VALUES(offline_key),
+                    offline_iterations = VALUES(offline_iterations)',
+                [
+                    $empNumber,
+                    password_hash($pin, PASSWORD_BCRYPT, ['cost' => 10]),
+                    $this->nowUtc()->format('Y-m-d H:i:s'),
+                    $salt,
+                    bin2hex(OfflinePinRules::deriveKey($pin, $salt)),
+                    OfflinePinRules::ITERATIONS,
+                ]
             );
 
             if ($selfie !== null) {
@@ -400,9 +421,13 @@ class AccessService
         }
     }
 
-    private function passwordRulesText(): string
+    private function passwordRulesText(?int $empNumber = null): string
     {
-        return 'Pelo menos 8 caracteres, com letra maiuscula, letra minuscula, numero e simbolo (ex.: ! @ #).';
+        $user = $empNumber !== null ? $this->userFor($empNumber) : null;
+        if ($user !== null && $user->getUserRole()->getName() !== 'ESS') {
+            return 'Pelo menos 8 caracteres, com letra maiuscula, letra minuscula, numero e simbolo (ex.: ! @ #).';
+        }
+        return 'Pelo menos 8 caracteres, com pelo menos uma letra e um numero.';
     }
 
     /**

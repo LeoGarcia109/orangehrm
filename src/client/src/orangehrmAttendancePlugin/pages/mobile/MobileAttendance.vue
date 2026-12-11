@@ -323,6 +323,10 @@ import MobileTimesheet from './MobileTimesheet.vue';
 import MobileForms from './MobileForms.vue';
 import MobilePunchPendencies from './MobilePunchPendencies.vue';
 import PunchCamera from '@/orangehrmAttendancePlugin/components/PunchCamera.vue';
+import {
+  proveOffline,
+  saveVerifier,
+} from '@/orangehrmAttendancePlugin/utils/offlinePin';
 import PunchPinPad from '@/orangehrmAttendancePlugin/components/PunchPinPad.vue';
 import {
   reasonLabelKey,
@@ -495,6 +499,7 @@ export default {
     this.loadPendingAck();
     this.loadPendingForms();
     this.loadPunchRules();
+    this.loadOfflinePin();
     Promise.all([this.loadStatus(), this.loadGeofence(), this.loadToday()])
       .catch(() => null)
       .finally(() => {
@@ -674,7 +679,7 @@ export default {
         longitude: this.lastCoordinates?.longitude ?? null,
         accuracy: this.lastCoordinates?.accuracy ?? null,
         photo,
-        // BR (025): o PIN digitado agora (fica na fila offline ate' sincronizar)
+        // BR (025): o PIN digitado agora; sem internet vira prova (029)
         pin: this.pendingPin,
       };
     },
@@ -771,8 +776,34 @@ export default {
           this.pendingPin = null;
         });
     },
-    queuePunch(method, payload) {
-      const stored = this.offlineQueue.enqueue(method, payload);
+    loadOfflinePin() {
+      // BR (029): verificador do PIN para bater sem internet (nunca o PIN)
+      this.recordsHttp
+        .request({
+          method: 'GET',
+          url: '/api/v2/attendance/br/punch-pin-offline',
+        })
+        .then((r) => saveVerifier(r.data.data))
+        .catch(() => null);
+    },
+    async queuePunch(method, payload) {
+      // BR (029): confere o PIN aqui e guarda so' a prova, nunca o PIN
+      const {pin, ...rest} = payload;
+      const check = await proveOffline(
+        pin || '',
+        rest.date,
+        rest.time,
+        rest.timezoneOffset,
+        method === 'PUT' ? 'OUT' : 'IN',
+      );
+      if (!check.ok) {
+        this.punchError = check.error;
+        return;
+      }
+      const stored = this.offlineQueue.enqueue(method, {
+        ...rest,
+        pinProof: check.proof,
+      });
       if (!stored) {
         // Storage refused it, so there is nowhere to keep the punch. Saying so
         // beats a success message over a punch that no longer exists.

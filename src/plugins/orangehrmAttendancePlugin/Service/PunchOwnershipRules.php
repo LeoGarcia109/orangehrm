@@ -113,6 +113,16 @@ final class PunchOwnershipRules
         }
     }
 
+    /**
+     * BR (029): limite de correcoes por mes (0 = sem limite), configuravel.
+     */
+    public static function assertMonthlyLimit(int $alreadyThisMonth, int $maxPerMonth): void
+    {
+        if ($maxPerMonth > 0 && $alreadyThisMonth >= $maxPerMonth) {
+            throw PunchOwnershipException::monthlyLimit($maxPerMonth);
+        }
+    }
+
     public static function assertRejectNote(?string $note): void
     {
         if ($note === null || trim($note) === '') {

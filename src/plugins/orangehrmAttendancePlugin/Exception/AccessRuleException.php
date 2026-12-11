@@ -71,6 +71,11 @@ class AccessRuleException extends AttendanceServiceException
         return self::kind(sprintf('Batida travada por PIN errado. Tente de novo depois das %s.', $until), self::PIN_LOCKED);
     }
 
+    public static function pinOfflineInvalid(): self
+    {
+        return self::kind('A batida feita sem internet veio sem a conferencia do PIN. Bata de novo.', self::PIN_WRONG);
+    }
+
     public static function identityMismatch(): self
     {
         return new self('CPF ou data de nascimento nao conferem com a sua ficha.');

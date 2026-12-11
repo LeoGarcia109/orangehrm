@@ -110,6 +110,45 @@ class PunchPinService
         throw AccessRuleException::pinWrong(PinRules::attemptsLeft($failed, $this->settings->pinMaxFailures()));
     }
 
+    /**
+     * BR (029): o que o celular guarda para conferir o PIN sem internet.
+     */
+    public function offlineVerifier(int $empNumber): ?array
+    {
+        $row = $this->getEntityManager()->getConnection()->fetchAssociative(
+            'SELECT offline_salt, offline_key, offline_iterations FROM ohrm_br_punch_pin WHERE emp_number = ?',
+            [$empNumber]
+        );
+        if (!$row || !$row['offline_key']) {
+            return null;
+        }
+        return [
+            'empNumber' => $empNumber,
+            'salt' => $row['offline_salt'],
+            'iterations' => (int)$row['offline_iterations'],
+            'verifier' => OfflinePinRules::verifier(hex2bin($row['offline_key'])),
+        ];
+    }
+
+    /**
+     * BR (029): batida feita sem internet -- o celular conferiu o PIN e mandou
+     * a prova HMAC. Sem prova valida a batida e' recusada.
+     */
+    public function verifyOfflineProof(int $empNumber, ?string $proof, string $message): void
+    {
+        if (!$this->settings->pinRequired()) {
+            return;
+        }
+        $key = $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT offline_key FROM ohrm_br_punch_pin WHERE emp_number = ?',
+            [$empNumber]
+        );
+        if (!$key || $proof === null || !OfflinePinRules::verify(hex2bin($key), $message, $proof)) {
+            (new AccessService())->event($empNumber, 'PIN_OFFLINE_INVALIDO', $message, null);
+            throw AccessRuleException::pinOfflineInvalid();
+        }
+    }
+
     private function localTime(DateTime $utc): string
     {
         return (clone $utc)->setTimezone(new DateTimeZone('America/Bahia'))->format('H:i');
